@@ -487,3 +487,12 @@
 * [alembic/versions/0003_slot_concurrency_and_hold_fields.py (Migration 0003: Slot Hold Expiration & Concurrency)](audit/02_backend/alembic/versions/2026_09_29_0003_slot_concurrency_and_hold_fields.py.report.md)
 * [alembic/versions/0004_conditions_schema.py (Migration 0004: Clinical Conditions & Problem Lists)](audit/02_backend/alembic/versions/2026_10_05_0004_conditions_schema.py.report.md)
 * [alembic/versions/0005_observations_schema.py (Migration 0005: Vital Signs & LOINC Observations)](audit/02_backend/alembic/versions/2026_10_05_0005_observations_schema.py.report.md)
+
+## Codebase Technical Audit: Clinical & LGD Alembic Migrations & Phase 2 Summary (Batch B2-32)
+* [alembic/versions/0006_soap_notes_schema.py (Migration 0006: Clinical SOAP Notes Schema)](audit/02_backend/alembic/versions/2026_10_06_0006_soap_notes_schema.py.report.md)
+* [alembic/versions/0007_diagnostics_schema.py (Migration 0007: Diagnostic Orders & Pathology Reports)](audit/02_backend/alembic/versions/2026_10_07_0007_diagnostics_schema.py.report.md)
+* [alembic/versions/0008_medication_catalog_schema.py (Migration 0008: Medication Formulary & Catalog Schema)](audit/02_backend/alembic/versions/2026_10_13_0008_medication_catalog_schema.py.report.md)
+* [alembic/versions/0009_medication_request_schema.py (Migration 0009: e-Prescription Medication Requests Schema)](audit/02_backend/alembic/versions/2026_10_14_0009_medication_request_schema.py.report.md)
+* [alembic/versions/0010_medication_dispense_schema.py (Migration 0010: Pharmacy Medication Dispense Schema)](audit/02_backend/alembic/versions/2026_10_15_0010_medication_dispense_schema.py.report.md)
+* [alembic/versions/0011_lgd_administrative_hierarchy_ltree.py (Migration 0011: Indian LGD 6-Tier LTree Administrative Hierarchy)](audit/02_backend/alembic/versions/2026_11_01_0011_lgd_administrative_hierarchy_ltree.py.report.md)
+* [02_backend/_layer_summary.md (Phase 2 Backend Architecture & Security Audit Synthesis)](audit/02_backend/_layer_summary.md)
