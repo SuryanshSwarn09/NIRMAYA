@@ -174,13 +174,13 @@ The following runtime, cache, and dependency directories are strictly excluded f
 
 | # | Path | Layer | Phase | Type | LOC | Status |
 | :---: | :--- | :--- | :---: | :--- | :---: | :---: |
-| 1 | `backend/alembic/env.py` | `02_backend` | PHASE 2 | Database Migration | 86 | `PENDING` |
-| 2 | `backend/alembic/script.py.mako` | `02_backend` | PHASE 2 | Database Migration | 26 | `PENDING` |
-| 3 | `backend/alembic/versions/2026_09_16_0001_initial_core_schema.py` | `02_backend` | PHASE 2 | Database Migration | 165 | `PENDING` |
-| 4 | `backend/alembic/versions/2026_09_28_0002_appointments_and_slots_schema.py` | `02_backend` | PHASE 2 | Database Migration | 106 | `PENDING` |
-| 5 | `backend/alembic/versions/2026_09_29_0003_slot_concurrency_and_hold_fields.py` | `02_backend` | PHASE 2 | Database Migration | 62 | `PENDING` |
-| 6 | `backend/alembic/versions/2026_10_05_0004_conditions_schema.py` | `02_backend` | PHASE 2 | Database Migration | 99 | `PENDING` |
-| 7 | `backend/alembic/versions/2026_10_05_0005_observations_schema.py` | `02_backend` | PHASE 2 | Database Migration | 109 | `PENDING` |
+| 1 | `backend/alembic/env.py` | `02_backend` | PHASE 2 | Database Migration | 86 | `DONE` |
+| 2 | `backend/alembic/script.py.mako` | `02_backend` | PHASE 2 | Database Migration | 26 | `DONE` |
+| 3 | `backend/alembic/versions/2026_09_16_0001_initial_core_schema.py` | `02_backend` | PHASE 2 | Database Migration | 165 | `DONE` |
+| 4 | `backend/alembic/versions/2026_09_28_0002_appointments_and_slots_schema.py` | `02_backend` | PHASE 2 | Database Migration | 106 | `DONE` |
+| 5 | `backend/alembic/versions/2026_09_29_0003_slot_concurrency_and_hold_fields.py` | `02_backend` | PHASE 2 | Database Migration | 62 | `DONE` |
+| 6 | `backend/alembic/versions/2026_10_05_0004_conditions_schema.py` | `02_backend` | PHASE 2 | Database Migration | 99 | `DONE` |
+| 7 | `backend/alembic/versions/2026_10_05_0005_observations_schema.py` | `02_backend` | PHASE 2 | Database Migration | 109 | `DONE` |
 | 8 | `backend/alembic/versions/2026_10_06_0006_soap_notes_schema.py` | `02_backend` | PHASE 2 | Database Migration | 100 | `PENDING` |
 | 9 | `backend/alembic/versions/2026_10_07_0007_diagnostics_schema.py` | `02_backend` | PHASE 2 | Database Migration | 183 | `PENDING` |
 | 10 | `backend/alembic/versions/2026_10_13_0008_medication_catalog_schema.py` | `02_backend` | PHASE 2 | Database Migration | 80 | `PENDING` |

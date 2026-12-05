@@ -478,3 +478,12 @@
 * [api/v1/endpoints/terminology_validator.py (Medical Ontology Binding Audit & Code Concept Lookup)](audit/02_backend/app/api/v1/endpoints/terminology_validator.py.report.md)
 * [api/v1/endpoints/websockets.py (WebSocket Clinical Streams, Facility Queues & Admin Broadcast)](audit/02_backend/app/api/v1/endpoints/websockets.py.report.md)
 * [api/v1/endpoints/workflow_isolation.py (DPDP Act Sec 9 Pediatric & Geriatric Context Isolation)](audit/02_backend/app/api/v1/endpoints/workflow_isolation.py.report.md)
+
+## Codebase Technical Audit: Alembic Migration Infrastructure & Core Schema (Batch B2-31)
+* [alembic/env.py (Alembic Asynchronous Migration Environment Configuration)](audit/02_backend/alembic/env.py.report.md)
+* [alembic/script.py.mako (Alembic Python Migration Script Generation Template)](audit/02_backend/alembic/script.py.mako.report.md)
+* [alembic/versions/0001_initial_core_schema.py (Migration 0001: Users, Patients, Doctors & Labs)](audit/02_backend/alembic/versions/2026_09_16_0001_initial_core_schema.py.report.md)
+* [alembic/versions/0002_appointments_and_slots_schema.py (Migration 0002: Appointments & Availability Slots)](audit/02_backend/alembic/versions/2026_09_28_0002_appointments_and_slots_schema.py.report.md)
+* [alembic/versions/0003_slot_concurrency_and_hold_fields.py (Migration 0003: Slot Hold Expiration & Concurrency)](audit/02_backend/alembic/versions/2026_09_29_0003_slot_concurrency_and_hold_fields.py.report.md)
+* [alembic/versions/0004_conditions_schema.py (Migration 0004: Clinical Conditions & Problem Lists)](audit/02_backend/alembic/versions/2026_10_05_0004_conditions_schema.py.report.md)
+* [alembic/versions/0005_observations_schema.py (Migration 0005: Vital Signs & LOINC Observations)](audit/02_backend/alembic/versions/2026_10_05_0005_observations_schema.py.report.md)
