@@ -889,3 +889,15 @@
 * [docs/reports/nirmaya-sbom-cyclonedx.json](audit/04_docs/docs/reports/nirmaya-sbom-cyclonedx.json.report.md)
 * [docs/reports/nirmaya-system-audit-and-license-compliance.md](audit/04_docs/docs/reports/nirmaya-system-audit-and-license-compliance.md.report.md)
 * [docs/reports/nirmaya-vs-apollo-aarogyasetu-comparative-analysis.md](audit/04_docs/docs/reports/nirmaya-vs-apollo-aarogyasetu-comparative-analysis.md.report.md)
+
+## Codebase Technical Audit: Standards, Vision & Phase 4 Summary (Batch B4-16)
+
+* [docs/standards/abdm-abha.md](audit/04_docs/docs/standards/abdm-abha.md.report.md)
+* [docs/standards/federated-database-edge-architecture.md](audit/04_docs/docs/standards/federated-database-edge-architecture.md.report.md)
+* [docs/standards/fhir-r4.md](audit/04_docs/docs/standards/fhir-r4.md.report.md)
+* [docs/standards/indian-administrative-hierarchy.md](audit/04_docs/docs/standards/indian-administrative-hierarchy.md.report.md)
+* [docs/vision/architecture.md](audit/04_docs/docs/vision/architecture.md.report.md)
+* [docs/vision/problem-statement.md](audit/04_docs/docs/vision/problem-statement.md.report.md)
+* [docs/vision/tech-stack.md](audit/04_docs/docs/vision/tech-stack.md.report.md)
+* [frontend/README.md](audit/04_docs/frontend/README.md.report.md)
+* [04_docs/_layer_summary.md (Phase 4 Documentation, Planning & Governance Audit Synthesis)](audit/04_docs/_layer_summary.md)
