@@ -643,3 +643,15 @@
 * [src/lib/vitals.ts (LOINC Clinical Vitals Classification Engine)](audit/03_frontend/src/lib/vitals.ts.report.md)
 * [src/middleware.ts (Next.js Edge Route Partitioning Middleware)](audit/03_frontend/src/middleware.ts.report.md)
 * [03_frontend/_layer_summary.md (Phase 3 Frontend Architecture & Security Audit Synthesis)](audit/03_frontend/_layer_summary.md)
+
+## Codebase Technical Audit: GSD Defect Audit, Roadmap, Examples & Milestones (Batch B4-01)
+
+* [.gsd/DEFECT-ANALYSIS.md](audit/04_docs/.gsd/DEFECT-ANALYSIS.md.report.md)
+* [.gsd/FRONTEND-AUDIT.md](audit/04_docs/.gsd/FRONTEND-AUDIT.md.report.md)
+* [.gsd/ROADMAP.md](audit/04_docs/.gsd/ROADMAP.md.report.md)
+* [.gsd/STATE.md](audit/04_docs/.gsd/STATE.md.report.md)
+* [.gsd/examples/cross-platform.md](audit/04_docs/.gsd/examples/cross-platform.md.report.md)
+* [.gsd/examples/multi-wave-workflow.md](audit/04_docs/.gsd/examples/multi-wave-workflow.md.report.md)
+* [.gsd/examples/quick-reference.md](audit/04_docs/.gsd/examples/quick-reference.md.report.md)
+* [.gsd/examples/workflow-example.md](audit/04_docs/.gsd/examples/workflow-example.md.report.md)
+* [.gsd/milestones/ux4g-SUMMARY.md](audit/04_docs/.gsd/milestones/ux4g-SUMMARY.md.report.md)
