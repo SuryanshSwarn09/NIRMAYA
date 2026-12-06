@@ -540,16 +540,16 @@ The following runtime, cache, and dependency directories are strictly excluded f
 | 364 | `frontend/src/config/navigation.ts` | `03_frontend` | PHASE 3 | Frontend Source | 85 | `DONE` |
 | 365 | `frontend/src/context/AccessibilityContext.tsx` | `03_frontend` | PHASE 3 | Frontend Source | 176 | `DONE` |
 | 366 | `frontend/src/context/AuthContext.tsx` | `03_frontend` | PHASE 3 | Frontend Source | 233 | `DONE` |
-| 367 | `frontend/src/hooks/useClinicalNotificationsWebSocket.ts` | `03_frontend` | PHASE 3 | Frontend Source | 281 | `PENDING` |
-| 368 | `frontend/src/hooks/useOpdQueueWebSocket.ts` | `03_frontend` | PHASE 3 | Frontend Source | 175 | `PENDING` |
-| 369 | `frontend/src/lib/api.ts` | `03_frontend` | PHASE 3 | Frontend Source | 1909 | `PENDING` |
-| 370 | `frontend/src/lib/conditions.ts` | `03_frontend` | PHASE 3 | Frontend Source | 371 | `PENDING` |
-| 371 | `frontend/src/lib/i18n/dictionary.ts` | `03_frontend` | PHASE 3 | Frontend Source | 252 | `PENDING` |
-| 372 | `frontend/src/lib/offlineQueue.ts` | `03_frontend` | PHASE 3 | Frontend Source | 92 | `PENDING` |
-| 373 | `frontend/src/lib/qr.ts` | `03_frontend` | PHASE 3 | Frontend Source | 131 | `PENDING` |
-| 374 | `frontend/src/lib/utils.ts` | `03_frontend` | PHASE 3 | Frontend Source | 9 | `PENDING` |
-| 375 | `frontend/src/lib/vitals.ts` | `03_frontend` | PHASE 3 | Frontend Source | 331 | `PENDING` |
-| 376 | `frontend/src/middleware.ts` | `03_frontend` | PHASE 3 | Frontend Source | 79 | `PENDING` |
+| 367 | `frontend/src/hooks/useClinicalNotificationsWebSocket.ts` | `03_frontend` | PHASE 3 | Frontend Source | 281 | `DONE` |
+| 368 | `frontend/src/hooks/useOpdQueueWebSocket.ts` | `03_frontend` | PHASE 3 | Frontend Source | 175 | `DONE` |
+| 369 | `frontend/src/lib/api.ts` | `03_frontend` | PHASE 3 | Frontend Source | 1909 | `DONE` |
+| 370 | `frontend/src/lib/conditions.ts` | `03_frontend` | PHASE 3 | Frontend Source | 371 | `DONE` |
+| 371 | `frontend/src/lib/i18n/dictionary.ts` | `03_frontend` | PHASE 3 | Frontend Source | 252 | `DONE` |
+| 372 | `frontend/src/lib/offlineQueue.ts` | `03_frontend` | PHASE 3 | Frontend Source | 92 | `DONE` |
+| 373 | `frontend/src/lib/qr.ts` | `03_frontend` | PHASE 3 | Frontend Source | 131 | `DONE` |
+| 374 | `frontend/src/lib/utils.ts` | `03_frontend` | PHASE 3 | Frontend Source | 9 | `DONE` |
+| 375 | `frontend/src/lib/vitals.ts` | `03_frontend` | PHASE 3 | Frontend Source | 331 | `DONE` |
+| 376 | `frontend/src/middleware.ts` | `03_frontend` | PHASE 3 | Frontend Source | 79 | `DONE` |
 | 377 | `.gsd/DEFECT-ANALYSIS.md` | `04_docs` | PHASE 4 | Documentation / Log | 40 | `PENDING` |
 | 378 | `.gsd/FRONTEND-AUDIT.md` | `04_docs` | PHASE 4 | Documentation / Log | 190 | `PENDING` |
 | 379 | `.gsd/ROADMAP.md` | `04_docs` | PHASE 4 | Documentation / Log | 97 | `PENDING` |
