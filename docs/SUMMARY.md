@@ -696,3 +696,17 @@
 * [docs/CHANGELOG.md](audit/04_docs/docs/CHANGELOG.md.report.md)
 * [docs/README.md](audit/04_docs/docs/README.md.report.md)
 * [docs/SUMMARY.md](audit/04_docs/docs/SUMMARY.md.report.md)
+
+## Codebase Technical Audit: Academic Manuscript, Design, FAQ & Early Month-1 Docs (Batch B4-05)
+
+* [docs/academic/latex/nirmaya_ieee_manuscript.tex](audit/04_docs/docs/academic/latex/nirmaya_ieee_manuscript.tex.report.md)
+* [docs/academic/latex/references.bib](audit/04_docs/docs/academic/latex/references.bib.report.md)
+* [docs/academic/nirmaya-ieee-research-paper.md](audit/04_docs/docs/academic/nirmaya-ieee-research-paper.md.report.md)
+* [docs/design.md](audit/04_docs/docs/design.md.report.md)
+* [docs/faq/finalized-system-architecture.md](audit/04_docs/docs/faq/finalized-system-architecture.md.report.md)
+* [docs/faq/medical-practitioner-verification.md](audit/04_docs/docs/faq/medical-practitioner-verification.md.report.md)
+* [docs/gitbook-docs.yaml](audit/04_docs/docs/gitbook-docs.yaml.report.md)
+* [docs/journey/month-1/architecture-audit.md](audit/04_docs/docs/journey/month-1/architecture-audit.md.report.md)
+* [docs/journey/month-1/calcom-design-system-migration.md](audit/04_docs/docs/journey/month-1/calcom-design-system-migration.md.report.md)
+* [docs/journey/month-1/day-1.md](audit/04_docs/docs/journey/month-1/day-1.md.report.md)
+* [docs/journey/month-1/day-10.md](audit/04_docs/docs/journey/month-1/day-10.md.report.md)

@@ -592,22 +592,22 @@ The following runtime, cache, and dependency directories are strictly excluded f
 | 416 | `docs/CHANGELOG.md` | `04_docs` | PHASE 4 | Documentation / Log | 2761 | `DONE` |
 | 417 | `docs/README.md` | `04_docs` | PHASE 4 | Documentation / Log | 163 | `DONE` |
 | 418 | `docs/SUMMARY.md` | `04_docs` | PHASE 4 | Documentation / Log | 179 | `DONE` |
-| 419 | `docs/academic/latex/nirmaya_ieee_manuscript.tex` | `04_docs` | PHASE 4 | Documentation / Log | 551 | `PENDING` |
-| 420 | `docs/academic/latex/references.bib` | `04_docs` | PHASE 4 | Documentation / Log | 251 | `PENDING` |
-| 421 | `docs/academic/nirmaya-ieee-research-paper.md` | `04_docs` | PHASE 4 | Documentation / Log | 527 | `PENDING` |
+| 419 | `docs/academic/latex/nirmaya_ieee_manuscript.tex` | `04_docs` | PHASE 4 | Documentation / Log | 551 | `DONE` |
+| 420 | `docs/academic/latex/references.bib` | `04_docs` | PHASE 4 | Documentation / Log | 251 | `DONE` |
+| 421 | `docs/academic/nirmaya-ieee-research-paper.md` | `04_docs` | PHASE 4 | Documentation / Log | 527 | `DONE` |
 | 422 | `docs/assets/favicon.ico` | `04_docs` | PHASE 4 | Binary (ICO) | 0 | `CATALOGED-ONLY` |
 | 423 | `docs/assets/icon-192.png` | `04_docs` | PHASE 4 | Binary (PNG) | 0 | `CATALOGED-ONLY` |
 | 424 | `docs/assets/icon-512.png` | `04_docs` | PHASE 4 | Binary (PNG) | 0 | `CATALOGED-ONLY` |
 | 425 | `docs/assets/logo.png` | `04_docs` | PHASE 4 | Binary (PNG) | 0 | `CATALOGED-ONLY` |
 | 426 | `docs/assets/nirmaya-mockup.png` | `04_docs` | PHASE 4 | Binary (PNG) | 0 | `CATALOGED-ONLY` |
-| 427 | `docs/design.md` | `04_docs` | PHASE 4 | Documentation / Log | 94 | `PENDING` |
-| 428 | `docs/faq/finalized-system-architecture.md` | `04_docs` | PHASE 4 | Documentation / Log | 250 | `PENDING` |
-| 429 | `docs/faq/medical-practitioner-verification.md` | `04_docs` | PHASE 4 | Documentation / Log | 174 | `PENDING` |
-| 430 | `docs/gitbook-docs.yaml` | `04_docs` | PHASE 4 | Documentation / Log | 12 | `PENDING` |
-| 431 | `docs/journey/month-1/architecture-audit.md` | `04_docs` | PHASE 4 | Documentation / Log | 64 | `PENDING` |
-| 432 | `docs/journey/month-1/calcom-design-system-migration.md` | `04_docs` | PHASE 4 | Documentation / Log | 70 | `PENDING` |
-| 433 | `docs/journey/month-1/day-1.md` | `04_docs` | PHASE 4 | Documentation / Log | 56 | `PENDING` |
-| 434 | `docs/journey/month-1/day-10.md` | `04_docs` | PHASE 4 | Documentation / Log | 145 | `PENDING` |
+| 427 | `docs/design.md` | `04_docs` | PHASE 4 | Documentation / Log | 94 | `DONE` |
+| 428 | `docs/faq/finalized-system-architecture.md` | `04_docs` | PHASE 4 | Documentation / Log | 250 | `DONE` |
+| 429 | `docs/faq/medical-practitioner-verification.md` | `04_docs` | PHASE 4 | Documentation / Log | 174 | `DONE` |
+| 430 | `docs/gitbook-docs.yaml` | `04_docs` | PHASE 4 | Documentation / Log | 12 | `DONE` |
+| 431 | `docs/journey/month-1/architecture-audit.md` | `04_docs` | PHASE 4 | Documentation / Log | 64 | `DONE` |
+| 432 | `docs/journey/month-1/calcom-design-system-migration.md` | `04_docs` | PHASE 4 | Documentation / Log | 70 | `DONE` |
+| 433 | `docs/journey/month-1/day-1.md` | `04_docs` | PHASE 4 | Documentation / Log | 56 | `DONE` |
+| 434 | `docs/journey/month-1/day-10.md` | `04_docs` | PHASE 4 | Documentation / Log | 145 | `DONE` |
 | 435 | `docs/journey/month-1/day-11.md` | `04_docs` | PHASE 4 | Documentation / Log | 120 | `PENDING` |
 | 436 | `docs/journey/month-1/day-12.md` | `04_docs` | PHASE 4 | Documentation / Log | 128 | `PENDING` |
 | 437 | `docs/journey/month-1/day-13.md` | `04_docs` | PHASE 4 | Documentation / Log | 115 | `PENDING` |
