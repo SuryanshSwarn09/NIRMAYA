@@ -584,14 +584,14 @@ The following runtime, cache, and dependency directories are strictly excluded f
 | 408 | `.gsd/templates/token_report.md` | `04_docs` | PHASE 4 | Documentation / Log | 79 | `DONE` |
 | 409 | `.gsd/templates/user-setup.md` | `04_docs` | PHASE 4 | Documentation / Log | 116 | `DONE` |
 | 410 | `NIRMAYA_Interim_Project_Report_Month_1.docx` | `04_docs` | PHASE 4 | Binary (DOCX) | 0 | `CATALOGED-ONLY` |
-| 411 | `README.md` | `04_docs` | PHASE 4 | Documentation / Log | 227 | `PENDING` |
-| 412 | `RELEASE_NOTES_v1.0.0.md` | `04_docs` | PHASE 4 | Documentation / Log | 130 | `PENDING` |
-| 413 | `RELEASE_NOTES_v1.1.0.md` | `04_docs` | PHASE 4 | Documentation / Log | 165 | `PENDING` |
-| 414 | `RELEASE_NOTES_v1.2.0.md` | `04_docs` | PHASE 4 | Documentation / Log | 99 | `PENDING` |
-| 415 | `docs/ARCHITECTURE.md` | `04_docs` | PHASE 4 | Documentation / Log | 284 | `PENDING` |
-| 416 | `docs/CHANGELOG.md` | `04_docs` | PHASE 4 | Documentation / Log | 2761 | `PENDING` |
-| 417 | `docs/README.md` | `04_docs` | PHASE 4 | Documentation / Log | 163 | `PENDING` |
-| 418 | `docs/SUMMARY.md` | `04_docs` | PHASE 4 | Documentation / Log | 179 | `PENDING` |
+| 411 | `README.md` | `04_docs` | PHASE 4 | Documentation / Log | 227 | `DONE` |
+| 412 | `RELEASE_NOTES_v1.0.0.md` | `04_docs` | PHASE 4 | Documentation / Log | 130 | `DONE` |
+| 413 | `RELEASE_NOTES_v1.1.0.md` | `04_docs` | PHASE 4 | Documentation / Log | 165 | `DONE` |
+| 414 | `RELEASE_NOTES_v1.2.0.md` | `04_docs` | PHASE 4 | Documentation / Log | 99 | `DONE` |
+| 415 | `docs/ARCHITECTURE.md` | `04_docs` | PHASE 4 | Documentation / Log | 284 | `DONE` |
+| 416 | `docs/CHANGELOG.md` | `04_docs` | PHASE 4 | Documentation / Log | 2761 | `DONE` |
+| 417 | `docs/README.md` | `04_docs` | PHASE 4 | Documentation / Log | 163 | `DONE` |
+| 418 | `docs/SUMMARY.md` | `04_docs` | PHASE 4 | Documentation / Log | 179 | `DONE` |
 | 419 | `docs/academic/latex/nirmaya_ieee_manuscript.tex` | `04_docs` | PHASE 4 | Documentation / Log | 551 | `PENDING` |
 | 420 | `docs/academic/latex/references.bib` | `04_docs` | PHASE 4 | Documentation / Log | 251 | `PENDING` |
 | 421 | `docs/academic/nirmaya-ieee-research-paper.md` | `04_docs` | PHASE 4 | Documentation / Log | 527 | `PENDING` |

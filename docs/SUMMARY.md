@@ -685,3 +685,14 @@
 * [.gsd/templates/todo.md](audit/04_docs/.gsd/templates/todo.md.report.md)
 * [.gsd/templates/token_report.md](audit/04_docs/.gsd/templates/token_report.md.report.md)
 * [.gsd/templates/user-setup.md](audit/04_docs/.gsd/templates/user-setup.md.report.md)
+
+## Codebase Technical Audit: Root Docs, Release Notes & Core GitBook Anchors (Batch B4-04)
+
+* [README.md](audit/04_docs/README.md.report.md)
+* [RELEASE_NOTES_v1.0.0.md](audit/04_docs/RELEASE_NOTES_v1.0.0.md.report.md)
+* [RELEASE_NOTES_v1.1.0.md](audit/04_docs/RELEASE_NOTES_v1.1.0.md.report.md)
+* [RELEASE_NOTES_v1.2.0.md](audit/04_docs/RELEASE_NOTES_v1.2.0.md.report.md)
+* [docs/ARCHITECTURE.md](audit/04_docs/docs/ARCHITECTURE.md.report.md)
+* [docs/CHANGELOG.md](audit/04_docs/docs/CHANGELOG.md.report.md)
+* [docs/README.md](audit/04_docs/docs/README.md.report.md)
+* [docs/SUMMARY.md](audit/04_docs/docs/SUMMARY.md.report.md)
