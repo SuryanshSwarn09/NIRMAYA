@@ -845,24 +845,24 @@ The following runtime, cache, and dependency directories are strictly excluded f
 | 669 | `backend/alembic.ini` | `06_config_tests_infra` | PHASE 4 | Backend Config / Env | 69 | `DONE` |
 | 670 | `backend/alembic/versions/.gitkeep` | `06_config_tests_infra` | PHASE 4 | Git Keepfile | 1 | `EXCLUDED (Zero-byte git stub)` |
 | 671 | `backend/requirements.txt` | `06_config_tests_infra` | PHASE 4 | Backend Config / Env | 21 | `DONE` |
-| 672 | `backend/tests/__init__.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 1 | `PENDING` |
-| 673 | `backend/tests/conftest.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 24 | `PENDING` |
-| 674 | `backend/tests/test_aadhaar_otp_auth.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 274 | `PENDING` |
-| 675 | `backend/tests/test_abdm_gateway_auth.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 223 | `PENDING` |
-| 676 | `backend/tests/test_abdm_m1_abha_hpr.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 267 | `PENDING` |
-| 677 | `backend/tests/test_abdm_m2_discovery.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 444 | `PENDING` |
-| 678 | `backend/tests/test_abdm_m2_hip_bridge.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 207 | `PENDING` |
-| 679 | `backend/tests/test_abdm_m2_linkage.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 419 | `PENDING` |
-| 680 | `backend/tests/test_abdm_m3_consent.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 367 | `PENDING` |
-| 681 | `backend/tests/test_abdm_m3_crypto.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 462 | `PENDING` |
-| 682 | `backend/tests/test_abdm_m3_hiu.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 484 | `PENDING` |
-| 683 | `backend/tests/test_abdm_m3_transfer.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 437 | `PENDING` |
-| 684 | `backend/tests/test_abdm_sandbox_certification.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 191 | `PENDING` |
-| 685 | `backend/tests/test_abdm_security_penetration.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 220 | `PENDING` |
-| 686 | `backend/tests/test_abha_card.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 303 | `PENDING` |
-| 687 | `backend/tests/test_academic_monograph.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 248 | `PENDING` |
-| 688 | `backend/tests/test_accessibility.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 335 | `PENDING` |
-| 689 | `backend/tests/test_administrative_hierarchy.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 437 | `PENDING` |
+| 672 | `backend/tests/__init__.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 1 | `DONE` |
+| 673 | `backend/tests/conftest.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 24 | `DONE` |
+| 674 | `backend/tests/test_aadhaar_otp_auth.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 274 | `DONE` |
+| 675 | `backend/tests/test_abdm_gateway_auth.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 223 | `DONE` |
+| 676 | `backend/tests/test_abdm_m1_abha_hpr.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 267 | `DONE` |
+| 677 | `backend/tests/test_abdm_m2_discovery.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 444 | `DONE` |
+| 678 | `backend/tests/test_abdm_m2_hip_bridge.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 207 | `DONE` |
+| 679 | `backend/tests/test_abdm_m2_linkage.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 419 | `DONE` |
+| 680 | `backend/tests/test_abdm_m3_consent.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 367 | `DONE` |
+| 681 | `backend/tests/test_abdm_m3_crypto.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 462 | `DONE` |
+| 682 | `backend/tests/test_abdm_m3_hiu.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 484 | `DONE` |
+| 683 | `backend/tests/test_abdm_m3_transfer.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 437 | `DONE` |
+| 684 | `backend/tests/test_abdm_sandbox_certification.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 191 | `DONE` |
+| 685 | `backend/tests/test_abdm_security_penetration.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 220 | `DONE` |
+| 686 | `backend/tests/test_abha_card.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 303 | `DONE` |
+| 687 | `backend/tests/test_academic_monograph.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 248 | `DONE` |
+| 688 | `backend/tests/test_accessibility.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 335 | `DONE` |
+| 689 | `backend/tests/test_administrative_hierarchy.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 437 | `DONE` |
 | 690 | `backend/tests/test_api_auth.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 220 | `PENDING` |
 | 691 | `backend/tests/test_api_doctors.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 430 | `PENDING` |
 | 692 | `backend/tests/test_api_patients.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 420 | `PENDING` |
