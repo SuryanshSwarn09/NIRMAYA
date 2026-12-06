@@ -875,3 +875,17 @@
 * [docs/journey/month-5/day-95.md](audit/04_docs/docs/journey/month-5/day-95.md.report.md)
 * [docs/journey/month-5/overview.md](audit/04_docs/docs/journey/month-5/overview.md.report.md)
 * [docs/journey/overview.md](audit/04_docs/docs/journey/overview.md.report.md)
+
+## Codebase Technical Audit: Technical Reports & SBOM Audits (Batch B4-15)
+
+* [docs/reports/case-study-vercel-deployment-failure.md](audit/04_docs/docs/reports/case-study-vercel-deployment-failure.md.report.md)
+* [docs/reports/interim-project-report-month-1.md](audit/04_docs/docs/reports/interim-project-report-month-1.md.report.md)
+* [docs/reports/master-engineering-roadmap-days-1-80.md](audit/04_docs/docs/reports/master-engineering-roadmap-days-1-80.md.report.md)
+* [docs/reports/nirmaya-academic-project-monograph-thesis.md](audit/04_docs/docs/reports/nirmaya-academic-project-monograph-thesis.md.report.md)
+* [docs/reports/nirmaya-capstone-presentation-deck.md](audit/04_docs/docs/reports/nirmaya-capstone-presentation-deck.md.report.md)
+* [docs/reports/nirmaya-family-proxy-access-architecture.md](audit/04_docs/docs/reports/nirmaya-family-proxy-access-architecture.md.report.md)
+* [docs/reports/nirmaya-interactive-demo-script.md](audit/04_docs/docs/reports/nirmaya-interactive-demo-script.md.report.md)
+* [docs/reports/nirmaya-release-v1.0.0-master-notes.md](audit/04_docs/docs/reports/nirmaya-release-v1.0.0-master-notes.md.report.md)
+* [docs/reports/nirmaya-sbom-cyclonedx.json](audit/04_docs/docs/reports/nirmaya-sbom-cyclonedx.json.report.md)
+* [docs/reports/nirmaya-system-audit-and-license-compliance.md](audit/04_docs/docs/reports/nirmaya-system-audit-and-license-compliance.md.report.md)
+* [docs/reports/nirmaya-vs-apollo-aarogyasetu-comparative-analysis.md](audit/04_docs/docs/reports/nirmaya-vs-apollo-aarogyasetu-comparative-analysis.md.report.md)
