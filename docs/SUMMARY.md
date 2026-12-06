@@ -655,3 +655,16 @@
 * [.gsd/examples/quick-reference.md](audit/04_docs/.gsd/examples/quick-reference.md.report.md)
 * [.gsd/examples/workflow-example.md](audit/04_docs/.gsd/examples/workflow-example.md.report.md)
 * [.gsd/milestones/ux4g-SUMMARY.md](audit/04_docs/.gsd/milestones/ux4g-SUMMARY.md.report.md)
+
+## Codebase Technical Audit: GSD Scaffolding Templates Part 1 (Batch B4-02)
+
+* [.gsd/templates/DEBUG.md](audit/04_docs/.gsd/templates/DEBUG.md.report.md)
+* [.gsd/templates/PLAN.md](audit/04_docs/.gsd/templates/PLAN.md.report.md)
+* [.gsd/templates/RESEARCH.md](audit/04_docs/.gsd/templates/RESEARCH.md.report.md)
+* [.gsd/templates/SUMMARY.md](audit/04_docs/.gsd/templates/SUMMARY.md.report.md)
+* [.gsd/templates/UAT.md](audit/04_docs/.gsd/templates/UAT.md.report.md)
+* [.gsd/templates/VERIFICATION.md](audit/04_docs/.gsd/templates/VERIFICATION.md.report.md)
+* [.gsd/templates/architecture.md](audit/04_docs/.gsd/templates/architecture.md.report.md)
+* [.gsd/templates/context.md](audit/04_docs/.gsd/templates/context.md.report.md)
+* [.gsd/templates/decisions.md](audit/04_docs/.gsd/templates/decisions.md.report.md)
+* [.gsd/templates/discovery.md](audit/04_docs/.gsd/templates/discovery.md.report.md)
