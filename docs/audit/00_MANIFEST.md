@@ -831,20 +831,20 @@ The following runtime, cache, and dependency directories are strictly excluded f
 | 655 | `.agents/skills/ui-ux-pro-max/scripts/core.py` | `05_ai_skills` | PHASE 4 | AI Skill / Resource | 253 | `DONE` |
 | 656 | `.agents/skills/ui-ux-pro-max/scripts/design_system.py` | `05_ai_skills` | PHASE 4 | AI Skill / Resource | 1067 | `DONE` |
 | 657 | `.agents/skills/ui-ux-pro-max/scripts/search.py` | `05_ai_skills` | PHASE 4 | AI Skill / Resource | 114 | `DONE` |
-| 658 | `.dockerignore` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 34 | `PENDING` |
-| 659 | `.env.edge.example` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 20 | `PENDING` |
-| 660 | `.env.production.example` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 51 | `PENDING` |
-| 661 | `.gitbook.yaml` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 8 | `PENDING` |
-| 662 | `.gitignore` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 44 | `PENDING` |
-| 663 | `Caddyfile` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 84 | `PENDING` |
-| 664 | `Caddyfile.edge` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 29 | `PENDING` |
-| 665 | `VERSION` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 1 | `PENDING` |
-| 666 | `backend/.dockerignore` | `06_config_tests_infra` | PHASE 4 | Backend Config / Env | 35 | `PENDING` |
-| 667 | `backend/.env.example` | `06_config_tests_infra` | PHASE 4 | Backend Config / Env | 32 | `PENDING` |
-| 668 | `backend/Dockerfile` | `06_config_tests_infra` | PHASE 4 | Backend Config / Env | 92 | `PENDING` |
-| 669 | `backend/alembic.ini` | `06_config_tests_infra` | PHASE 4 | Backend Config / Env | 69 | `PENDING` |
+| 658 | `.dockerignore` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 34 | `DONE` |
+| 659 | `.env.edge.example` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 20 | `DONE` |
+| 660 | `.env.production.example` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 51 | `DONE` |
+| 661 | `.gitbook.yaml` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 8 | `DONE` |
+| 662 | `.gitignore` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 44 | `DONE` |
+| 663 | `Caddyfile` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 84 | `DONE` |
+| 664 | `Caddyfile.edge` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 29 | `DONE` |
+| 665 | `VERSION` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 1 | `DONE` |
+| 666 | `backend/.dockerignore` | `06_config_tests_infra` | PHASE 4 | Backend Config / Env | 35 | `DONE` |
+| 667 | `backend/.env.example` | `06_config_tests_infra` | PHASE 4 | Backend Config / Env | 32 | `DONE` |
+| 668 | `backend/Dockerfile` | `06_config_tests_infra` | PHASE 4 | Backend Config / Env | 92 | `DONE` |
+| 669 | `backend/alembic.ini` | `06_config_tests_infra` | PHASE 4 | Backend Config / Env | 69 | `DONE` |
 | 670 | `backend/alembic/versions/.gitkeep` | `06_config_tests_infra` | PHASE 4 | Git Keepfile | 1 | `EXCLUDED (Zero-byte git stub)` |
-| 671 | `backend/requirements.txt` | `06_config_tests_infra` | PHASE 4 | Backend Config / Env | 21 | `PENDING` |
+| 671 | `backend/requirements.txt` | `06_config_tests_infra` | PHASE 4 | Backend Config / Env | 21 | `DONE` |
 | 672 | `backend/tests/__init__.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 1 | `PENDING` |
 | 673 | `backend/tests/conftest.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 24 | `PENDING` |
 | 674 | `backend/tests/test_aadhaar_otp_auth.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 274 | `PENDING` |
