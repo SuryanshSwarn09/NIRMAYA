@@ -956,10 +956,10 @@ The following runtime, cache, and dependency directories are strictly excluded f
 | 780 | `frontend/tsconfig.json` | `06_config_tests_infra` | PHASE 4 | Frontend Config | 27 | `DONE` |
 | 781 | `gitbook-docs.yaml` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 12 | `DONE` |
 | 782 | `package.json` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 35 | `DONE` |
-| 783 | `scripts/db-check.py` | `06_config_tests_infra` | PHASE 4 | Automation Script | 49 | `PENDING` |
-| 784 | `scripts/doctor.py` | `06_config_tests_infra` | PHASE 4 | Automation Script | 172 | `PENDING` |
-| 785 | `scripts/generate_interim_report_doc.py` | `06_config_tests_infra` | PHASE 4 | Automation Script | 435 | `PENDING` |
-| 786 | `scripts/run-dev.ps1` | `06_config_tests_infra` | PHASE 4 | Automation Script | 42 | `PENDING` |
-| 787 | `scripts/run-dev.sh` | `06_config_tests_infra` | PHASE 4 | Automation Script | 53 | `PENDING` |
-| 788 | `scripts/seed-db.py` | `06_config_tests_infra` | PHASE 4 | Automation Script | 111 | `PENDING` |
-| 789 | `scripts/validate_ieee_latex.py` | `06_config_tests_infra` | PHASE 4 | Automation Script | 178 | `PENDING` |
+| 783 | `scripts/db-check.py` | `06_config_tests_infra` | PHASE 4 | Automation Script | 49 | `DONE` |
+| 784 | `scripts/doctor.py` | `06_config_tests_infra` | PHASE 4 | Automation Script | 172 | `DONE` |
+| 785 | `scripts/generate_interim_report_doc.py` | `06_config_tests_infra` | PHASE 4 | Automation Script | 435 | `DONE` |
+| 786 | `scripts/run-dev.ps1` | `06_config_tests_infra` | PHASE 4 | Automation Script | 42 | `DONE` |
+| 787 | `scripts/run-dev.sh` | `06_config_tests_infra` | PHASE 4 | Automation Script | 53 | `DONE` |
+| 788 | `scripts/seed-db.py` | `06_config_tests_infra` | PHASE 4 | Automation Script | 111 | `DONE` |
+| 789 | `scripts/validate_ieee_latex.py` | `06_config_tests_infra` | PHASE 4 | Automation Script | 178 | `DONE` |
