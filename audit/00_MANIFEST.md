@@ -943,19 +943,19 @@ The following runtime, cache, and dependency directories are strictly excluded f
 | 767 | `backend/tests/test_week_7_e2e_verification.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 620 | `DONE` |
 | 768 | `backend/tests/test_week_9_e2e_verification.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 584 | `DONE` |
 | 769 | `backend/tests/test_workflow_isolation.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 528 | `DONE` |
-| 770 | `docker-compose.edge.yml` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 123 | `PENDING` |
-| 771 | `docker-compose.yml` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 161 | `PENDING` |
-| 772 | `frontend/.dockerignore` | `06_config_tests_infra` | PHASE 4 | Frontend Config | 45 | `PENDING` |
-| 773 | `frontend/.env.example` | `06_config_tests_infra` | PHASE 4 | Frontend Config | 15 | `PENDING` |
-| 774 | `frontend/.gitignore` | `06_config_tests_infra` | PHASE 4 | Frontend Config | 42 | `PENDING` |
-| 775 | `frontend/Dockerfile` | `06_config_tests_infra` | PHASE 4 | Frontend Config | 77 | `PENDING` |
-| 776 | `frontend/next.config.ts` | `06_config_tests_infra` | PHASE 4 | Frontend Config | 68 | `PENDING` |
-| 777 | `frontend/package-lock.json` | `06_config_tests_infra` | PHASE 4 | Frontend Config | 2474 | `PENDING` |
-| 778 | `frontend/package.json` | `06_config_tests_infra` | PHASE 4 | Frontend Config | 32 | `PENDING` |
-| 779 | `frontend/postcss.config.mjs` | `06_config_tests_infra` | PHASE 4 | Frontend Config | 5 | `PENDING` |
-| 780 | `frontend/tsconfig.json` | `06_config_tests_infra` | PHASE 4 | Frontend Config | 27 | `PENDING` |
-| 781 | `gitbook-docs.yaml` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 12 | `PENDING` |
-| 782 | `package.json` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 35 | `PENDING` |
+| 770 | `docker-compose.edge.yml` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 123 | `DONE` |
+| 771 | `docker-compose.yml` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 161 | `DONE` |
+| 772 | `frontend/.dockerignore` | `06_config_tests_infra` | PHASE 4 | Frontend Config | 45 | `DONE` |
+| 773 | `frontend/.env.example` | `06_config_tests_infra` | PHASE 4 | Frontend Config | 15 | `DONE` |
+| 774 | `frontend/.gitignore` | `06_config_tests_infra` | PHASE 4 | Frontend Config | 42 | `DONE` |
+| 775 | `frontend/Dockerfile` | `06_config_tests_infra` | PHASE 4 | Frontend Config | 77 | `DONE` |
+| 776 | `frontend/next.config.ts` | `06_config_tests_infra` | PHASE 4 | Frontend Config | 68 | `DONE` |
+| 777 | `frontend/package-lock.json` | `06_config_tests_infra` | PHASE 4 | Frontend Config | 2474 | `DONE` |
+| 778 | `frontend/package.json` | `06_config_tests_infra` | PHASE 4 | Frontend Config | 32 | `DONE` |
+| 779 | `frontend/postcss.config.mjs` | `06_config_tests_infra` | PHASE 4 | Frontend Config | 5 | `DONE` |
+| 780 | `frontend/tsconfig.json` | `06_config_tests_infra` | PHASE 4 | Frontend Config | 27 | `DONE` |
+| 781 | `gitbook-docs.yaml` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 12 | `DONE` |
+| 782 | `package.json` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 35 | `DONE` |
 | 783 | `scripts/db-check.py` | `06_config_tests_infra` | PHASE 4 | Automation Script | 49 | `PENDING` |
 | 784 | `scripts/doctor.py` | `06_config_tests_infra` | PHASE 4 | Automation Script | 172 | `PENDING` |
 | 785 | `scripts/generate_interim_report_doc.py` | `06_config_tests_infra` | PHASE 4 | Automation Script | 435 | `PENDING` |
