@@ -932,17 +932,17 @@ The following runtime, cache, and dependency directories are strictly excluded f
 | 756 | `backend/tests/test_schemas_patient.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 116 | `DONE` |
 | 757 | `backend/tests/test_seeder.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 149 | `DONE` |
 | 758 | `backend/tests/test_soap_notes.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 620 | `DONE` |
-| 759 | `backend/tests/test_system_audit_licenses.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 247 | `PENDING` |
-| 760 | `backend/tests/test_terminology_validator.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 357 | `PENDING` |
-| 761 | `backend/tests/test_ux4g_design_system_phase6.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 233 | `PENDING` |
-| 762 | `backend/tests/test_websockets_gateway.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 265 | `PENDING` |
-| 763 | `backend/tests/test_week_10_e2e_verification.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 508 | `PENDING` |
-| 764 | `backend/tests/test_week_11_m3_integration_audit.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 642 | `PENDING` |
-| 765 | `backend/tests/test_week_5_e2e_verification.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 623 | `PENDING` |
-| 766 | `backend/tests/test_week_6_e2e_verification.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 882 | `PENDING` |
-| 767 | `backend/tests/test_week_7_e2e_verification.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 620 | `PENDING` |
-| 768 | `backend/tests/test_week_9_e2e_verification.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 584 | `PENDING` |
-| 769 | `backend/tests/test_workflow_isolation.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 528 | `PENDING` |
+| 759 | `backend/tests/test_system_audit_licenses.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 247 | `DONE` |
+| 760 | `backend/tests/test_terminology_validator.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 357 | `DONE` |
+| 761 | `backend/tests/test_ux4g_design_system_phase6.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 233 | `DONE` |
+| 762 | `backend/tests/test_websockets_gateway.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 265 | `DONE` |
+| 763 | `backend/tests/test_week_10_e2e_verification.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 508 | `DONE` |
+| 764 | `backend/tests/test_week_11_m3_integration_audit.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 642 | `DONE` |
+| 765 | `backend/tests/test_week_5_e2e_verification.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 623 | `DONE` |
+| 766 | `backend/tests/test_week_6_e2e_verification.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 882 | `DONE` |
+| 767 | `backend/tests/test_week_7_e2e_verification.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 620 | `DONE` |
+| 768 | `backend/tests/test_week_9_e2e_verification.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 584 | `DONE` |
+| 769 | `backend/tests/test_workflow_isolation.py` | `06_config_tests_infra` | PHASE 4 | Backend Test | 528 | `DONE` |
 | 770 | `docker-compose.edge.yml` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 123 | `PENDING` |
 | 771 | `docker-compose.yml` | `06_config_tests_infra` | PHASE 4 | Root Config / Infra | 161 | `PENDING` |
 | 772 | `frontend/.dockerignore` | `06_config_tests_infra` | PHASE 4 | Frontend Config | 45 | `PENDING` |
