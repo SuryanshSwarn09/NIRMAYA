@@ -172,6 +172,7 @@
 * [Medical Practitioner Credentialing & Verification](faq/medical-practitioner-verification.md)
 
 ## Reports & Case Studies
+* [B.Tech Project 1 Report: NIRMAYA Unified Health Interoperability Network](reports/nirmaya-project-1-report.md)
 * [IEEE Capstone Research Manuscript Specification (Days 91–95)](academic/nirmaya-ieee-research-paper.md)
 * [Interim Project Report (Month 1 Review)](reports/interim-project-report-month-1.md)
 * [Engineering Case Study: Vercel Monorepo Deployment Failures](reports/case-study-vercel-deployment-failure.md)
