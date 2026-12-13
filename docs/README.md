@@ -160,4 +160,4 @@ This GitBook documentation captures both the architectural blueprint and the liv
 - **Part I: System Vision & Architecture:** The problem analysis, solution architecture, and technology selections.
 - **Part II: Healthcare Standards:** In-depth mappings of HL7 FHIR R4 and simulated ABDM consent flows.
 - **Part III: The 4-Month Development Journey:** Day-by-day micro-commit logs, architectural decisions, and technical milestones.
-- **Part IV: Master Reports & Comparative Monograph:** Exhaustive consolidated architectural comparison across Indian DPI and Global EMR systems in [Comprehensive Multi-Platform Comparative Analysis](reports/nirmaya-comprehensive-comparative-analysis.md).
+- **Part IV: Master Reports & Comparative Monograph:** Complete B.Tech engineering monograph in [B.Tech Project 1 Report](reports/nirmaya-project-1-report.md) and exhaustive consolidated architectural comparison across Indian DPI and Global EMR systems in [Comprehensive Multi-Platform Comparative Analysis](reports/nirmaya-comprehensive-comparative-analysis.md).

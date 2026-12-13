@@ -1,4 +1,4 @@
-# “NIRMAYA: A Unified Health Interoperability Network & Longitudinal Patient Health Vault”
+# “NIRMAYA: Networked Interoperable Records Medical Assets & Your Archives”
 
 **A**
 
@@ -6,13 +6,13 @@
 
 ***Submitted by***
 
-**Suryansh Swarn** — `[Reg. No.]`
+**Suryansh Swarn** — 231250110359
 
-**Rishu Sah** — `[Reg. No.]`
+**Rishu Sah** — 231250110325
 
-**Sanchay** — `[Reg. No.]`
+**Sanchay** — 231250110333
 
-**Sachin Kumar** — `[Reg. No.]`
+**Sachin Kumar** — 231250110331
 
 ***In partial fulfilment for the award of the degree of***
 
@@ -26,7 +26,7 @@
 
 **UNDER THE GUIDANCE OF**
 
-**`[Guide Name, Designation]`**
+**DR. SANTANU MODAK, HOD IT**
 
 ![BCET Logo](images/image1.jpeg)
 
@@ -34,9 +34,9 @@
 
 ## Acknowledgements
 
-First and foremost, we would like to express our earnest gratitude and heartfelt indebtedness to our supervisor, **`[Guide Name, Designation]`**, Department of Information Technology, for the privilege and the pleasure of allowing us to work under their guidance toward our Degree of Bachelor of Technology in Information Technology. Working under their supervision has been an enriching learning experience, and we sincerely thank them for all the encouragement and faith shown in our team.
+First and foremost, we would like to express our earnest gratitude and heartfelt indebtedness to our supervisor, **DR. SANTANU MODAK, HOD IT**, Department of Information Technology, for the privilege and the pleasure of allowing us to work under their guidance toward our Degree of Bachelor of Technology in Information Technology. Working under their supervision has been an enriching learning experience, and we sincerely thank them for all the encouragement and faith shown in our team.
 
-We are thankful to **`[HoD Name]`**, who has served as Head of the Department of Information Technology during the tenure of our studentship. We also extend our gratitude to the respected faculty members of the Department of Information Technology for their constant guidance and valuable academic feedback.
+We are thankful to **DR. SANTANU MODAK**, who has served as Head of the Department of Information Technology during the tenure of our studentship. We also extend our gratitude to the respected faculty members of the Department of Information Technology for their constant guidance and valuable academic feedback.
 
 Place: Durgapur
 
@@ -44,16 +44,16 @@ Date: __________
 
 | Student Name | Registration No | Sign |
 | --- | --- | --- |
-| Suryansh Swarn | `[Reg. No.]` | |
-| Rishu Sah | `[Reg. No.]` | |
-| Sanchay | `[Reg. No.]` | |
-| Sachin Kumar | `[Reg. No.]` | |
+| Suryansh Swarn | 231250110359 | |
+| Rishu Sah | 231250110325 | |
+| Sanchay | 231250110333 | |
+| Sachin Kumar | 231250110331 | |
 
 ---
 
 ## Candidate’s Declaration
 
-We, **Suryansh Swarn, Rishu Sah, Sanchay, and Sachin Kumar**, bearing roll numbers **`[Roll Nos.]`**, hereby declare that the work presented in Project 1, entitled **“NIRMAYA: A Unified Health Interoperability Network & Longitudinal Patient Health Vault”**, in partial fulfilment for the award of the degree of **“Bachelor of Technology”** in the Department of **Information Technology**, submitted to the Department of Information Technology, **Bengal College of Engineering and Technology**, Durgapur, is an authentic record of Project 1 work carried out under the guidance of **`[Guide Name, Designation]`**, Department of Information Technology.
+We, **Suryansh Swarn, Rishu Sah, Sanchay, and Sachin Kumar**, bearing roll numbers **12500223114, 12500223080, 12500223088, 12500223086**, hereby declare that the work presented in Project 1, entitled **“NIRMAYA: Networked Interoperable Records Medical Assets & Your Archives”**, in partial fulfilment for the award of the degree of **“Bachelor of Technology”** in the Department of **Information Technology**, submitted to the Department of Information Technology, **Bengal College of Engineering and Technology**, Durgapur, is an authentic record of Project 1 work carried out under the guidance of **DR. SANTANU MODAK, HOD IT**, Department of Information Technology.
 
 We have not submitted the matter presented in this report anywhere else for the award of any other degree or diploma.
 
@@ -63,22 +63,22 @@ Date: __________
 
 | Student Name | Registration No | Sign |
 | --- | --- | --- |
-| Suryansh Swarn | `[Reg. No.]` | |
-| Rishu Sah | `[Reg. No.]` | |
-| Sanchay | `[Reg. No.]` | |
-| Sachin Kumar | `[Reg. No.]` | |
+| Suryansh Swarn | 231250110359 | |
+| Rishu Sah | 231250110325 | |
+| Sanchay | 231250110333 | |
+| Sachin Kumar | 231250110331 | |
 
 ---
 
 ## Certificate
 
-Certified that the Project Report entitled **“NIRMAYA: A Unified Health Interoperability Network & Longitudinal Patient Health Vault”**, submitted by **Suryansh Swarn, Rishu Sah, Sanchay, and Sachin Kumar** bearing roll numbers **`[Roll Nos.]`**, in partial fulfilment of the requirements for the award of the degree of Bachelor of Technology of Bengal College of Engineering and Technology, Durgapur, is a record of the students’ own work carried out under my supervision and guidance. To the best of my knowledge, this Project 1 work has not been submitted to any institution other than Bengal College of Engineering and Technology or any affiliated university for the award of any degree.
+Certified that the Project Report entitled **“NIRMAYA: Networked Interoperable Records Medical Assets & Your Archives”**, submitted by **Suryansh Swarn, Rishu Sah, Sanchay, and Sachin Kumar** bearing roll numbers **12500223114, 12500223080, 12500223088, 12500223086**, in partial fulfilment of the requirements for the award of the degree of Bachelor of Technology of Bengal College of Engineering and Technology, Durgapur, is a record of the students’ own work carried out under my supervision and guidance. To the best of my knowledge, this Project 1 work has not been submitted to any institution other than Bengal College of Engineering and Technology or any affiliated university for the award of any degree.
 
 It is further understood that by this certificate the undersigned does not endorse or approve of any statement made, opinion expressed, or conclusion drawn therein, but approves Project 1 solely for the academic purpose for which it is submitted.
 
 | Co-Ordinator | Guide | HoD (IT) |
 | --- | --- | --- |
-| ______________________<br>`[Co-ordinator Name]` | ______________________<br>`[Guide Name, Designation]` | ______________________<br>`[HoD (IT) Name]` |
+| ______________________<br>DR. SANGEETA SEN | ______________________<br>DR. SANTANU MODAK | ______________________<br>DR. SANTANU MODAK |
 
 ---
 
@@ -119,8 +119,11 @@ It is further understood that by this certificate the undersigned does not endor
 | **CHAPTER 6 (CONCLUSION AND FUTURE SCOPE)** | **25** |
 | • 6.1. Conclusion | 25 |
 | • 6.2. Limitations and Observed Audit Constraints | 25 |
-| • 6.3. Future Scope | 26 |
-| **REFERENCES / BIBLIOGRAPHY** | **27** |
+| • 6.3. Future Scope: Mass National Implementation Across India’s 6-Layer Health Governance Hierarchy | 26 |
+| ◦ 6.3.1. Three-Horizon Rollout Roadmap | 26 |
+| ◦ 6.3.2. Tier-by-Tier National Architecture Blueprint (Levels 5 to 0) | 27 |
+| ◦ 6.3.3. Sovereign Cryptography, Privacy & AI Evolution | 28 |
+| **REFERENCES / BIBLIOGRAPHY** | **29** |
 
 ---
 
@@ -150,6 +153,7 @@ Key architectural implementations include Verhoeff D5 14-digit ABHA minting [7] 
 | Table 5.1 | Complete Frontend App Router Routes, Portals & UI Modules (`11` Route Files) | Section 5.1 | 21 |
 | Table 5.2 | Persistence Tiers: ORM / Alembic Tables vs. In-Memory Sandbox Stores | Section 5.2 | 23 |
 | Table 5.3 | 6-Platform Architectural Comparative Benchmark Summary | Section 5.2 | 24 |
+| Table 6.1 | 6-Tier Indian LGD Mass Implementation Blueprint (Level 5 Union to Level 0 Edge) | Section 6.3 | 27 |
 
 ---
 
@@ -631,12 +635,42 @@ A complete `789`-file technical audit across the backend, frontend, documentatio
 - **CI Test Path Coupling (`3 / 1,049` Regressions):** `2` container tests in `test_container_runtime.py` depend on repo-root CWD instead of `Path(__file__).resolve().parents[2]`, and `test_release_v1_1_0.py` retains a pinned `'1.1.0'` assertion against active `VERSION = '1.2.0'`.
 - **Bilingual Clinical Depth:** Clinical SNOMED-CT and LOINC concept descriptors remain in English per international standards [3], [27] while primary portal navigation supports English/Hindi switching.
 
-## • 6.3. Future Scope
+## • 6.3. Future Scope: Mass National Implementation Across India’s 6-Layer Health Governance Hierarchy
 
-- **Production Database & Security Remediation:** Patch Alembic `0008–0010` boolean defaults, enforce `ondelete="RESTRICT"` retention on clinical tables, bind Edge middleware JWT verification (`jose`), migrate sandbox RAM stores to Redis/PostgreSQL, and remove unauthenticated demo endpoints in production builds.
-- **Post-Quantum Cryptography:** Adopt hybrid post-quantum key encapsulation (`ML-KEM` / NIST FIPS 203 + `X25519`) for long-term protection of sensitive longitudinal medical records.
-- **Live National Gateway Integration:** Bind live NHA ABDM Sandbox/Production certificates, UIDAI e-KYC APIs, and live cross-hospital PostgreSQL FDW links [2], [8].
-- **Vernacular Bhashini AI & Bidirectional FHIR Parsers:** Integrate Bhashini AI speech recognition across 22 Indian languages and add inbound `from_fhir_*` bundle ingestion alongside SMART-on-FHIR [9] clinical decision plugins across the 6-tier LGD command center.
+Transitioning NIRMAYA from an audited single-cluster prototype into a sovereign Digital Public Infrastructure (DPI) spanning India’s **1.4 billion citizens** requires scaling across all six statutory tiers of the Ministry of Panchayati Raj Local Government Directory (`LGD`) (`36` States/UTs, `~100` Administrative Divisions, `785+` Districts, `6,000+` Sub-District/Block offices, and thousands of `Level 0` PHCs, labs, and solo clinics) [2], [5], [24].
+
+### ◦ 6.3.1. Three-Horizon Rollout Roadmap (Prototype to 1.4B Citizen Federation)
+
+- **Horizon 1 — Production Database, ORM & Security Hardening (Immediate Phase 2):** Patch Alembic migrations `0008–0010` to use SQLAlchemy `sa.false()`/`sa.true()` defaults for clean PostgreSQL 16 provisioning, add Alembic revision `0012` for the `7` governance and custody ORM tables (`Table 5.2`), enforce `ondelete="RESTRICT"` clinical retention rules, replace sandbox in-memory Python stores (`Table 5.2`) with Redis Sentinel + Multi-AZ PostgreSQL clusters, bind cryptographic JWT verification (`jose`) at Next.js Edge middleware, and remove unauthenticated demo routes from production builds.
+- **Horizon 2 — State & District Command Center Pilots (`Levels 4, 2 & 0`):** Deploy regional PostgreSQL `ltree` read-replicas (`<@` GiST containment) [5] inside pilot State Health Directorates (`Level 4`) and District Chief Medical Officer (`Level 2`) war rooms, connect rural Primary Health Centres (`Level 0`) via `<512 MB` RAM offline SQLite edge appliances (`EdgeSyncService`), and bridge legacy hospital databases (`MySQL`, `Oracle`, `e-Hospital`) using read-only **ISO/IEC 9075-9 `SQL/MED` Foreign Data Wrappers** (`postgres_fdw`) [8] without disruptive ETL migrations.
+- **Horizon 3 — Pan-India 6-Tier Federated Sovereign Mesh (`Levels 5 to 0`):** Interconnect Union (`MoHFW`/`NHA`), State, Divisional, District, Block, and Facility tiers with live NHA ABDM M1–M3 gateway certificates [2], UIDAI Aadhaar biometric e-KYC OTP for `@gov.in` / `@nic.in` officers, and HSM-backed chain-of-command transfer revocation (`delegation_service.py`) so administrative authority dynamically shifts whenever medical officers are reassigned.
+
+### ◦ 6.3.2. Tier-by-Tier National Architecture Blueprint (Levels 5 to 0)
+
+**Table 6.1: 6-Tier Indian LGD Mass Implementation Blueprint (Level 5 Union to Level 0 Edge)**
+
+| Administrative Tier & Designation | Territorial Scope & Scale | Future National Capabilities & Hardening | Privacy, Security & SLA Guardrails |
+| --- | --- | --- | --- |
+| **Level 5: Union / National** (MoHFW, NHA, DGHS) | Countrywide (`india`; `1.4B` Citizens) | Macro ABHA adoption telemetry, IDSP epidemic forecasting, live NHA M1–M3 federated switch [2], root `ML-KEM` [29] key rotation policy | Dual-Plane privacy air-gap; $k$-anonymized ($k \ge 10$) [30] macro heatmaps; zero individual chart access |
+| **Level 4: State / Union Territory** (Health Secretary, State ABDM Director) | `36` States/UTs (`india.<state_lgd>`) | State-partitioned PostgreSQL `ltree` shards, NHM bed/budget allocation analytics, HFR facility accreditation workflows, State HSM key custody | Strict state tenant isolation; downward-only authority delegation ledger (`delegation_service.py`) |
+| **Level 3: Administrative Division** (Divisional Commissioner, RDDHS) | `~100` Regional Divisions (`4–8` Districts each) | Automated cross-district ICU bed, ventilator, oxygen reserve, and blood-bank rebalancing triggered when utilization exceeds `> 85%` (`command_center_service.py`) | Aggregate census telemetry only; append-only SHA-256 directive & dispatch Merkle logs [17] |
+| **Level 2: District / Zilla** (DM / Collector, CMO, DHO) | `785+` Districts (`india.<state>.<district>`) | Master facility & practitioner license enforcement, sub-`2 ms` district outbreak heatmaps, instant access handover on officer transfer | PostgreSQL `ltree` GiST containment [5]; Aadhaar MFA + OWASP ASVS L2 controls [14] |
+| **Level 1: Sub-District / Block** (SDM, BMO, THO) | `6,000+` Blocks / Taluks (`india.<state>.<dist>.<block>`) | PHC/CHC maternal immunization & cold-chain surveillance, rapid lab panic-alert dispatch, local rural outbreak containment tracking | Block-scoped TRBAC (`P_in <= P_out`) [19]; DPDP Act 2023 Sec 9 custody verification [4] |
+| **Level 0: Edge Facility & Solo Clinic** (PHCs, CHCs, Hospitals, Labs, Practitioners) | `28,000+` PHCs & Private Clinics | Bhashini AI voice-to-SOAP across `22` scheduled languages, inbound `from_fhir_*` R4 bundle ingestion, `SMART-on-FHIR` plugins [9], offline SQLite sync & `SQL/MED` FDW [8] | Fidelius `X25519` [6] + `AES-256-GCM` [16] E2EE, Argon2id emergency BTG [12], Verhoeff `D₅` checks [7] |
+
+### ◦ 6.3.3. Sovereign Cryptography, Privacy & AI Evolution
+
+#### Dual-Plane Privacy Air-Gap with k-Anonymity & DPDP Act 2023 Enforcement
+
+While aggregate epidemiological indices flow upward from `Level 0` facilities through Block (`Level 1`), District (`Level 2`), Division (`Level 3`), State (`Level 4`), and Union (`Level 5`) command centers, future mass deployments will enforce strict disclosure-control thresholds ($k$-anonymity with $k \ge 10$ minimum cell suppression) [30]. This prevents demographic re-identification in sparsely populated rural blocks while preserving the architectural air-gap separating aggregate resource telemetry from confidential HL7 FHIR R4 patient charts under the DPDP Act 2023 [4].
+
+#### Post-Quantum Hybrid Key Encapsulation (FIPS 203 ML-KEM + X25519)
+
+Because longitudinal medical records remain sensitive across a citizen’s entire lifetime, future releases will wrap NIRMAYA’s Fidelius Curve25519 key agreement [6] and HKDF-SHA256 derivation pipeline [15] inside a hybrid post-quantum encapsulation layer compliant with **NIST FIPS 203 (`ML-KEM-768`)** [29]. Combining classical X25519 with lattice-based ML-KEM neutralizes "harvest-now, decrypt-later" threats against encrypted ABDM health information transfers across public networks [20].
+
+#### Vernacular Bhashini AI & Bidirectional Clinical Interoperability
+
+To eliminate urban-rural digital barriers across high-throughput `Level 0` clinics [1], future iterations will embed **Bhashini AI** multilingual speech-to-SOAP transcription supporting `22` Indian Eighth Schedule languages directly inside the Express `45s` OPD pad, paired with bidirectional `from_fhir_*` FHIR R4 resource parsers [3], [27] and extensible `SMART-on-FHIR` [9] decision-support plugins across state hospital networks.
 
 ---
 
@@ -697,3 +731,7 @@ A complete `789`-file technical audit across the backend, frontend, documentatio
 [27] National Resource Centre for EHR Standards (NRCES), "FHIR Implementation Guide for ABDM India Profiles," C-DAC Pune / MoHFW, 2023. [Online]. Available: https://nrces.in/ndhm/fhir/r4/
 
 [28] National Informatics Centre / NeGD, "UX4G: User Experience for Government Design System v3.0.2," MeitY, Govt. of India, 2024.
+
+[29] National Institute of Standards and Technology (NIST), "Module-Lattice-Based Key-Encapsulation Mechanism Standard," Federal Information Processing Standards Publication (FIPS PUB) 203, Aug. 2024, doi: 10.6028/NIST.FIPS.203.
+
+[30] L. Sweeney, "k-anonymity: a model for protecting privacy," *Int. J. Uncertainty, Fuzziness Knowledge-Based Syst.*, vol. 10, no. 5, pp. 557–570, Oct. 2002, doi: 10.1142/S0218488502001648.
