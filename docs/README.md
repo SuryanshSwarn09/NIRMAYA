@@ -155,9 +155,10 @@ class node_models,node_database,node_supabase,node_users toneIndigo
 
 ## Documentation Structure
 
-This GitBook documentation captures both the architectural blueprint and the live, daily development journal of NIRMAYA across a planned 4-month (16-week, 80-day) implementation timeline:
+This GitBook documentation captures NIRMAYA’s architecture, standards specifications, 95-day engineering evolution, flagship academic reports, and full-repository technical audit without cluttering navigation:
 
-- **Part I: System Vision & Architecture:** The problem analysis, solution architecture, and technology selections.
-- **Part II: Healthcare Standards:** In-depth mappings of HL7 FHIR R4 and simulated ABDM consent flows.
-- **Part III: The 4-Month Development Journey:** Day-by-day micro-commit logs, architectural decisions, and technical milestones.
-- **Part IV: Master Reports & Comparative Monograph:** Complete B.Tech engineering monograph in [B.Tech Project 1 Report](reports/nirmaya-project-1-report.md) and exhaustive consolidated architectural comparison across Indian DPI and Global EMR systems in [Comprehensive Multi-Platform Comparative Analysis](reports/nirmaya-comprehensive-comparative-analysis.md).
+- **Part I: System Vision & Architecture:** Problem analysis, 3-pillar topology, [System Architecture](ARCHITECTURE.md), and technology selections.
+- **Part II: Healthcare Standards:** Deep mappings of [HL7 FHIR R4](standards/fhir-r4.md), [ABDM & ABHA](standards/abdm-abha.md), [Federated Edge DBs](standards/federated-database-edge-architecture.md), and the [6-Tier Indian LGD Hierarchy](standards/indian-administrative-hierarchy.md).
+- **Part III: Flagship Reports & Comparative Monograph:** Complete B.Tech monograph in [B.Tech Project 1 Report](reports/nirmaya-project-1-report.md), consolidated benchmark comparisons in [Comprehensive Multi-Platform Comparative Analysis](reports/nirmaya-comprehensive-comparative-analysis.md), and the [IEEE Research Paper](academic/nirmaya-ieee-research-paper.md).
+- **Part IV: Engineering Journey (Months 1–5):** Explore the concise milestone overviews in the sidebar or browse all weekly reviews and daily micro-commit logs (`Days 1–95`) inside the [Engineering Journey Hub](journey/overview.md).
+- **Part V: One-Click Codebase Technical Audit Hub:** Browse the `789`-file repository manifest, severity ledger, subsystem layer summaries, and all `768` per-file audit reports inside one clean page at the [Technical Audit & Findings Hub](audit/README.md).
