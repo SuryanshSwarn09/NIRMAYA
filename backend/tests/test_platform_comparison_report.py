@@ -79,6 +79,28 @@ def test_comparative_report_ten_dimensions():
     assert "D10" in content
 
 
+def test_comparative_report_extended_ten_systems():
+    """Verify non-destructive Part VI adds 10 additional market & global platforms alongside untouched Parts I-V."""
+    report_path = DOCS_DIR / "reports" / "nirmaya-comprehensive-comparative-analysis.md"
+    content = report_path.read_text(encoding="utf-8")
+
+    assert "# Part VI: Extended Market & Global Comparison" in content
+    for platform in (
+        "Practo",
+        "Tata 1mg",
+        "Eka Care",
+        "e-Hospital (NIC)",
+        "IDSP IHIP",
+        "Oracle Health",
+        "OpenEMR",
+        "GNU Health",
+        "HAPI FHIR",
+        "My Health Record",
+        "UK NHS App",
+    ):
+        assert platform in content, f"Part VI extended comparison must evaluate {platform}"
+
+
 def test_frontend_comparison_component():
     """Verify PlatformComparisonViewerCard.tsx exists, exports profiles, and includes clean Cal.com styling."""
     component_path = FRONTEND_DIR / "src" / "components" / "clinical" / "PlatformComparisonViewerCard.tsx"
