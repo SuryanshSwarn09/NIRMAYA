@@ -616,7 +616,7 @@ export function PlatformComparisonViewerCard() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between text-[11px] text-[#6b7280] pt-4 border-t border-[#e5e7eb] gap-2">
         <div className="flex items-center gap-1.5">
           <Award className="h-4 w-4 text-[#0b4d8c]" />
-          <span>Full formal monograph published in <code className="bg-[#f3f4f6] px-1.5 py-0.5 rounded text-[#111827]">docs/reports/nirmaya-vs-apollo-aarogyasetu-comparative-analysis.md</code></span>
+          <span>Full formal monograph published in <code className="bg-[#f3f4f6] px-1.5 py-0.5 rounded text-[#111827]">docs/reports/nirmaya-comprehensive-comparative-analysis.md</code></span>
         </div>
         <div className="flex items-center gap-3 font-mono">
           <span>BENCHMARK-REV-2026-11</span>

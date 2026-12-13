@@ -599,17 +599,17 @@ The FastAPI backend exposes **`56` endpoint router modules** under `/api/v1`, `/
 | Additional Governance & Proxy ORM Models (`7` Classes) | `disease_outbreak_records`, `facility_resource_telemetry`, `public_health_directives`, `administrative_delegations`, `delegation_audit_ledger`, `patient_proxy_relationships`, `proxy_audit_logs` | Command-center epidemiological alerts, delegation ledger & DPDP Sec 9 custody auditing (awaiting migration `0012`) |
 | In-Memory Sandbox Stores | `AadhaarSessionManager`, `AbdmLinkSessionManager`, `ConsentRegistryStore`, `CryptoSessionStore`, `TransferAuditStore`, `HIURequestStore`, `EdgeSyncService`, `LegacyHisFederationService` | Zero-dependency ABDM M1–M3 flows, Curve25519 handshakes & offline/FDW simulation |
 
-Statistical comparative evaluations across Indian DPI platforms [2], [21], [22], [23] demonstrate how unified FHIR R4 semantics, cryptographic privacy, and rapid clinician workflows distinguish NIRMAYA from single-function registries and commercial cloud silos (Table 5.3).
+Statistical comparative evaluations across Indian DPI platforms [2], [21], [22], [23] demonstrate how unified FHIR R4 semantics, cryptographic privacy, and rapid clinician workflows distinguish NIRMAYA from single-function registries and commercial cloud silos (Table 5.3; extended with Global EMR & `ltree`/crypto latency benchmarks in `nirmaya-comprehensive-comparative-analysis.md`).
 
 **Table 5.3: 6-Platform Architectural Comparative Benchmark Summary**
 
 | Platform | Architecture Archetype | Score (/10) | Key Differentiator |
 | --- | --- | --- | --- |
 | **NIRMAYA** | Federated Sovereign DPI Mesh | `9.87` | FHIR R4 + Fidelius E2EE + 45s OPD + LGD `ltree` + DPDP Sec 9 |
-| ABDM ABHA App | Gateway-Mediated Reference PHR | `8.32` | Citizen PHR linkage only; no clinician EMR or lab workbench |
-| CoWIN | Centralized Scaled Registry | `8.22` | Single-purpose immunization slot & QR credential registry |
+| ABDM ABHA App | Gateway-Mediated Reference PHR | `8.58` | Citizen PHR linkage only; no clinician EMR or lab workbench |
+| CoWIN | Centralized Scaled Registry | `8.36` | Single-purpose immunization slot & QR credential registry |
 | Aarogya Setu | Centralized Govt. Health Client | `7.42` | Read-only citizen health viewer; no offline PHC edge sync |
-| eSanjeevani | Hub-and-Spoke Telemedicine | `7.10` | 5–10 min video consultation forms; limited computable FHIR |
+| eSanjeevani | Hub-and-Spoke Telemedicine | `6.86` | 5–10 min video consultation forms; limited computable FHIR |
 | Apollo 24/7 | Commercial Cloud Monolith | `4.93` | Proprietary vendor lock-in & commercial tracking; low portability |
 
 ---
