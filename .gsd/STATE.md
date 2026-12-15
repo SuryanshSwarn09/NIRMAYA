@@ -1,38 +1,34 @@
 ---
-updated: 2026-11-18T17:42:00Z
+updated: 2026-12-15T16:56:00Z
 ---
 
 # Project State
 
 ## Current Position
 
-**Milestone:** National Platform Comparison & Academic Monograph (v1.3.2)
-**Phase:** Phase 8 - Exhaustive Multi-Platform Comparative Benchmark & Deep Architecture Report
-**Status:** ✅ Complete
-**Plan:** 4-Part Delivery: Alignment Interview (`/grill-me`), Plan Artifact (`phase-8-comparative-platform-benchmark-plan.md`), Master Engineering Whitepaper (`docs/reports/nirmaya-vs-apollo-aarogyasetu-comparative-analysis.md`), In-App Interactive Viewer Card (`PlatformComparisonViewerCard.tsx`), and Automated Test Suite (`backend/tests/test_platform_comparison_report.py`).
+**Milestone:** Live Pilot Transition — Real Manual Auth, Pharmacy Portal, Sandbox Purge, OPD QR Handshake & Free-Tier Production Readiness (v2.0.0)
+**Phase:** Phases 9–16 Added to Roadmap (Awaiting Plan Approval to Start Phase 9)
+**Status:** ⬜ Ready for Execution
+**Plan:** [live-auth-pharmacy-and-sandbox-purge-plan.md](file:///C:/Users/surya/.gemini/antigravity/brain/1cab1eca-738c-4666-9a55-0ea34d7dc53e/live-auth-pharmacy-and-sandbox-purge-plan.md)
 
 ## Last Action
 
-Completed Phase 8 Multi-Platform Comparison:
-- Published comprehensive architectural whitepaper in `docs/reports/nirmaya-vs-apollo-aarogyasetu-comparative-analysis.md` (10 dimensions, 6 platforms, detailed technical schematics and sequence diagrams).
-- Built interactive in-app `PlatformComparisonViewerCard.tsx` in `frontend/src/components/clinical/` with side-by-side matrices, dimension filters, radar scorecard, and JSON export.
-- Mounted component in `/admin` Super Admin Command Center.
-- Verified 0 TypeScript errors via `npm run typecheck --prefix frontend`.
-- Passed all automated comparison tests (`backend/tests/test_platform_comparison_report.py` - 5/5 passed).
-- Passed all design system regression tests (`backend/tests/test_ux4g_design_system_phase6.py` - 14/14 passed).
+Completed full `/grill-me` interviews (7 auth/pharmacy/purge + 5 OPD QR handshake + 8 free-tier production readiness decisions) and added **Phases 9–16** to `.gsd/ROADMAP.md` with strict **Minimal Necessary LOC / Zero AI Slop** discipline.
 
 ## Next Steps
 
-1. Commit all Phase 8 deliverables and push to `origin/main` for automated Vercel deployment.
-2. Verify live deployment at `https://nirmaya-tau.vercel.app/admin`.
+1. Review & approve `live-auth-pharmacy-and-sandbox-purge-plan.md`.
+2. Run `/plan 9` (if atomic XML `PLAN.md` files are desired) or approve direct execution starting with **Phase 9**.
 
 ## Active Decisions
 
 | Decision | Choice | Made | Affects |
 |:---|:---|:---|:---|
 | Comparative Benchmark Platforms | NIRMAYA, Apollo 24/7, Aarogya Setu, eSanjeevani, CoWIN, ABDM ABHA App | Phase 8 Alignment | Documentation, In-App UI |
-| Evaluation Dimensions | 10 Dimensions (Topology, DPDP 2023, Crypto, FHIR R4, OPD Velocity, Identity, Telemedicine, Pathology, LGD, A11y) | Phase 8 Alignment | Whitepaper, Comparison Card |
-| Component Presentation | Cal.com White Card container with side-by-side comparison matrix and radar table | Phase 8 | `frontend/src/app/admin/page.tsx` |
+| Engineering Discipline | **Strict Minimal Necessary LOC / Zero AI Slop** — inspect callers/tests before writing or deleting; surgical diffs only; zero dead code or speculative wrappers | Pilot Planning | Phases 9–16 |
+| Auth & Sandbox Purge | Real Email+Password default (Patient/Doctor/Lab/Pharmacy), `bcrypt` + HttpOnly JWT + `jose` Edge, instant active (`"Unverified"` badge), CLI Admin, complete demo/fixture purge | `/grill-me` Q1–Q7 | Phases 9–13 |
+| OPD QR Handshake | Dual-mode DB-backed (`0014`): 2-min single-use Patient QR + revocable printable Doctor Desk QR, `html5-qrcode` + 6-digit fallback, queue + two-step Confirm/Deny/End, 24h consent window | `/grill-me` QR Q1–Q5 | Phases 12–13 |
+| Free-Tier Prod Stack | \$0 free tier: Vercel + Render/Koyeb + Neon/Supabase Postgres 16 + optional Upstash Redis + R2/Supabase Storage + Resend/Brevo + Sentry + UptimeRobot + nightly encrypted `pg_dump` | `/grill-me` Prod Q1–Q8 | Phases 14–16 |
 
 ## Blockers
 

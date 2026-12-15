@@ -95,3 +95,107 @@ updated: 2026-11-08T01:10:00Z
 - [x] Test suite passing (`pytest backend/tests/test_platform_comparison_report.py` - 5/5 passed)
 - [x] Regression suite passing (`pytest backend/tests/test_ux4g_design_system_phase6.py` - 14/14 passed)
 
+---
+
+### Phase 9: Database Parity, Pharmacy Domain Model & Manual Password Auth Backend
+**Status**: ⬜ Not Started
+**Objective**: Fix PostgreSQL 16 + SQLite migrations (`0008–0010`, `0012`, `0013`), add first-class `UserRole.PHARMACY` + `PharmacyFacility` + `User.password_hash`, upgrade hashing to direct `bcrypt`, add `/register`, `/login`, `/logout`, `/change-password`, Admin verify/suspend/reset APIs, HttpOnly JWT cookies, and `backend/scripts/create_admin.py` CLI bootstrap.
+**Depends on**: Phase 8
+
+**Tasks**:
+- [ ] TBD (execute from `live-auth-pharmacy-and-sandbox-purge-plan.md` or run `/plan 9`)
+
+**Verification**:
+- `alembic upgrade head` passes cleanly through `0013`; `bcrypt` auth & role guards verified
+
+---
+
+### Phase 10: Real `/login`, `/register`, `jose` Edge Middleware & `/pharmacy` Portal
+**Status**: ⬜ Not Started
+**Objective**: Make Email + Password default on `/login` and `/register` for Patient, Doctor, Lab, and Pharmacy (ABDM tabs labeled `"Sandbox / Coming Soon"`), verify JWT signatures via `jose` in `middleware.ts`, remove `DEMO_PERSONAS` & client fallback auth, build `/pharmacy`, add Change Password modal & Admin User Verification tab.
+**Depends on**: Phase 9
+
+**Tasks**:
+- [ ] TBD (execute from `live-auth-pharmacy-and-sandbox-purge-plan.md` or run `/plan 10`)
+
+**Verification**:
+- `npm run typecheck --prefix frontend` & `npm run build --prefix frontend` pass; cookie tamper blocked by `jose`
+
+---
+
+### Phase 11: Complete Simulated/Sandbox Data Purge & Live Empty States
+**Status**: ⬜ Not Started
+**Objective**: Remove `fixtures.py`, `seeder.py`, `demo.py`/`demo_service.py`/`schemas/demo.py`, `InteractiveDemoSandboxCard.tsx`, and hardcoded mock patient/doctor/lab rows across portals (grep-verified before deletion), replacing them with live DB queries and crisp empty states.
+**Depends on**: Phase 10
+
+**Tasks**:
+- [ ] TBD (execute from `live-auth-pharmacy-and-sandbox-purge-plan.md` or run `/plan 11`)
+
+**Verification**:
+- Zero runtime imports of `fixtures`, `seeder`, or `demo`; empty DB renders clean empty states across all 5 portals
+
+---
+
+### Phase 12: Dual-Mode Mutual QR Code OPD Check-In & Consultation Handshake
+**Status**: ⬜ Not Started
+**Objective**: Replace fake CSS QR grid, simulated scanner, and unauthenticated in-memory `opd_queue.py` with DB-backed migration `0014`, 2-min single-use HMAC Patient QR + revocable printable Doctor Desk QR, `html5-qrcode` camera scanner + 6-digit fallback, strict two-step mutual Confirm/Deny/End handshake, and 24h active-consultation record-access consent.
+**Depends on**: Phase 11
+
+**Tasks**:
+- [ ] TBD (execute from `live-auth-pharmacy-and-sandbox-purge-plan.md` or run `/plan 12`)
+
+**Verification**:
+- Replayed/expired/revoked QRs fail; unconfirmed requests cannot read patient records; ending consultation immediately revokes live browsing
+
+---
+
+### Phase 13: Test Suite Refactor, Dual-DB Migration Gate & Core Verification
+**Status**: ⬜ Not Started
+**Objective**: Replace fixture-dependent tests with ephemeral `backend/tests/factories.py`, add positive/negative tests for manual auth, Pharmacy RBAC, and mutual OPD QR handshake, and run full backend/frontend verification.
+**Depends on**: Phase 12
+
+**Tasks**:
+- [ ] TBD (execute from `live-auth-pharmacy-and-sandbox-purge-plan.md` or run `/plan 13`)
+
+**Verification**:
+- Full `pytest`, `alembic upgrade head`, `typecheck`, `next build`, and manual 4-role + Admin + QR E2E pass
+
+---
+
+### Phase 14: P0 Live Safety, DB Persistence, DPDP Essentials & Clinic Grouping
+**Status**: ⬜ Not Started
+**Objective**: Move core live audit logs and rate limits out of RAM (`0015`), feature-flag sandbox ABDM RAM modules, enforce production `SECRET_KEY`/CORS/CSP startup guards, add DPDP consent/access-log/export/delete-account controls, and add optional `clinic_id` facility grouping.
+**Depends on**: Phase 13
+
+**Tasks**:
+- [ ] TBD (execute from `live-auth-pharmacy-and-sandbox-purge-plan.md` or run `/plan 14`)
+
+**Verification**:
+- Prod rejects default `SECRET_KEY`; disabled ABDM routes return `503`; DPDP export/delete/access-log tests pass
+
+---
+
+### Phase 15: P1 Daily Clinical Workflows, Storage, PDFs, Email & Bilingual UI
+**Status**: ⬜ Not Started
+**Objective**: Wire free-tier private R2/Supabase Storage signed URLs, ReportLab signed Rx/lab PDFs w/ QR verification, free-tier Resend/Brevo email + in-app notification bell (incl. self-service password reset, `0016`), IST display, doctor empty-state checklist, and complete English/हिन्दी on live auth/QR/patient flows.
+**Depends on**: Phase 14
+
+**Tasks**:
+- [ ] TBD (execute from `live-auth-pharmacy-and-sandbox-purge-plan.md` or run `/plan 15`)
+
+**Verification**:
+- MIME/size/RBAC upload checks pass; PDFs emit valid `%PDF`; reset tokens burn on use; frontend builds cleanly
+
+---
+
+### Phase 16: P2 Free-Tier Ops, Reliability, CI/CD & Tester Feedback
+**Status**: ⬜ Not Started
+**Objective**: Add GitHub Actions CI (`pytest` + `typecheck` + `next build`), nightly encrypted `pg_dump` backup workflow, Sentry free-tier init (`send_default_pii=False`), DB-backed `/api/v1/health` probe for UptimeRobot warmup, and in-app feedback button (`feedback_reports` + `/admin` viewer).
+**Depends on**: Phase 15
+
+**Tasks**:
+- [ ] TBD (execute from `live-auth-pharmacy-and-sandbox-purge-plan.md` or run `/plan 16`)
+
+**Verification**:
+- `/health` reports `200`/`503` accurately; feedback persists in `/admin`; CI workflow validates; zero PII in Sentry config
+
