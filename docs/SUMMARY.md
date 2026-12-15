@@ -18,6 +18,7 @@
 ## Flagship Reports, Monograph & Research
 * [B.Tech Project 1 Report: NIRMAYA — Networked Interoperable Records Medical Assets & Your Archives](reports/nirmaya-project-1-report.md)
 * [Comprehensive Multi-Platform & Benchmark Comparative Analysis (Indian DPI & Global EMRs)](reports/nirmaya-comprehensive-comparative-analysis.md)
+* [NIRMAYA Review Paper: Federated Patient Information Management Systems](reports/nirmaya-review-paper.md)
 * [IEEE Capstone Research Manuscript Specification (Days 91–95)](academic/nirmaya-ieee-research-paper.md)
 * [Academic Project Monograph & Capstone Engineering Thesis](reports/nirmaya-academic-project-monograph-thesis.md)
 * [Capstone Defense Presentation Deck (12 Slides)](reports/nirmaya-capstone-presentation-deck.md)
