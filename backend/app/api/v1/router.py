@@ -36,6 +36,7 @@ from app.api.v1.endpoints import (
     security_scan,
     asvs_audit,
     administrative_hierarchy,
+    admin_users,
     delegation,
     command_center,
     container,
@@ -44,7 +45,6 @@ from app.api.v1.endpoints import (
     legacy_his,
     monograph,
     benchmarks,
-    demo,
     audit,
     release,
     family_proxy,
@@ -95,6 +95,7 @@ api_router.include_router(diagnostics.router, prefix="", tags=["Diagnostic Order
 api_router.include_router(medications.router, prefix="", tags=["Medications"])
 api_router.include_router(medication_requests.router, prefix="", tags=["Electronic Prescriptions & Medication Requests"])
 api_router.include_router(medication_dispenses.router, prefix="", tags=["Pharmacy Dispense & Fulfillment"])
+api_router.include_router(admin_users.router, prefix="/admin", tags=["Admin User Directory & Verification"])
 api_router.include_router(administrative_hierarchy.router, prefix="/admin", tags=["Indian LGD Administrative Governance & Hierarchy"])
 api_router.include_router(delegation.router, prefix="/admin", tags=["Administrative Chain of Command & Delegations"])
 api_router.include_router(command_center.router, prefix="/admin/command-center", tags=["Public Health Command Center & Disease Surveillance"])
@@ -104,7 +105,6 @@ api_router.include_router(edge_sync.router, prefix="/edge", tags=["Edge Node App
 api_router.include_router(legacy_his.router, prefix="/his", tags=["Legacy HIS Federation & postgres_fdw"])
 api_router.include_router(monograph.router, prefix="/monograph", tags=["Academic Monograph & Engineering Thesis"])
 api_router.include_router(benchmarks.router, prefix="", tags=["Performance Benchmarks & SLAs"])
-api_router.include_router(demo.router, prefix="", tags=["Interactive Guided Demo & Presentation"])
 api_router.include_router(audit.router, prefix="", tags=["Pre-Release System Audit & License Compliance"])
 api_router.include_router(release.router, prefix="", tags=["Master Production Release v1.0.0"])
 api_router.include_router(family_proxy.router, prefix="", tags=["Dependent & Family Health Proxy (DPDP Act Sec 9)"])

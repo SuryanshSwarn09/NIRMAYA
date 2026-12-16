@@ -50,7 +50,7 @@ async def _verify_prescription_read_access(
     current_user: User,
 ) -> None:
     """Verify that current user is authorized to read patient prescriptions."""
-    if current_user.role in (UserRole.ADMIN, UserRole.DOCTOR):
+    if current_user.role in (UserRole.ADMIN, UserRole.DOCTOR, UserRole.PHARMACY):
         return
 
     patient = await patient_service.get_patient_by_id(db, patient_id)

@@ -10,6 +10,7 @@ if TYPE_CHECKING:
     from app.models.doctor import DoctorProfile
     from app.models.lab import DiagnosticLabFacility
     from app.models.patient import PatientProfile
+    from app.models.pharmacy import PharmacyFacility
 
 
 class User(Base, UUIDPrimaryKeyMixin, TimestampMixin):
@@ -42,6 +43,10 @@ class User(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         index=True,
         nullable=True,
     )
+    password_hash: Mapped[Optional[str]] = mapped_column(
+        String(255),
+        nullable=True,
+    )
     is_active: Mapped[bool] = mapped_column(
         Boolean,
         default=True,
@@ -72,6 +77,14 @@ class User(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     # 1-to-1 relationship with DiagnosticLabFacility
     lab_facility: Mapped[Optional["DiagnosticLabFacility"]] = relationship(
         "DiagnosticLabFacility",
+        back_populates="user",
+        uselist=False,
+        cascade="all, delete-orphan",
+    )
+
+    # 1-to-1 relationship with PharmacyFacility
+    pharmacy_facility: Mapped[Optional["PharmacyFacility"]] = relationship(
+        "PharmacyFacility",
         back_populates="user",
         uselist=False,
         cascade="all, delete-orphan",

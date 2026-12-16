@@ -23,7 +23,7 @@ interface PatientPasswordlessAuthCardProps {
 
 export function PatientPasswordlessAuthCard({ onSuccess }: PatientPasswordlessAuthCardProps) {
   const router = useRouter();
-  const { loginWithToken } = useAuth();
+  const { refreshUser } = useAuth();
 
   // Tab mode: 'digilocker' | 'aadhaar_otp' | 'mobile_fallback'
   const [authMode, setAuthMode] = useState<"digilocker" | "aadhaar_otp" | "mobile_fallback">("digilocker");
@@ -117,15 +117,7 @@ export function PatientPasswordlessAuthCard({ onSuccess }: PatientPasswordlessAu
       }
 
       const patientData = authData.data;
-      const authUser = {
-        id: patientData.user_id,
-        email: `${patientData.user_id.slice(0, 8)}@abdm`,
-        role: "patient" as const,
-        fullName: patientData.name || "Authenticated Citizen",
-        abhaId: patientData.abha_number,
-        isVerified: true,
-      };
-      loginWithToken(patientData.access_token, authUser);
+      await refreshUser();
 
       setSuccessInfo({
         name: patientData.name,
@@ -233,15 +225,7 @@ export function PatientPasswordlessAuthCard({ onSuccess }: PatientPasswordlessAu
       }
 
       const patientData = authData.data;
-      const authUser = {
-        id: patientData.user_id,
-        email: `${patientData.user_id.slice(0, 8)}@abdm`,
-        role: "patient" as const,
-        fullName: patientData.name || "Authenticated Citizen",
-        abhaId: patientData.abha_number,
-        isVerified: true,
-      };
-      loginWithToken(patientData.access_token, authUser);
+      await refreshUser();
 
       setSuccessInfo({
         name: patientData.name,
@@ -291,15 +275,7 @@ export function PatientPasswordlessAuthCard({ onSuccess }: PatientPasswordlessAu
       }
 
       const patientData = data.data;
-      const authUser = {
-        id: patientData.user_id,
-        email: `${patientData.user_id.slice(0, 8)}@abdm`,
-        role: "patient" as const,
-        fullName: patientData.name || "Authenticated Citizen",
-        abhaId: patientData.abha_number,
-        isVerified: true,
-      };
-      loginWithToken(patientData.access_token, authUser);
+      await refreshUser();
 
       setSuccessInfo({
         name: patientData.name,

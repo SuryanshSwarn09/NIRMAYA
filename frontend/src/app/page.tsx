@@ -91,22 +91,22 @@ export default function Home() {
                 <div className="flex items-center justify-between pb-4 border-b border-[#e5e7eb]">
                   <div className="flex items-center gap-3">
                     <div className="h-10 w-10 rounded-[8px] bg-[#f0f6ff] border border-[#0b4d8c]/20 flex items-center justify-center font-bold text-sm text-[#0b4d8c]">
-                      AS
+                      DR
                     </div>
                     <div>
                       <div className="flex items-center gap-1.5">
                         <span className="text-sm font-semibold text-[#111111]">
-                          Dr. Ananya Sharma
+                          Registered Clinician
                         </span>
                         <UserCheck className="h-3.5 w-3.5 text-[#046a38]" />
                       </div>
                       <p className="text-xs text-[#6b7280]">
-                        Chief Cardiologist • AIIMS New Delhi
+                        Outpatient Consultation • Platform Preview
                       </p>
                     </div>
                   </div>
                   <Badge variant="verified" size="sm">
-                    Verified HPR
+                    OPD Ready
                   </Badge>
                 </div>
 
@@ -115,10 +115,10 @@ export default function Home() {
                   <div className="flex items-center justify-between text-xs text-[#374151]">
                     <span className="flex items-center gap-1.5 font-medium">
                       <Clock className="h-3.5 w-3.5 text-[#6b7280]" />
-                      30 Min Clinical Consultation
+                      QR-Verified OPD Handshake
                     </span>
                     <span className="font-semibold text-[#0b4d8c] font-mono">
-                      ABHA ID: 91-8472-1092-4821
+                      HL7 FHIR R4
                     </span>
                   </div>
 
@@ -244,7 +244,7 @@ export default function Home() {
                   <div className="p-3.5 rounded-[8px] bg-[#f8f9fa] border border-[#e5e7eb] space-y-1">
                     <div className="text-[#6b7280]">Ayushman Bharat ID</div>
                     <div className="font-semibold text-sm text-[#0b4d8c] font-mono">
-                      91-8472-1092-4821
+                      91-XXXX-XXXX-XXXX
                     </div>
                     <div className="text-[11px] text-[#046a38]">
                       Verified by NHA Sandbox
@@ -256,16 +256,16 @@ export default function Home() {
                       Atorvastatin 20mg
                     </div>
                     <div className="text-[11px] text-[#6b7280]">
-                      Dr. Ananya Sharma • Cardiology
+                      Dr. Name • Specialty (Preview)
                     </div>
                   </div>
                   <div className="p-3.5 rounded-[8px] bg-[#f8f9fa] border border-[#e5e7eb] space-y-1">
                     <div className="text-[#6b7280]">Recent Diagnostic</div>
                     <div className="font-semibold text-sm text-[#111111]">
-                      Lipid Profile (Normal)
+                      Diagnostic Panel (Preview)
                     </div>
                     <div className="text-[11px] text-[#046a38]">
-                      Apollo Diagnostics • Sealed
+                      Accredited Lab • Sealed
                     </div>
                   </div>
                 </div>
@@ -297,8 +297,8 @@ export default function Home() {
                 <div className="p-4 bg-[#f8f9fa] rounded-lg border border-[#e5e7eb] space-y-3 text-xs">
                   <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-2">
                     <div>
-                      <span className="font-semibold text-[#111111] text-sm">Patient: Arun Patel</span>
-                      <span className="text-[#6b7280] ml-2">42y, Male • ABHA: 91-8472-1092-4821</span>
+                      <span className="font-semibold text-[#111111] text-sm">Patient: Sample Record (Preview)</span>
+                      <span className="text-[#6b7280] ml-2">Structured FHIR R4 Chart</span>
                     </div>
                     <span className="font-mono text-[11px] text-[#046a38] bg-[#ecfdf5] px-2 py-0.5 rounded border border-[#a7f3d0]">
                       Diagnosis: Essential Hypertension (ICD-10 I10)
@@ -336,8 +336,8 @@ export default function Home() {
                         status: "active",
                         intent: "order",
                         medicationCodeableConcept: { text: "Atorvastatin 20mg" },
-                        subject: { reference: "Patient/ABHA-91-8472-1092-4821", display: "Arun Patel" },
-                        requester: { reference: "Practitioner/hpr-ananya-sharma", display: "Dr. Ananya Sharma" },
+                        subject: { reference: "Patient/<uuid>", display: "Sample Patient" },
+                        requester: { reference: "Practitioner/<uuid>", display: "Registered Clinician" },
                         authoredOn: new Date().toISOString()
                       }, null, 2)}</pre>
                     </div>
@@ -371,8 +371,8 @@ export default function Home() {
                 <div className="p-4 bg-[#f8f9fa] rounded-lg border border-[#e5e7eb] space-y-3 text-xs">
                   <div className="flex items-center justify-between border-b border-[#e5e7eb] pb-2">
                     <div>
-                      <span className="font-semibold text-[#111111] text-sm">Apollo Diagnostics Central</span>
-                      <span className="text-[#6b7280] ml-2">Facility HFR: HFR-DEL-91024</span>
+                      <span className="font-semibold text-[#111111] text-sm">Accredited Diagnostic Lab</span>
+                      <span className="text-[#6b7280] ml-2">Facility Preview</span>
                     </div>
                     <span className="text-[11px] text-[#046a38] font-medium flex items-center gap-1">
                       <FileCheck2 className="h-3.5 w-3.5 text-[#046a38]" />
@@ -410,8 +410,8 @@ export default function Home() {
                         id: "dr-apollo-0925",
                         status: "final",
                         code: { coding: [{ system: "http://loinc.org", code: "57021-8", display: "Lipid Panel" }] },
-                        subject: { reference: "Patient/ABHA-91-8472-1092-4821" },
-                        performer: [{ reference: "Organization/HFR-DEL-91024", display: "Apollo Diagnostics Central" }],
+                        subject: { reference: "Patient/<uuid>" },
+                        performer: [{ reference: "Organization/<hfr-id>", display: "Diagnostic Laboratory" }],
                         presentedForm: [{ contentType: "application/pdf", hash: "d5a8b79e13c84f494f69747a28e9323f4b46c6a49dbd29486c434f09a5ebc109" }]
                       }, null, 2)}</pre>
                     </div>

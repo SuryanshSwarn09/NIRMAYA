@@ -1,7 +1,7 @@
 """FastAPI security dependencies for bearer token validation and user resolution."""
 
 from typing import Optional, Sequence
-from fastapi import Depends
+from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -23,16 +23,23 @@ oauth2_scheme = HTTPBearer(auto_error=False)
 
 
 async def get_token_payload(
+    request: Request,
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(oauth2_scheme),
 ) -> TokenPayload:
-    """Extract and validate bearer token claims from the HTTP Authorization header."""
-    if not credentials or credentials.scheme.lower() != "bearer":
+    """Extract and validate JWT from Bearer header or HttpOnly nirmaya_token cookie."""
+    raw_token: Optional[str] = None
+    if credentials and credentials.scheme.lower() == "bearer":
+        raw_token = credentials.credentials
+    else:
+        raw_token = request.cookies.get("nirmaya_token")
+
+    if not raw_token:
         raise AuthenticationException(
-            message="Authorization bearer token is missing or malformed",
+            message="Authorization token is missing or malformed",
             error_code="AUTHENTICATION_REQUIRED",
         )
 
-    claims = decode_access_token(credentials.credentials)
+    claims = decode_access_token(raw_token)
 
     sub = claims.get("sub")
     if not sub:
@@ -68,6 +75,7 @@ async def get_current_user(
             selectinload(User.patient_profile),
             selectinload(User.doctor_profile),
             selectinload(User.lab_facility),
+            selectinload(User.pharmacy_facility),
         )
         .where(or_(*conditions))
     )
@@ -166,8 +174,9 @@ def require_role(*allowed_roles: UserRole) -> RoleChecker:
 require_patient = require_role(UserRole.PATIENT)
 require_doctor = require_role(UserRole.DOCTOR)
 require_lab = require_role(UserRole.LAB)
+require_pharmacy = require_role(UserRole.PHARMACY)
 require_admin = require_role(UserRole.ADMIN)
-require_clinical_staff = require_role(UserRole.DOCTOR, UserRole.LAB)
+require_clinical_staff = require_role(UserRole.DOCTOR, UserRole.LAB, UserRole.PHARMACY)
 
 
 async def verify_patient_access(

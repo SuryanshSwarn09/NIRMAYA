@@ -9,6 +9,7 @@ class UserRole(str, Enum):
     PATIENT = "patient"
     DOCTOR = "doctor"
     LAB = "lab"
+    PHARMACY = "pharmacy"
     ADMIN = "admin"
 
 

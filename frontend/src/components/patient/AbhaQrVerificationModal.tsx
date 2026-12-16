@@ -31,8 +31,8 @@ export function AbhaQrVerificationModal({
   isOpen,
   onClose,
   defaultQrPayload = "",
-  patientName = "Arun Patel",
-  abhaId = "91-8472-1092-4821",
+  patientName = "",
+  abhaId = "",
 }: AbhaQrVerificationModalProps) {
   const [activeTab, setActiveTab] = useState<"card" | "scan" | "manual">("card");
   const [qrString, setQrString] = useState<string>(defaultQrPayload);

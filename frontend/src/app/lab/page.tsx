@@ -42,51 +42,32 @@ export default function DiagnosticLabPage() {
   const { user } = useAuth();
 
   // Patient & Document State
-  const [selectedPatientId, setSelectedPatientId] = useState("91-8472-1092-4821");
-  const [patientName, setPatientName] = useState("Arun Patel");
-  const [fileName, setFileName] = useState("Apollo_Biochemistry_Panel_0925.pdf");
-  const [fileSha256, setFileSha256] = useState(
-    "d5a8b79e13c84f494f69747a28e9323f4b46c6a49dbd29486c434f09a5ebc109"
-  );
+  const [selectedPatientId, setSelectedPatientId] = useState("");
+  const [patientName, setPatientName] = useState("");
+  const [fileName, setFileName] = useState("");
+  const [fileSha256, setFileSha256] = useState("");
   const [isHashing, setIsHashing] = useState(false);
   const [isIngested, setIsIngested] = useState(false);
   const [copied, setCopied] = useState(false);
   const [activeTab, setActiveTab] = useState<"builder" | "orders" | "tracker" | "fhir" | "ledger">("builder");
 
-  // Incoming Doctor Requisitions Queue (Day 24)
-  const [requisitions, setRequisitions] = useState([
-    {
-      id: "ord-req-901",
-      patientKey: "arun",
-      patientId: "91-8472-1092-4821",
-      patientName: "Arun Patel",
-      doctor: "Dr. Ananya Sharma (Cardiology)",
-      code: "24331-1",
-      display: "Lipid 1996 panel - Serum or Plasma",
-      priority: "routine",
-      specimen: "serum",
-      fasting: true,
-      reason: "Essential hypertension follow-up lipid screening",
-      status: "active",
-      orderedAt: "Today, 10:20 AM",
-    },
-    {
-      id: "ord-req-902",
-      patientKey: "sunita",
-      patientId: "91-2384-9812-7419",
-      patientName: "Sunita Rao",
-      doctor: "Dr. Rajesh Varma (General Medicine)",
-      code: "4548-4",
-      display: "Hemoglobin A1c in Blood",
-      priority: "urgent",
-      specimen: "blood",
-      fasting: false,
-      reason: "Type 2 Diabetes glycemic monitoring",
-      status: "active",
-      orderedAt: "Today, 09:45 AM",
-    },
-  ]);
-  const [linkedOrderId, setLinkedOrderId] = useState<string | null>("ord-req-901");
+  // Incoming Doctor Requisitions Queue
+  const [requisitions, setRequisitions] = useState<Array<{
+    id: string;
+    patientKey: string;
+    patientId: string;
+    patientName: string;
+    doctor: string;
+    code: string;
+    display: string;
+    priority: string;
+    specimen: string;
+    fasting: boolean;
+    reason: string;
+    status: string;
+    orderedAt: string;
+  }>>([]);
+  const [linkedOrderId, setLinkedOrderId] = useState<string | null>(null);
 
   // Structured LOINC Observations State
   const [fastingGlucose, setFastingGlucose] = useState<number>(94);
@@ -190,8 +171,8 @@ export default function DiagnosticLabPage() {
       issued: new Date().toISOString(),
       performer: [
         {
-          reference: "Organization/HFR-DEL-91024",
-          display: "Apollo Diagnostics Central",
+          reference: `Organization/${user?.id || "pending"}`,
+          display: user?.fullName || "Diagnostic Laboratory",
         },
       ],
       presentedForm: [
@@ -218,18 +199,10 @@ export default function DiagnosticLabPage() {
     };
   }, [selectedPatientId, patientName, fileName, fileSha256, observations, linkedOrderId]);
 
-  // Handle patient switch
+  // Handle patient identifier entry
   const handlePatientSelect = (val: string) => {
-    if (val === "arun") {
-      setSelectedPatientId("91-8472-1092-4821");
-      setPatientName("Arun Patel");
-    } else if (val === "sunita") {
-      setSelectedPatientId("91-2384-9812-7419");
-      setPatientName("Sunita Rao");
-    } else if (val === "vikram") {
-      setSelectedPatientId("91-5512-8823-1094");
-      setPatientName("Vikram Malhotra");
-    }
+    setSelectedPatientId(val);
+    setPatientName(val ? `Patient ${val}` : "");
   };
 
   // Cryptographic Stamping
@@ -281,14 +254,14 @@ export default function DiagnosticLabPage() {
           <div>
             <div className="flex items-center gap-2">
               <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#111827]">
-                Apollo Diagnostics Central
+                {user?.fullName || "Diagnostic Laboratory"}
               </h1>
-              <Badge variant="verified">NABL Accredited</Badge>
-              <Badge variant="emerald" size="sm">ISO 15189:2022</Badge>
+              <Badge variant={user?.isVerified ? "verified" : "default"}>
+                {user?.isVerified ? "Verified" : "Unverified"}
+              </Badge>
             </div>
             <p className="text-sm text-[#6b7280]">
-              Ministry of Health & Family Welfare • National Health Authority • NABL-ICMR-DEL-0412 • HFR:{" "}
-              <span className="font-mono text-[#111827]">HFR-DEL-91024</span>
+              {user?.email || "Sign in with a registered diagnostic laboratory account"}
             </p>
           </div>
         </div>
@@ -326,23 +299,15 @@ export default function DiagnosticLabPage() {
             <form onSubmit={handleIngestPDF} className="space-y-4">
               <div>
                 <label className="block text-xs font-semibold uppercase tracking-wider text-[#6b7280] mb-1.5">
-                  Select Patient (ABHA Linked)
+                  Patient ID or ABHA Number
                 </label>
-                <select
-                  value={
-                    selectedPatientId.includes("8472")
-                      ? "arun"
-                      : selectedPatientId.includes("2384")
-                      ? "sunita"
-                      : "vikram"
-                  }
+                <input
+                  type="text"
+                  value={selectedPatientId}
                   onChange={(e) => handlePatientSelect(e.target.value)}
-                  className="w-full h-10 px-3.5 rounded-[8px] border border-[#d1d5db] bg-white text-sm text-[#111827] focus:outline-none focus:border-[#0b4d8c]"
-                >
-                  <option value="arun">Arun Patel • ABHA: 91-8472-1092-4821</option>
-                  <option value="sunita">Sunita Rao • ABHA: 91-2384-9812-7419</option>
-                  <option value="vikram">Vikram Malhotra • ABHA: 91-5512-8823-1094</option>
-                </select>
+                  placeholder="Enter patient UUID or 14-digit ABHA number"
+                  className="w-full h-10 px-3.5 rounded-[8px] border border-[#d1d5db] bg-white text-sm text-[#111827] font-mono focus:outline-none focus:border-[#0b4d8c]"
+                />
               </div>
 
               {/* Upload Zone */}
@@ -798,68 +763,8 @@ export default function DiagnosticLabPage() {
                 </CardDescription>
               </div>
 
-              <div className="divide-y divide-[#e5e7eb] border border-[#e5e7eb] rounded-lg overflow-hidden">
-                
-                {/* Item 1 */}
-                <div className="p-4 bg-white flex items-center justify-between gap-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm text-[#111111]">Arun Patel</span>
-                      <span className="font-mono text-xs text-[#6b7280]">ABHA: 91-8472-1092-4821</span>
-                    </div>
-                    <p className="text-xs text-[#6b7280]">
-                      Lipid & Glycemic Panel (6 LOINC parameters) • Apollo_Biochemistry_Panel_0925.pdf
-                    </p>
-                    <p className="font-mono text-[10px] text-[#9ca3af] truncate max-w-md">
-                      SHA-256: d5a8b79e13c84f494f69747a28e9323f4b46c6a49dbd29486c434f09a5ebc109
-                    </p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <Badge variant="verified" size="sm">Vault Synced</Badge>
-                    <p className="text-[10px] text-[#9ca3af] mt-1">Today, 18:45</p>
-                  </div>
-                </div>
-
-                {/* Item 2 */}
-                <div className="p-4 bg-[#fafafa] flex items-center justify-between gap-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm text-[#111111]">Sunita Rao</span>
-                      <span className="font-mono text-xs text-[#6b7280]">ABHA: 91-2384-9812-7419</span>
-                    </div>
-                    <p className="text-xs text-[#6b7280]">
-                      Complete Blood Count (CBC) • Apollo_CBC_Differential_0924.pdf
-                    </p>
-                    <p className="font-mono text-[10px] text-[#9ca3af] truncate max-w-md">
-                      SHA-256: 4e91bc78291a189fec01a23891402837bc901a18274981bc8910a23891bc8102
-                    </p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <Badge variant="verified" size="sm">Vault Synced</Badge>
-                    <p className="text-[10px] text-[#9ca3af] mt-1">Yesterday, 14:10</p>
-                  </div>
-                </div>
-
-                {/* Item 3 */}
-                <div className="p-4 bg-white flex items-center justify-between gap-4">
-                  <div className="space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="font-semibold text-sm text-[#111111]">Vikram Malhotra</span>
-                      <span className="font-mono text-xs text-[#6b7280]">ABHA: 91-5512-8823-1094</span>
-                    </div>
-                    <p className="text-xs text-[#6b7280]">
-                      Thyroid Stimulating Hormone (TSH) • Apollo_Endocrine_TSH_0922.pdf
-                    </p>
-                    <p className="font-mono text-[10px] text-[#9ca3af] truncate max-w-md">
-                      SHA-256: f819bc29810419283bc901824719283749102837491028374910283749102837
-                    </p>
-                  </div>
-                  <div className="text-right shrink-0">
-                    <Badge variant="verified" size="sm">Vault Synced</Badge>
-                    <p className="text-[10px] text-[#9ca3af] mt-1">22 Sep, 11:30</p>
-                  </div>
-                </div>
-
+              <div className="border border-[#e5e7eb] rounded-lg p-6 text-center text-xs text-[#6b7280] bg-white">
+                No diagnostic encounters recorded yet. Uploaded and verified reports will appear here.
               </div>
             </div>
           )}

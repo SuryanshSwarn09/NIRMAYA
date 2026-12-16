@@ -15,6 +15,7 @@ import {
 import { Badge, Button } from "@/components/ui";
 import { NationalEmblem } from "@/components/common/NationalEmblem";
 import { useAuth } from "@/context/AuthContext";
+import { AdminUsersTableCard } from "@/components/admin/AdminUsersTableCard";
 import {
   AbdmGatewayStatusCard,
   AuditLedgerVerificationCard,
@@ -31,7 +32,6 @@ import {
   AcademicMonographViewerCard,
   PlatformComparisonViewerCard,
   PerformanceBenchmarkCard,
-  InteractiveDemoSandboxCard,
   SystemAuditLicenseCard,
   ProductionReleaseCard,
 } from "@/components/clinical";
@@ -87,6 +87,7 @@ export default function AdminConsolePage() {
 
       {/* 2. Main Administrative Console Container */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+        <AdminUsersTableCard />
         {/* Top Metric Bar (Cal.com Standard Cards) */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="rounded-[8px] p-4 bg-white border border-[#d1d5db] shadow-xs">
@@ -164,7 +165,6 @@ export default function AdminConsolePage() {
         {/* 9. Performance Benchmarks & License Compliance */}
         <PerformanceBenchmarkCard />
         <SystemAuditLicenseCard />
-        <InteractiveDemoSandboxCard />
       </main>
     </div>
   );

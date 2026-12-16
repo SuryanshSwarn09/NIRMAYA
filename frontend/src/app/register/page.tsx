@@ -2,35 +2,88 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { useRouter } from "next/navigation";
-
+import {
+  User,
+  Stethoscope,
+  FlaskConical,
+  Pill,
+  Mail,
+  Lock,
+  Phone,
+  Building2,
+  ArrowRight,
+  AlertCircle,
+  RefreshCw,
+} from "lucide-react";
 import { Button, Card, Badge } from "@/components/ui";
 import { NationalEmblem } from "@/components/common/NationalEmblem";
-import { useAuth, getPortalRouteForRole, type UserRole } from "@/context/AuthContext";
-import { PatientPasswordlessAuthCard } from "@/components/patient";
-import { 
-  ShieldCheck, 
-  Stethoscope, 
-  FlaskConical, 
-  ArrowRight, 
-  User, 
-  Mail, 
-  Lock, 
-  CreditCard,
-  Building2,
-  RefreshCw
-} from "lucide-react";
+import {
+  useAuth,
+  getPortalRouteForRole,
+  type RegisterPayload,
+} from "@/context/AuthContext";
+
+type RegRole = "patient" | "doctor" | "lab" | "pharmacy";
+type RegMode = "manual" | "abdm_sandbox";
+
+const SPECIALTIES = [
+  "General Medicine",
+  "Cardiology",
+  "Dermatology",
+  "Pediatrics",
+  "Orthopedics",
+  "Neurology",
+  "Gynecology",
+  "Oncology",
+  "Ophthalmology",
+  "Psychiatry",
+  "Radiology",
+  "Pathology",
+  "ENT",
+  "Other",
+];
+
+const ACCREDITATIONS = ["NABL", "CAP", "ISO 15189", "State Government Registered", "Other"];
 
 export default function RegisterPage() {
-  const router = useRouter();
-  const { isAuthenticated, user, isLoading, loginWithToken } = useAuth();
-  const [role, setRole] = useState<UserRole>("patient");
+  const { isAuthenticated, user, isLoading, register } = useAuth();
+  const [role, setRole] = useState<RegRole>("patient");
+  const [mode, setMode] = useState<RegMode>("manual");
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
-  const [idNumber, setIdNumber] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirmPassword, setConfirmPassword] = useState("");
+  const [rememberMe, setRememberMe] = useState(true);
+
+  // Patient optional
+  const [dob, setDob] = useState("");
+  const [gender, setGender] = useState("");
+  const [abhaAddress, setAbhaAddress] = useState("");
+
+  // Doctor
+  const [regNumber, setRegNumber] = useState("");
+  const [medicalCouncil, setMedicalCouncil] = useState("");
+  const [specialty, setSpecialty] = useState("General Medicine");
+  const [qualifications, setQualifications] = useState("");
+  const [hospitalAffiliation, setHospitalAffiliation] = useState("");
+
+  // Lab
+  const [facilityName, setFacilityName] = useState("");
+  const [licenseNumber, setLicenseNumber] = useState("");
+  const [accreditation, setAccreditation] = useState("NABL");
+  const [hfrId, setHfrId] = useState("");
+
+  // Pharmacy
+  const [pharmacyName, setPharmacyName] = useState("");
+  const [drugLicenseNumber, setDrugLicenseNumber] = useState("");
+  const [addressLine, setAddressLine] = useState("");
+  const [city, setCity] = useState("");
+  const [stateName, setStateName] = useState("");
+  const [pincode, setPincode] = useState("");
+
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!isLoading && isAuthenticated && user) {
@@ -38,222 +91,318 @@ export default function RegisterPage() {
     }
   }, [isAuthenticated, user, isLoading]);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setIsSubmitting(true);
+    setError(null);
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+    const payload: RegisterPayload = {
+      role,
+      full_name: fullName.trim(),
+      email: email.trim(),
+      phone_number: phone.trim() || undefined,
+      password,
+      remember_me: rememberMe,
+      address_line: addressLine.trim() || undefined,
+      city: city.trim() || undefined,
+      state: stateName.trim() || undefined,
+      pincode: pincode.trim() || undefined,
+    };
+    if (role === "patient") {
+      payload.date_of_birth = dob || undefined;
+      payload.gender = gender || undefined;
+      payload.abha_address = abhaAddress.trim() || undefined;
+    } else if (role === "doctor") {
+      payload.registration_number = regNumber.trim();
+      payload.medical_council = medicalCouncil.trim() || undefined;
+      payload.specialty = specialty;
+      payload.qualifications = qualifications.trim() || undefined;
+      payload.hospital_affiliation = hospitalAffiliation.trim() || undefined;
+    } else if (role === "lab") {
+      payload.facility_name = facilityName.trim() || fullName.trim();
+      payload.license_number = licenseNumber.trim();
+      payload.accreditation = accreditation;
+      payload.hfr_id = hfrId.trim() || undefined;
+    } else if (role === "pharmacy") {
+      payload.pharmacy_name = pharmacyName.trim() || fullName.trim();
+      payload.drug_license_number = drugLicenseNumber.trim();
+      payload.hfr_id = hfrId.trim() || undefined;
+    }
 
-    setTimeout(() => {
-      // Simulate account creation and auto-login
-      const newUser = {
-        id: `user-${Date.now()}`,
-        email,
-        role,
-        fullName: fullName || email.split("@")[0],
-        abhaId: role === "patient" ? (idNumber || "91-9988-7766-5544") : undefined,
-        hprId: role === "doctor" ? (idNumber || `${email.split("@")[0]}@hpr.abdm`) : undefined,
-        isVerified: true,
-      };
-
-      loginWithToken(`jwt-token-${Date.now()}`, newUser);
-      setIsSubmitting(false);
-      window.location.href = getPortalRouteForRole(role);
-    }, 600);
+    setSubmitting(true);
+    const res = await register(payload);
+    setSubmitting(false);
+    if (!res.ok || !res.user) {
+      setError(res.error || "Registration failed.");
+      return;
+    }
+    window.location.href = getPortalRouteForRole(res.user.role);
   };
 
   if (isLoading || (isAuthenticated && user)) {
     return (
-      <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 py-12 bg-white">
-        <div className="flex flex-col items-center gap-3 text-center">
-          <RefreshCw className="h-6 w-6 animate-spin text-[#0b4d8c]" />
-          <p className="text-xs font-semibold text-[#0b4d8c]">
-            Redirecting to your authorized workspace...
-          </p>
-        </div>
+      <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center bg-white">
+        <RefreshCw className="h-6 w-6 animate-spin text-[#0b4d8c]" />
       </div>
     );
   }
 
+  const inputCls =
+    "w-full h-10 px-3 rounded-[8px] border border-[#d1d5db] bg-white text-sm text-[#111827] placeholder:text-[#9ca3af] focus:outline-none focus:border-[#0b4d8c]";
+
+  const roleTabs: { id: RegRole; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
+    { id: "patient", label: "Patient", icon: User },
+    { id: "doctor", label: "Doctor", icon: Stethoscope },
+    { id: "lab", label: "Lab", icon: FlaskConical },
+    { id: "pharmacy", label: "Pharmacy", icon: Pill },
+  ];
+
   return (
     <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 py-12 bg-[#f8fafc]">
-      <div className="w-full max-w-lg space-y-6">
-        
-        {/* Sovereign Branding & Header */}
-        <div className="text-center space-y-3">
+      <div className="w-full max-w-xl space-y-5">
+        <div className="text-center space-y-2">
           <div className="flex justify-center">
             <NationalEmblem size="lg" />
           </div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f0f6ff] border border-[#0b4d8c]/20 text-xs font-semibold text-[#0b4d8c]">
-            <span className="h-2 w-2 rounded-full bg-[#046a38]" />
-            <span>Ayushman Bharat Digital Mission (ABDM)</span>
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[#0b4d8c]">
-            Register on NIRMAYA
-          </h1>
-          <p className="text-sm text-[#4b5563]">
-            Connect to the National Digital Health Grid in under 60 seconds
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#0b4d8c]">Register on NIRMAYA</h1>
+          <p className="text-xs sm:text-sm text-[#4b5563]">
+            Create a live account for instant pilot access (shown as Unverified until Admin approval).
           </p>
         </div>
 
-        {/* Role Switcher */}
-        <div className="grid grid-cols-3 gap-1.5 p-1.5 bg-[#f0f6ff] rounded-[8px] border border-[#0b4d8c]/20 text-xs">
-          <button
-            type="button"
-            onClick={() => setRole("patient")}
-            className={`py-2 px-2 text-center font-medium rounded-[6px] transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-              role === "patient"
-                ? "bg-[#0b4d8c] text-white shadow-xs font-semibold"
-                : "text-[#4b5563] hover:text-[#0b4d8c] hover:bg-white"
-            }`}
-          >
-            <User className="h-3.5 w-3.5" />
-            <span>Citizen (Patient)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setRole("doctor")}
-            className={`py-2 px-2 text-center font-medium rounded-[6px] transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-              role === "doctor"
-                ? "bg-[#0b4d8c] text-white shadow-xs font-semibold"
-                : "text-[#4b5563] hover:text-[#0b4d8c] hover:bg-white"
-            }`}
-          >
-            <Stethoscope className="h-3.5 w-3.5" />
-            <span>Doctor (HPR)</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => setRole("lab")}
-            className={`py-2 px-2 text-center font-medium rounded-[6px] transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-              role === "lab"
-                ? "bg-[#0b4d8c] text-white shadow-xs font-semibold"
-                : "text-[#4b5563] hover:text-[#0b4d8c] hover:bg-white"
-            }`}
-          >
-            <Building2 className="h-3.5 w-3.5" />
-            <span>Lab Facility</span>
-          </button>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-[#f0f6ff] rounded-[8px] border border-[#0b4d8c]/20 text-xs">
+          {roleTabs.map(({ id, label, icon: Icon }) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => { setRole(id); setMode("manual"); setError(null); }}
+              className={`py-2 px-2 rounded-[6px] flex items-center justify-center gap-1.5 cursor-pointer ${
+                role === id ? "bg-[#0b4d8c] text-white font-semibold" : "text-[#4b5563] hover:bg-white"
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              <span>{label}</span>
+            </button>
+          ))}
         </div>
 
-        {/* Registration Card */}
-        <Card variant="elevated" className="p-6 sm:p-8 space-y-5 border border-[#e5e7eb] shadow-sm">
-          {role === "patient" ? (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between pb-1 border-b border-[#f3f4f6]">
-                <div>
-                  <h2 className="text-sm font-semibold text-[#0b4d8c]">Instant 1-Tap Patient Registration</h2>
-                  <p className="text-xs text-[#6b7280]">
-                    Auto-mints 14-digit ABHA Number and @abdm handle &bull; Zero manual typing
-                  </p>
-                </div>
-                <Badge variant="emerald" size="sm">No Password</Badge>
-              </div>
+        <Card variant="elevated" className="p-6 space-y-4 border border-[#e5e7eb] shadow-sm">
+          {role === "patient" && (
+            <div className="grid grid-cols-2 gap-1 p-1 bg-[#f9fafb] rounded-[8px] border border-[#e5e7eb] text-xs">
+              <button
+                type="button"
+                onClick={() => setMode("manual")}
+                className={`py-1.5 rounded-[6px] cursor-pointer ${mode === "manual" ? "bg-[#0b4d8c] text-white font-semibold" : "text-[#4b5563]"}`}
+              >
+                Email &amp; Password
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode("abdm_sandbox")}
+                className={`py-1.5 rounded-[6px] cursor-pointer ${mode === "abdm_sandbox" ? "bg-white border border-[#d1d5db] font-semibold" : "text-[#6b7280]"}`}
+              >
+                ABDM / DigiLocker (Sandbox)
+              </button>
+            </div>
+          )}
 
-              <PatientPasswordlessAuthCard />
+          {mode === "abdm_sandbox" && role === "patient" ? (
+            <div className="rounded-[8px] border border-[#fde68a] bg-[#fffbeb] p-4 space-y-2 text-xs text-[#92400e]">
+              <div className="flex items-center justify-between">
+                <span className="font-semibold">ABDM / DigiLocker Registration</span>
+                <Badge variant="default" size="sm">Sandbox / Coming Soon</Badge>
+              </div>
+              <p>
+                Live UIDAI Aadhaar OTP and DigiLocker OAuth keys are not connected yet. Please register with <strong>Email &amp; Password</strong> so your records persist securely.
+              </p>
+              <Button type="button" variant="outline" size="sm" onClick={() => setMode("manual")}>
+                Use Email &amp; Password
+              </Button>
             </div>
           ) : (
-            <div className="space-y-4">
-              <div className="flex items-center justify-between pb-1 border-b border-[#f3f4f6]">
-                <div>
-                  <h2 className="text-sm font-semibold text-[#0b4d8c]">
-                    {role === "doctor" ? "Practitioner Council Onboarding" : "Facility Registration"}
-                  </h2>
-                  <p className="text-xs text-[#6b7280]">
-                    Register your verified credentials on the Healthcare Professional Registry
-                  </p>
+            <form onSubmit={handleSubmit} className="space-y-3">
+              {error && (
+                <div className="p-3 rounded-[8px] bg-[#fef2f2] border border-[#fecaca] text-xs text-[#991b1b] flex items-center gap-2">
+                  <AlertCircle className="h-4 w-4 shrink-0" />
+                  <span>{error}</span>
                 </div>
-                <Badge variant="verified" size="sm">Credentialed</Badge>
+              )}
+
+              <div className="grid sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-[#111827] flex items-center gap-1">
+                    <User className="h-3.5 w-3.5 text-[#0b4d8c]" />
+                    {role === "pharmacy" ? "Pharmacist Name *" : role === "lab" ? "Contact Person *" : "Full Name *"}
+                  </label>
+                  <input required value={fullName} onChange={(e) => setFullName(e.target.value)} className={inputCls} placeholder="Legal name" />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-[#111827] flex items-center gap-1">
+                    <Phone className="h-3.5 w-3.5 text-[#0b4d8c]" />
+                    Mobile Number
+                  </label>
+                  <input value={phone} onChange={(e) => setPhone(e.target.value)} className={inputCls} placeholder="+919876543210" />
+                </div>
               </div>
 
-              <form onSubmit={handleSubmit} className="space-y-3.5">
-                <div className="space-y-1">
-                  <label htmlFor="fullName" className="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
-                    <User className="h-3.5 w-3.5 text-[#0b4d8c]" />
-                    Full Legal Name
-                  </label>
-                  <input
-                    id="fullName"
-                    type="text"
-                    required
-                    value={fullName}
-                    onChange={(e) => setFullName(e.target.value)}
-                    placeholder="Dr. / Practitioner Name"
-                    className="w-full h-10 px-3.5 rounded-[8px] border border-[#d1d5db] bg-white text-sm text-[#111827] placeholder:text-[#9ca3af] focus:outline-none focus:border-[#0b4d8c] transition-colors"
-                  />
-                </div>
+              <div className="space-y-1">
+                <label className="text-xs font-semibold text-[#111827] flex items-center gap-1">
+                  <Mail className="h-3.5 w-3.5 text-[#0b4d8c]" />
+                  Email Address *
+                </label>
+                <input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className={inputCls} placeholder="you@example.com" />
+              </div>
 
-                <div className="space-y-1">
-                  <label htmlFor="email" className="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
-                    <Mail className="h-3.5 w-3.5 text-[#0b4d8c]" />
-                    Official Email Address
-                  </label>
-                  <input
-                    id="email"
-                    type="email"
-                    required
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="doctor@hospital.org"
-                    className="w-full h-10 px-3.5 rounded-[8px] border border-[#d1d5db] bg-white text-sm text-[#111827] placeholder:text-[#9ca3af] focus:outline-none focus:border-[#0b4d8c] transition-colors"
-                  />
+              {role === "patient" && (
+                <div className="grid sm:grid-cols-3 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#111827]">Date of Birth</label>
+                    <input type="date" value={dob} onChange={(e) => setDob(e.target.value)} className={inputCls} />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#111827]">Gender</label>
+                    <select value={gender} onChange={(e) => setGender(e.target.value)} className={inputCls}>
+                      <option value="">Optional</option>
+                      <option value="male">Male</option>
+                      <option value="female">Female</option>
+                      <option value="other">Other</option>
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#111827]">ABHA Handle</label>
+                    <input value={abhaAddress} onChange={(e) => setAbhaAddress(e.target.value)} className={inputCls} placeholder="name@abdm" />
+                  </div>
                 </div>
+              )}
 
-                <div className="space-y-1">
-                  <label htmlFor="idNumber" className="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
-                    <Building2 className="h-3.5 w-3.5 text-[#0b4d8c]" />
-                    {role === "doctor" ? "State Medical Council Registration No." : "Facility License Number"}
-                  </label>
-                  <input
-                    id="idNumber"
-                    type="text"
-                    value={idNumber}
-                    onChange={(e) => setIdNumber(e.target.value)}
-                    placeholder={role === "doctor" ? "DMC-2018-98412" : "HFR-DEL-91024"}
-                    className="w-full h-10 px-3.5 rounded-[8px] border border-[#d1d5db] bg-white text-sm text-[#111827] placeholder:text-[#9ca3af] focus:outline-none focus:border-[#0b4d8c] transition-colors"
-                  />
+              {role === "doctor" && (
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#111827]">Council Registration No. *</label>
+                    <input required value={regNumber} onChange={(e) => setRegNumber(e.target.value)} className={inputCls} placeholder="WBMC-12345" />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#111827]">Medical Council</label>
+                    <input value={medicalCouncil} onChange={(e) => setMedicalCouncil(e.target.value)} className={inputCls} placeholder="State Medical Council" />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#111827]">Specialty</label>
+                    <select value={specialty} onChange={(e) => setSpecialty(e.target.value)} className={inputCls}>
+                      {SPECIALTIES.map((sp) => (
+                        <option key={sp} value={sp}>{sp}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#111827]">Qualifications / Clinic</label>
+                    <input value={qualifications} onChange={(e) => setQualifications(e.target.value)} className={inputCls} placeholder="MBBS, MD" />
+                  </div>
+                  <div className="sm:col-span-2 space-y-1">
+                    <label className="text-xs font-semibold text-[#111827]">Hospital / Clinic Affiliation</label>
+                    <input value={hospitalAffiliation} onChange={(e) => setHospitalAffiliation(e.target.value)} className={inputCls} placeholder="Clinic or hospital name" />
+                  </div>
                 </div>
+              )}
 
+              {role === "lab" && (
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#111827] flex items-center gap-1">
+                      <Building2 className="h-3.5 w-3.5 text-[#0b4d8c]" />
+                      Facility Name *
+                    </label>
+                    <input required value={facilityName} onChange={(e) => setFacilityName(e.target.value)} className={inputCls} placeholder="Diagnostic center name" />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#111827]">Facility License No. *</label>
+                    <input required value={licenseNumber} onChange={(e) => setLicenseNumber(e.target.value)} className={inputCls} placeholder="LIC-LAB-001" />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#111827]">Accreditation</label>
+                    <select value={accreditation} onChange={(e) => setAccreditation(e.target.value)} className={inputCls}>
+                      {ACCREDITATIONS.map((a) => (
+                        <option key={a} value={a}>{a}</option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#111827]">HFR ID (Optional)</label>
+                    <input value={hfrId} onChange={(e) => setHfrId(e.target.value)} className={inputCls} placeholder="IN-XX-0001" />
+                  </div>
+                </div>
+              )}
+
+              {role === "pharmacy" && (
+                <div className="grid sm:grid-cols-2 gap-3">
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#111827] flex items-center gap-1">
+                      <Building2 className="h-3.5 w-3.5 text-[#0b4d8c]" />
+                      Pharmacy Name *
+                    </label>
+                    <input required value={pharmacyName} onChange={(e) => setPharmacyName(e.target.value)} className={inputCls} placeholder="Dispensary / Medical Store" />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#111827]">Drug License No. *</label>
+                    <input required value={drugLicenseNumber} onChange={(e) => setDrugLicenseNumber(e.target.value)} className={inputCls} placeholder="DL-20B-0001" />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#111827]">HFR ID (Optional)</label>
+                    <input value={hfrId} onChange={(e) => setHfrId(e.target.value)} className={inputCls} placeholder="IN-XX-PHARM-01" />
+                  </div>
+                  <div className="space-y-1">
+                    <label className="text-xs font-semibold text-[#111827]">City</label>
+                    <input value={city} onChange={(e) => setCity(e.target.value)} className={inputCls} placeholder="City" />
+                  </div>
+                </div>
+              )}
+
+              {(role === "lab" || role === "pharmacy") && (
+                <div className="grid sm:grid-cols-3 gap-3">
+                  <input value={addressLine} onChange={(e) => setAddressLine(e.target.value)} className={`${inputCls} sm:col-span-1`} placeholder="Street address" />
+                  <input value={stateName} onChange={(e) => setStateName(e.target.value)} className={inputCls} placeholder="State" />
+                  <input value={pincode} onChange={(e) => setPincode(e.target.value)} className={inputCls} placeholder="PIN code" />
+                </div>
+              )}
+
+              <div className="grid sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
-                  <label htmlFor="password" className="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
+                  <label className="text-xs font-semibold text-[#111827] flex items-center gap-1">
                     <Lock className="h-3.5 w-3.5 text-[#0b4d8c]" />
-                    Create Password
+                    Password * (min 8 chars)
                   </label>
-                  <input
-                    id="password"
-                    type="password"
-                    required
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="At least 8 characters"
-                    className="w-full h-10 px-3.5 rounded-[8px] border border-[#d1d5db] bg-white text-sm text-[#111827] placeholder:text-[#9ca3af] focus:outline-none focus:border-[#0b4d8c] transition-colors"
-                  />
+                  <input type="password" required minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} className={inputCls} placeholder="Create password" />
                 </div>
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-[#111827]">Confirm Password *</label>
+                  <input type="password" required minLength={8} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className={inputCls} placeholder="Re-enter password" />
+                </div>
+              </div>
 
-                <Button
-                  type="submit"
-                  variant="primary"
-                  size="md"
-                  isLoading={isSubmitting}
-                  className="w-full mt-2 justify-center shadow-xs"
-                >
-                  <span>Complete Professional Registration</span>
-                  <ArrowRight className="h-4 w-4 ml-1" />
-                </Button>
-              </form>
-            </div>
+              <label className="flex items-center gap-2 text-xs text-[#374151] cursor-pointer pt-1">
+                <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="h-4 w-4 rounded border-[#d1d5db] text-[#0b4d8c]" />
+                <span>Keep me signed in for 30 days</span>
+              </label>
+
+              <Button type="submit" variant="primary" isLoading={submitting} className="w-full justify-center">
+                <span>Create {role.charAt(0).toUpperCase() + role.slice(1)} Account</span>
+                <ArrowRight className="h-4 w-4 ml-1" />
+              </Button>
+            </form>
           )}
         </Card>
 
-        {/* Footer Link */}
         <p className="text-center text-xs text-[#6b7280]">
           Already have an account?{" "}
-          <Link
-            href="/login"
-            className="font-semibold text-[#0b4d8c] hover:underline"
-          >
-            Sign In to Console
+          <Link href="/login" className="font-semibold text-[#0b4d8c] hover:underline">
+            Sign In
           </Link>
         </p>
-
       </div>
     </div>
   );

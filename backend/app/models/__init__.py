@@ -46,6 +46,8 @@ from app.models.command_center import (
 )
 from app.models.diagnostic import DiagnosticOrder, DiagnosticReport
 from app.models.lab import DiagnosticLabFacility
+from app.models.opd_session import OpdCheckInSession, OpdDeskQrToken, PatientQrNonce
+from app.models.pharmacy import PharmacyFacility
 from app.models.medication import Medication
 from app.models.medication_request import MedicationRequest
 from app.models.medication_dispense import MedicationDispense
@@ -60,6 +62,10 @@ __all__ = [
     "PatientProfile",
     "DoctorProfile",
     "DiagnosticLabFacility",
+    "PharmacyFacility",
+    "OpdDeskQrToken",
+    "PatientQrNonce",
+    "OpdCheckInSession",
     "DoctorSlot",
     "Appointment",
     "ClinicalCondition",

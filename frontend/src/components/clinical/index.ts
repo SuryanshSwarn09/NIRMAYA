@@ -72,7 +72,6 @@ export { LegacyHisFederationCard } from "./LegacyHisFederationCard";
 export { AcademicMonographViewerCard } from "./AcademicMonographViewerCard";
 export { PlatformComparisonViewerCard } from "./PlatformComparisonViewerCard";
 export { PerformanceBenchmarkCard } from "./PerformanceBenchmarkCard";
-export { InteractiveDemoSandboxCard } from "./InteractiveDemoSandboxCard";
 export { SystemAuditLicenseCard } from "./SystemAuditLicenseCard";
 export { ProductionReleaseCard } from "./ProductionReleaseCard";
 export {

@@ -84,7 +84,7 @@ async def _verify_dispense_read_access(
     current_user: User,
 ) -> None:
     """Ensure patient only views their own dispensations; clinicians/admins have broader access."""
-    if current_user.role in (UserRole.ADMIN, UserRole.DOCTOR, UserRole.LAB):
+    if current_user.role in (UserRole.ADMIN, UserRole.DOCTOR, UserRole.LAB, UserRole.PHARMACY):
         return
 
     patient = await patient_service.get_patient_by_id(db, dispense.patient_id)
@@ -111,7 +111,7 @@ async def dispense_prescription(
     payload.prescription_id = prescription_id
 
     # Verify authorization (Clinicians, Pharmacists, or Admins)
-    if current_user.role not in (UserRole.ADMIN, UserRole.DOCTOR, UserRole.LAB):
+    if current_user.role not in (UserRole.ADMIN, UserRole.DOCTOR, UserRole.LAB, UserRole.PHARMACY):
         raise PermissionDeniedException(
             message="Only authorized clinical practitioners or pharmacy staff can dispense medications."
         )
@@ -142,7 +142,7 @@ async def list_prescription_dispensations(
         raise EntityNotFoundException("MedicationRequest", prescription_id)
 
     # Access control
-    if current_user.role not in (UserRole.ADMIN, UserRole.DOCTOR, UserRole.LAB):
+    if current_user.role not in (UserRole.ADMIN, UserRole.DOCTOR, UserRole.LAB, UserRole.PHARMACY):
         patient = await patient_service.get_patient_by_id(db, prescription.patient_id)
         if not patient or patient.user_id != current_user.id:
             raise PermissionDeniedException("You are not authorized to view dispensations for this prescription.")
@@ -182,7 +182,7 @@ async def record_dispensation(
     current_user: User = Depends(get_current_user),
 ):
     """Directly record a dispensation fulfillment against an active prescription."""
-    if current_user.role not in (UserRole.ADMIN, UserRole.DOCTOR, UserRole.LAB):
+    if current_user.role not in (UserRole.ADMIN, UserRole.DOCTOR, UserRole.LAB, UserRole.PHARMACY):
         raise PermissionDeniedException(
             message="Only authorized clinical practitioners or pharmacy staff can dispense medications."
         )
@@ -305,7 +305,7 @@ async def patch_dispensation(
     current_user: User = Depends(get_current_user),
 ):
     """Update status (e.g. preparation -> completed) or record notes on a dispensation."""
-    if current_user.role not in (UserRole.ADMIN, UserRole.DOCTOR, UserRole.LAB):
+    if current_user.role not in (UserRole.ADMIN, UserRole.DOCTOR, UserRole.LAB, UserRole.PHARMACY):
         raise PermissionDeniedException(
             message="Only authorized clinical practitioners or pharmacy staff can update dispensations."
         )

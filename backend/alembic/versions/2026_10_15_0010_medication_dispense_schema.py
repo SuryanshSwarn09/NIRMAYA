@@ -48,7 +48,7 @@ def upgrade() -> None:
         sa.Column("expiration_date", sa.Date(), nullable=True),
         sa.Column("when_prepared", sa.DateTime(timezone=True), nullable=True),
         sa.Column("when_handed_over", sa.DateTime(timezone=True), nullable=True),
-        sa.Column("was_substituted", sa.Boolean(), nullable=False, server_default=sa.text("0")),
+        sa.Column("was_substituted", sa.Boolean(), nullable=False, server_default=sa.false()),
         sa.Column("substitution_type", sa.String(length=50), nullable=True),
         sa.Column("substitution_reason", sa.String(length=255), nullable=True),
         sa.Column("dosage_instruction", sa.String(length=500), nullable=True),

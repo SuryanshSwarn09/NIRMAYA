@@ -98,7 +98,7 @@ updated: 2026-11-08T01:10:00Z
 ---
 
 ### Phase 9: Database Parity, Pharmacy Domain Model & Manual Password Auth Backend
-**Status**: ⬜ Not Started
+**Status**: ✅ Complete
 **Objective**: Fix PostgreSQL 16 + SQLite migrations (`0008–0010`, `0012`, `0013`), add first-class `UserRole.PHARMACY` + `PharmacyFacility` + `User.password_hash`, upgrade hashing to direct `bcrypt`, add `/register`, `/login`, `/logout`, `/change-password`, Admin verify/suspend/reset APIs, HttpOnly JWT cookies, and `backend/scripts/create_admin.py` CLI bootstrap.
 **Depends on**: Phase 8
 
@@ -111,7 +111,7 @@ updated: 2026-11-08T01:10:00Z
 ---
 
 ### Phase 10: Real `/login`, `/register`, `jose` Edge Middleware & `/pharmacy` Portal
-**Status**: ⬜ Not Started
+**Status**: ✅ Complete
 **Objective**: Make Email + Password default on `/login` and `/register` for Patient, Doctor, Lab, and Pharmacy (ABDM tabs labeled `"Sandbox / Coming Soon"`), verify JWT signatures via `jose` in `middleware.ts`, remove `DEMO_PERSONAS` & client fallback auth, build `/pharmacy`, add Change Password modal & Admin User Verification tab.
 **Depends on**: Phase 9
 
@@ -124,7 +124,7 @@ updated: 2026-11-08T01:10:00Z
 ---
 
 ### Phase 11: Complete Simulated/Sandbox Data Purge & Live Empty States
-**Status**: ⬜ Not Started
+**Status**: ✅ Complete
 **Objective**: Remove `fixtures.py`, `seeder.py`, `demo.py`/`demo_service.py`/`schemas/demo.py`, `InteractiveDemoSandboxCard.tsx`, and hardcoded mock patient/doctor/lab rows across portals (grep-verified before deletion), replacing them with live DB queries and crisp empty states.
 **Depends on**: Phase 10
 

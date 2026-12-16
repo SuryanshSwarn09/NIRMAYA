@@ -2,7 +2,7 @@
 
 from datetime import datetime, timedelta, timezone
 from typing import Any, Dict, Optional
-import hashlib
+import bcrypt
 import jwt
 from app.core.config import settings
 from app.core.exceptions import AuthenticationException
@@ -92,12 +92,16 @@ def decode_access_token(
     )
 
 
-def verify_password(plain_password: str, hashed_password: str) -> bool:
-    """Verify a plain-text password against a hashed representation."""
-    return get_password_hash(plain_password) == hashed_password
+def verify_password(plain_password: str, hashed_password: Optional[str]) -> bool:
+    """Verify a plain-text password against a bcrypt hash."""
+    if not plain_password or not hashed_password:
+        return False
+    try:
+        return bcrypt.checkpw(plain_password.encode("utf-8"), hashed_password.encode("utf-8"))
+    except (ValueError, TypeError):
+        return False
 
 
 def get_password_hash(password: str) -> str:
-    """Generate a deterministic SHA-256 hash for simulated developer authentication."""
-    salted = f"{settings.SECRET_KEY}:{password}".encode("utf-8")
-    return hashlib.sha256(salted).hexdigest()
+    """Hash a password with bcrypt (cost 12)."""
+    return bcrypt.hashpw(password.encode("utf-8"), bcrypt.gensalt(rounds=12)).decode("utf-8")

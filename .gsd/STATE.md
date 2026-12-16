@@ -7,8 +7,8 @@ updated: 2026-12-15T16:56:00Z
 ## Current Position
 
 **Milestone:** Live Pilot Transition — Real Manual Auth, Pharmacy Portal, Sandbox Purge, OPD QR Handshake & Free-Tier Production Readiness (v2.0.0)
-**Phase:** Phases 9–16 Added to Roadmap (Awaiting Plan Approval to Start Phase 9)
-**Status:** ⬜ Ready for Execution
+**Phase:** Phases 9, 10, and 11 Complete (Stopped per instruction before Phase 12 implementation)
+**Status:** ✅ Phases 9–11 Complete / ⬜ Phases 12–16 Pending
 **Plan:** [live-auth-pharmacy-and-sandbox-purge-plan.md](file:///C:/Users/surya/.gemini/antigravity/brain/1cab1eca-738c-4666-9a55-0ea34d7dc53e/live-auth-pharmacy-and-sandbox-purge-plan.md)
 
 ## Last Action
@@ -23,7 +23,7 @@ Completed full `/grill-me` interviews (7 auth/pharmacy/purge + 5 OPD QR handshak
 ## Active Decisions
 
 | Decision | Choice | Made | Affects |
-|:---|:---|:---|:---|
+| :--- | :--- | :--- | :--- |
 | Comparative Benchmark Platforms | NIRMAYA, Apollo 24/7, Aarogya Setu, eSanjeevani, CoWIN, ABDM ABHA App | Phase 8 Alignment | Documentation, In-App UI |
 | Engineering Discipline | **Strict Minimal Necessary LOC / Zero AI Slop** — inspect callers/tests before writing or deleting; surgical diffs only; zero dead code or speculative wrappers | Pilot Planning | Phases 9–16 |
 | Auth & Sandbox Purge | Real Email+Password default (Patient/Doctor/Lab/Pharmacy), `bcrypt` + HttpOnly JWT + `jose` Edge, instant active (`"Unverified"` badge), CLI Admin, complete demo/fixture purge | `/grill-me` Q1–Q7 | Phases 9–13 |

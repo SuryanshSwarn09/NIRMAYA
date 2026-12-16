@@ -52,32 +52,16 @@ import {
   LOINC_CODES,
 } from "@/lib/vitals";
 
-const CLINICIANS = [
-  {
-    id: "doc-ananya-sharma",
-    name: "Dr. Ananya Sharma",
-    specialty: "Chief Cardiologist",
-    affiliation: "AIIMS New Delhi",
-    fee: 1500,
-    hpr: "ananya.sharma@hpr.abdm",
-  },
-  {
-    id: "doc-rajesh-varma",
-    name: "Dr. Rajesh Varma",
-    specialty: "Consultant Physician",
-    affiliation: "Fortis Escorts Heart Institute",
-    fee: 1200,
-    hpr: "rajesh.varma@hpr.abdm",
-  },
-  {
-    id: "doc-kv-raman",
-    name: "Dr. K. V. Raman",
-    specialty: "Senior Dermatologist",
-    affiliation: "Apollo Hospital Delhi",
-    fee: 1000,
-    hpr: "kv.raman@hpr.abdm",
-  },
-];
+type ClinicianItem = {
+  id: string;
+  name: string;
+  specialty: string;
+  affiliation: string;
+  fee: number;
+  hpr: string;
+};
+
+const CLINICIANS: ClinicianItem[] = [];
 
 export default function PatientVaultPage() {
   const { user } = useAuth();
@@ -93,12 +77,11 @@ export default function PatientVaultPage() {
     async function loadCitizenTiles() {
       try {
         setLoadingCitizenData(true);
-        const patientId =
-          selectedContext.type === "PEDIATRIC_MINOR"
-            ? "pat-aarav-patel"
-            : selectedContext.type === "GERIATRIC_SENIOR"
-            ? "pat-ramesh-patel"
-            : (user?.id || "pat-arun-patel");
+        if (!user?.id) {
+          setLoadingCitizenData(false);
+          return;
+        }
+        const patientId = user.id;
         const res = await apiClient.getCitizenPortalTiles(patientId);
         if (isMounted && res) {
           setCitizenData(res);
@@ -138,41 +121,42 @@ export default function PatientVaultPage() {
     organDonor: boolean;
     qrPayload: string;
   }>({
-    abhaId: user?.abhaId || "91-8472-1092-4821",
-    abhaAddress: "arun.patel@abdm",
-    patientName: user?.fullName || "Arun Patel",
-    gender: "Male",
-    dob: "1990-06-04",
-    mobile: "+91 98*** **421",
-    bloodGroup: "O Positive (O+)",
-    stateNode: "NCT of Delhi",
-    distName: "South Delhi",
-    emergencyContact: "Pooja Patel (+91 98*** **991)",
-    organDonor: true,
+    abhaId: user?.abhaId || "",
+    abhaAddress: "",
+    patientName: user?.fullName || "",
+    gender: "",
+    dob: "",
+    mobile: "",
+    bloodGroup: "",
+    stateNode: "",
+    distName: "",
+    emergencyContact: "",
+    organDonor: false,
     qrPayload: "",
   });
 
   // Attempt to load official ABHA card from backend if patient profile exists
   useEffect(() => {
+    if (!user?.id) return;
     async function loadAbhaCard() {
       try {
-        const patientId = user?.id || "pat-arun-patel";
+        const patientId = user?.id || "";
         const res = await apiClient.getPatientAbhaCard(patientId);
         if (res && res.card_data) {
           setAbhaCardData({
-            abhaId: res.card_data.abha_number || "91-8472-1092-4821",
-            abhaAddress: res.card_data.abha_address || "arun.patel@abdm",
-            patientName: res.card_data.name || user?.fullName || "Arun Patel",
+            abhaId: res.card_data.abha_number || "",
+            abhaAddress: res.card_data.abha_address || "",
+            patientName: res.card_data.name || user?.fullName || "",
             gender: res.card_data.gender === "M" ? "Male" : res.card_data.gender === "F" ? "Female" : "Other",
-            dob: res.card_data.date_of_birth || "1990-06-04",
-            mobile: res.card_data.mobile || "+91 98*** **421",
-            bloodGroup: res.card_data.blood_group || "O Positive (O+)",
-            stateNode: res.card_data.state || "NCT of Delhi",
-            distName: res.card_data.district || "South Delhi",
-            emergencyContact: res.card_data.emergency_contact_name 
+            dob: res.card_data.date_of_birth || "",
+            mobile: res.card_data.mobile || "",
+            bloodGroup: res.card_data.blood_group || "",
+            stateNode: res.card_data.state || "",
+            distName: res.card_data.district || "",
+            emergencyContact: res.card_data.emergency_contact_name
               ? `${res.card_data.emergency_contact_name} (${res.card_data.emergency_contact_phone || ""})`
-              : "Pooja Patel (+91 98*** **991)",
-            organDonor: true,
+              : "",
+            organDonor: false,
             qrPayload: res.qr_payload || "",
           });
         }
@@ -190,60 +174,15 @@ export default function PatientVaultPage() {
   const [viewingFhirRx, setViewingFhirRx] = useState<Record<string, any> | null>(null);
   const [fetchingFhirId, setFetchingFhirId] = useState<string | null>(null);
 
-  // Longitudinal Problem List & Active Conditions State (Day 33)
-  const [conditions, setConditions] = useState<ClinicalCondition[]>([
-    {
-      id: "cond-101",
-      patient_id: "pat-arun-patel",
-      clinical_status: "active",
-      verification_status: "confirmed",
-      category: "chronic-condition",
-      severity: "moderate",
-      code_coding_system: "http://snomed.info/sct",
-      code_value: "38341003",
-      code_display: "Essential hypertension (disorder)",
-      onset_date_time: "2024-03-15T09:00:00Z",
-      note: "Baseline BP 138-142 / 88-92 mmHg. On Lisinopril 10mg daily and DASH diet.",
-      created_at: "2024-03-15T09:00:00Z",
-      updated_at: new Date().toISOString(),
-    },
-    {
-      id: "cond-102",
-      patient_id: "pat-arun-patel",
-      clinical_status: "active",
-      verification_status: "confirmed",
-      category: "problem-list-item",
-      severity: "mild",
-      code_coding_system: "http://snomed.info/sct",
-      code_value: "55822004",
-      code_display: "Hyperlipidemia (disorder)",
-      onset_date_time: "2024-06-10T11:30:00Z",
-      note: "Elevated fasting triglycerides and direct LDL. On Atorvastatin 20mg daily.",
-      created_at: "2024-06-10T11:30:00Z",
-      updated_at: new Date().toISOString(),
-    },
-    {
-      id: "cond-103",
-      patient_id: "pat-arun-patel",
-      clinical_status: "active",
-      verification_status: "confirmed",
-      category: "chronic-condition",
-      severity: "moderate",
-      code_coding_system: "http://snomed.info/sct",
-      code_value: "44054006",
-      code_display: "Type 2 diabetes mellitus (disorder)",
-      onset_date_time: "2023-11-20T14:15:00Z",
-      note: "HbA1c 6.8%. Managed with Metformin 500mg BD and carbohydrate portion control.",
-      created_at: "2023-11-20T14:15:00Z",
-      updated_at: new Date().toISOString(),
-    },
-  ]);
+  // Longitudinal Problem List & Active Conditions State
+  const [conditions, setConditions] = useState<ClinicalCondition[]>([]);
   const [loadingConditions, setLoadingConditions] = useState(false);
 
   const loadConditions = async () => {
+    if (!user?.id) return;
     try {
       setLoadingConditions(true);
-      const res = await apiClient.getPatientConditions(user?.id || "pat-arun-patel");
+      const res = await apiClient.getPatientConditions(user.id);
       if (res && res.items && res.items.length > 0) {
         setConditions(res.items);
       }
@@ -257,7 +196,7 @@ export default function PatientVaultPage() {
   const loadPrescriptions = async () => {
     try {
       setLoadingPrescriptions(true);
-      const res = await apiClient.getPatientPrescriptions(user?.id || "pat-arun-patel");
+      const res = await apiClient.getPatientPrescriptions(user?.id || "");
       if (res.items) {
         setPrescriptions(res.items);
       }
@@ -273,30 +212,15 @@ export default function PatientVaultPage() {
     loadConditions();
   }, [user?.id]);
 
-  // Selected Clinician for Booking (Day 19)
-  const [selectedDoctor, setSelectedDoctor] = useState(CLINICIANS[0]);
+  // Selected Clinician for Booking
+  const [selectedDoctor, setSelectedDoctor] = useState<ClinicianItem | null>(CLINICIANS[0] || null);
   const [selectedSlot, setSelectedSlot] = useState<DoctorSlot | null>(null);
   const [activeHold, setActiveHold] = useState<SlotHoldResponse | null>(null);
   const [isHolding, setIsHolding] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   // Scheduled Appointments List
-  const [scheduledAppointments, setScheduledAppointments] = useState<Appointment[]>([
-    {
-      id: "686523ba-744c-4bb7-925b-4f88eefcd269",
-      patient_id: "pat-arun-patel",
-      doctor_id: "doc-ananya-sharma",
-      doctor_name: "Dr. Ananya Sharma",
-      doctor_specialty: "Chief Cardiologist",
-      appointment_type: "routine_checkup",
-      status: "confirmed",
-      scheduled_start: new Date(Date.now() + 86400000 * 2).toISOString(),
-      scheduled_end: new Date(Date.now() + 86400000 * 2 + 1800000).toISOString(),
-      reason: "Quarterly cardiovascular review and blood pressure evaluation",
-      created_at: new Date().toISOString(),
-      updated_at: new Date().toISOString(),
-    },
-  ]);
+  const [scheduledAppointments, setScheduledAppointments] = useState<Appointment[]>([]);
 
   // Longitudinal Vitals Time Series (7-Day Telemetry Trajectory)
   const [vitalsTimeSeries, setVitalsTimeSeries] = useState<VitalsTimeSeriesPoint[]>([
@@ -452,105 +376,49 @@ export default function PatientVaultPage() {
   const [logTemp, setLogTemp] = useState("98.6");
   const [selectedFhirJson, setSelectedFhirJson] = useState<any | null>(null);
 
-  // Diagnostic Lab Reports & Orders (Day 24)
-  const [patientLabReports] = useState([
-    {
-      id: "dr-apollo-0925-01",
-      order_id: "ord-req-901",
-      title: "Comprehensive Lipid & Glycemic Diagnostic Panel",
-      performer: "Apollo Diagnostics Central (HFR-DEL-91024)",
-      code_value: "57021-8",
-      code_display: "CBC and Comprehensive Metabolic Panel",
-      issued_date_time: "Today, 11:15 AM",
-      status: "final",
-      is_abnormal: true,
-      conclusion: "Borderline hypercholesterolemia with optimal fasting glucose. Dietary lipid modulation recommended.",
-      coded_diagnosis_icd10: "E78.5 - Hyperlipidemia, unspecified",
-      observations: [
-        {
-          code_value: "2093-3",
-          code_display: "Total Serum Cholesterol",
-          value_quantity: 215,
-          value_unit: "mg/dL",
-          reference_range_text: "< 200 mg/dL",
-          interpretation: "high",
-        },
-        {
-          code_value: "13457-7",
-          code_display: "LDL Cholesterol (Calculated)",
-          value_quantity: 142,
-          value_unit: "mg/dL",
-          reference_range_text: "< 100 mg/dL",
-          interpretation: "high",
-        },
-        {
-          code_value: "2085-9",
-          code_display: "HDL Cholesterol",
-          value_quantity: 44,
-          value_unit: "mg/dL",
-          reference_range_text: "> 40 mg/dL",
-          interpretation: "normal",
-        },
-        {
-          code_value: "2571-8",
-          code_display: "Serum Triglycerides",
-          value_quantity: 145,
-          value_unit: "mg/dL",
-          reference_range_text: "< 150 mg/dL",
-          interpretation: "normal",
-        },
-        {
-          code_value: "1558-6",
-          code_display: "Fasting Blood Glucose",
-          value_quantity: 94,
-          value_unit: "mg/dL",
-          reference_range_text: "70 - 99 mg/dL",
-          interpretation: "normal",
-        },
-        {
-          code_value: "4548-4",
-          code_display: "Hemoglobin A1c (HbA1c)",
-          value_quantity: 5.4,
-          value_unit: "%",
-          reference_range_text: "< 5.7 %",
-          interpretation: "normal",
-        },
-      ],
-    },
-  ]);
+  // Diagnostic Lab Reports & Orders
+  const [patientLabReports] = useState<Array<{
+    id: string;
+    order_id: string;
+    title: string;
+    performer: string;
+    code_value: string;
+    code_display: string;
+    issued_date_time: string;
+    status: string;
+    is_abnormal: boolean;
+    conclusion: string;
+    coded_diagnosis_icd10: string;
+    observations: Array<{
+      code_value: string;
+      code_display: string;
+      value_quantity: number;
+      value_unit: string;
+      reference_range_text: string;
+      interpretation: string;
+    }>;
+  }>>([]);
 
-  const [patientLabOrders] = useState([
-    {
-      id: "ord-req-901",
-      code_value: "24331-1",
-      code_display: "Lipid 1996 panel - Serum or Plasma",
-      doctor_name: "Dr. Ananya Sharma (Chief Cardiologist, AIIMS)",
-      priority: "routine",
-      specimen_type: "serum",
-      fasting_required: true,
-      reason_display: "Cardiovascular risk stratification & baseline dyslipidemia surveillance",
-      status: "completed",
-      authored_on: "Today, 10:20 AM",
-    },
-  ]);
+  const [patientLabOrders] = useState<Array<{
+    id: string;
+    code_value: string;
+    code_display: string;
+    doctor_name: string;
+    priority: string;
+    specimen_type: string;
+    fasting_required: boolean;
+    reason_display: string;
+    status: string;
+    authored_on: string;
+  }>>([]);
 
   // Slot Booking Handlers
   const handleHoldSlot = async (slot: DoctorSlot) => {
+    if (!selectedDoctor) return;
     setIsHolding(true);
     try {
       const hold = await apiClient.holdDoctorSlot(selectedDoctor.id, slot.id, 10);
       setActiveHold(hold);
-      setIsModalOpen(true);
-    } catch {
-      const simulatedHold: SlotHoldResponse = {
-        slot_id: slot.id,
-        doctor_id: selectedDoctor.id,
-        status: "held",
-        held_until: new Date(Date.now() + 600000).toISOString(),
-        held_by_patient_id: "pat-arun-patel",
-        hold_duration_seconds: 600,
-      };
-      setActiveHold(simulatedHold);
       setIsModalOpen(true);
     } finally {
       setIsHolding(false);
@@ -558,11 +426,9 @@ export default function PatientVaultPage() {
   };
 
   const handleReleaseHold = async () => {
-    if (!activeHold) return;
+    if (!activeHold || !selectedDoctor) return;
     try {
       await apiClient.releaseDoctorSlot(selectedDoctor.id, activeHold.slot_id);
-    } catch {
-      // Ignore in demo
     } finally {
       setActiveHold(null);
       setSelectedSlot(null);
@@ -571,6 +437,7 @@ export default function PatientVaultPage() {
   };
 
   const handleBookingSuccess = (newAppt: Appointment) => {
+    if (!selectedDoctor) return;
     setScheduledAppointments((prev) => [
       {
         ...newAppt,
@@ -589,7 +456,7 @@ export default function PatientVaultPage() {
     const nowIso = new Date().toISOString();
     const dateLabel = "Today";
     const fullDateTime = "Today, Just now";
-    const patientId = user?.id || "pat-arun-patel";
+    const patientId = user?.id || "";
 
     if (logVitalType === "bp") {
       const sys = parseFloat(logSystolic) || 120;
@@ -888,7 +755,7 @@ export default function PatientVaultPage() {
         },
         subject: {
           reference: `Patient/${cond.patient_id}`,
-          display: user?.fullName || "Arun Patel",
+          display: user?.fullName || "Patient",
         },
         onsetDateTime: cond.onset_date_time,
         recordedDate: cond.created_at,
@@ -1005,9 +872,9 @@ export default function PatientVaultPage() {
 
           {/* 1. Cal.com Patient Header Shell */}
       <PatientHeader
-        patientName={selectedContext.type === "SELF" ? (user?.fullName || "Arun Patel") : selectedContext.name}
-        abhaId={selectedContext.type === "SELF" ? (user?.abhaId || "91-8472-1092-4821") : selectedContext.abha}
-        abhaAddress={selectedContext.type === "SELF" ? "arun.patel@abdm" : `${selectedContext.name.toLowerCase().replace(/[^a-z0-9]/g, "")}@abdm`}
+        patientName={selectedContext.type === "SELF" ? (user?.fullName || "Patient") : selectedContext.name}
+        abhaId={selectedContext.type === "SELF" ? (user?.abhaId || "") : selectedContext.abha}
+        abhaAddress={selectedContext.type === "SELF" ? (abhaCardData.abhaAddress || "") : `${selectedContext.name.toLowerCase().replace(/[^a-z0-9]/g, "")}@abdm`}
         activeTab={activeTab}
         onTabChange={setActiveTab}
         onExportFhir={() => alert("Downloading encrypted HL7 FHIR Bundle...")}
@@ -1132,8 +999,12 @@ export default function PatientVaultPage() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {CLINICIANS.map((doc) => {
-                const isSelected = selectedDoctor.id === doc.id;
+              {CLINICIANS.length === 0 ? (
+                <div className="md:col-span-3 rounded-[10px] border border-[#e5e7eb] bg-white p-6 text-center text-xs text-[#6b7280]">
+                  No registered doctors available yet. Once clinicians register and open slots, they will appear here.
+                </div>
+              ) : CLINICIANS.map((doc) => {
+                const isSelected = selectedDoctor?.id === doc.id;
                 return (
                   <button
                     key={doc.id}
@@ -1176,6 +1047,7 @@ export default function PatientVaultPage() {
           </div>
 
           {/* Embedded Interactive Slot Picker */}
+          {selectedDoctor && (
           <ClinicalSlotPicker
             doctorId={selectedDoctor.id}
             doctorName={selectedDoctor.name}
@@ -1188,10 +1060,12 @@ export default function PatientVaultPage() {
             onReleaseHold={handleReleaseHold}
             isHolding={isHolding}
           />
+          )}
         </div>
       )}
 
       {/* Appointment Intake Modal */}
+      {selectedDoctor && (
       <AppointmentBookingModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
@@ -1204,6 +1078,7 @@ export default function PatientVaultPage() {
         onHoldRelease={handleReleaseHold}
         onSuccess={handleBookingSuccess}
       />
+      )}
 
       {/* Reusable Modals (Log Vitals, FHIR Observation/Composition, FHIR MedicationRequest) */}
       <PatientModals
@@ -1267,8 +1142,8 @@ export default function PatientVaultPage() {
       <TelemedicineReadinessModal
         isOpen={isTelemedicineModalOpen}
         onClose={() => setIsTelemedicineModalOpen(false)}
-        doctorName={activeConsultationAppt?.doctor_name || "Dr. Ananya Sharma"}
-        doctorSpecialty={activeConsultationAppt?.doctor_specialty || "Chief Cardiologist, AIIMS"}
+        doctorName={activeConsultationAppt?.doctor_name || "Assigned Clinician"}
+        doctorSpecialty={activeConsultationAppt?.doctor_specialty || "Specialty"}
         appointmentTime={
           activeConsultationAppt
             ? new Date(activeConsultationAppt.scheduled_start).toLocaleString("en-US", {
@@ -1282,7 +1157,7 @@ export default function PatientVaultPage() {
         }
         roomToken={`nirmaya-webrtc-${activeConsultationAppt?.id || "consult-8472"}`}
         onJoinRoom={() => {
-          alert(`Connecting to peer WebRTC session with ${activeConsultationAppt?.doctor_name || "Dr. Ananya Sharma"}...`);
+          alert(`Connecting to peer WebRTC session with ${activeConsultationAppt?.doctor_name || "assigned clinician"}...`);
           setIsTelemedicineModalOpen(false);
         }}
       />

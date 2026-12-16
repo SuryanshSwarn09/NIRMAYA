@@ -1,67 +1,61 @@
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { jwtVerify } from "jose";
 
-/**
- * Next.js Edge Middleware for NIRMAYA:
- * Enforces strict 4-quadrant role boundaries across patient, clinician, laboratory, and administrative portals.
- */
-export function middleware(request: NextRequest) {
+const PORTAL_BY_ROLE: Record<string, string> = {
+  patient: "/patient",
+  doctor: "/doctor",
+  lab: "/lab",
+  pharmacy: "/pharmacy",
+  admin: "/admin",
+};
+
+const PROTECTED_PREFIXES = ["/patient", "/doctor", "/lab", "/pharmacy", "/admin"];
+
+async function verifyRoleFromCookie(token: string | undefined): Promise<string | null> {
+  if (!token) return null;
+  const secret = process.env.JWT_SECRET_KEY || process.env.SECRET_KEY;
+  if (!secret) {
+    if (process.env.NODE_ENV === "production") return null;
+    return null;
+  }
+  try {
+    const { payload } = await jwtVerify(token, new TextEncoder().encode(secret), {
+      algorithms: ["HS256"],
+    });
+    const role = typeof payload.role === "string" ? payload.role.toLowerCase() : null;
+    return role && role in PORTAL_BY_ROLE ? role : null;
+  } catch {
+    return null;
+  }
+}
+
+export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const rawToken = request.cookies.get("nirmaya_token")?.value;
+  const role = await verifyRoleFromCookie(rawToken);
 
-  const token = request.cookies.get("nirmaya_token")?.value;
-  const role = request.cookies.get("nirmaya_role")?.value?.toLowerCase();
-
-  // If already authenticated and visiting login or register, redirect immediately to their portal
   const isAuthPage = pathname === "/login" || pathname === "/register";
-  if (isAuthPage && token && role) {
-    const dest =
-      role === "doctor"
-        ? "/doctor"
-        : role === "lab"
-        ? "/lab"
-        : role === "admin"
-        ? "/admin"
-        : "/patient";
-    return NextResponse.redirect(new URL(dest, request.url));
+  if (isAuthPage && role) {
+    return NextResponse.redirect(new URL(PORTAL_BY_ROLE[role], request.url));
   }
 
-  // Protected application workspaces
-  const isProtectedPortal =
-    pathname.startsWith("/patient") ||
-    pathname.startsWith("/doctor") ||
-    pathname.startsWith("/lab") ||
-    pathname.startsWith("/admin");
+  const isProtected = PROTECTED_PREFIXES.some((p) => pathname.startsWith(p));
+  if (!isProtected) return NextResponse.next();
 
-  if (!isProtectedPortal) {
-    return NextResponse.next();
-  }
-
-  // 1. Unauthenticated requests are redirected to login with returnUrl
-  if (!token || !role) {
+  if (!role) {
     const loginUrl = new URL("/login", request.url);
     loginUrl.searchParams.set("returnUrl", pathname);
-    return NextResponse.redirect(loginUrl);
+    const resp = NextResponse.redirect(loginUrl);
+    if (rawToken) resp.cookies.delete("nirmaya_token");
+    return resp;
   }
 
-  // 2. Administrator role has supervisory authorization across all workspaces
-  if (role === "admin") {
-    return NextResponse.next();
-  }
+  if (role === "admin") return NextResponse.next();
 
-  // 3. Strict 4-Quadrant Partitioning:
-  // - Patient / Citizen role is strictly confined to /patient
-  if (role === "patient" && !pathname.startsWith("/patient")) {
-    return NextResponse.redirect(new URL("/patient", request.url));
-  }
-
-  // - Clinician / Doctor role is strictly confined to /doctor
-  if (role === "doctor" && !pathname.startsWith("/doctor")) {
-    return NextResponse.redirect(new URL("/doctor", request.url));
-  }
-
-  // - Laboratory Technician role is strictly confined to /lab
-  if (role === "lab" && !pathname.startsWith("/lab")) {
-    return NextResponse.redirect(new URL("/lab", request.url));
+  const allowedPrefix = PORTAL_BY_ROLE[role];
+  if (!pathname.startsWith(allowedPrefix)) {
+    return NextResponse.redirect(new URL(allowedPrefix, request.url));
   }
 
   return NextResponse.next();
@@ -74,6 +68,7 @@ export const config = {
     "/patient/:path*",
     "/doctor/:path*",
     "/lab/:path*",
+    "/pharmacy/:path*",
     "/admin/:path*",
   ],
 };

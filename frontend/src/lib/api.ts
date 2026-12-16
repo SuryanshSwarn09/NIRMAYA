@@ -233,7 +233,7 @@ class NIRMAYAAPIClient {
   ): Promise<T> {
     const { token, params, headers = {}, ...restOptions } = options;
     const url = this.buildUrl(endpoint, params);
-    const resolvedToken = this.getAuthToken(token);
+    const resolvedToken = token || null;
 
     const requestHeaders: Record<string, string> = {
       "Content-Type": "application/json",
@@ -246,6 +246,7 @@ class NIRMAYAAPIClient {
     }
 
     const response = await fetch(url, {
+      credentials: "include",
       headers: requestHeaders,
       ...restOptions,
     });

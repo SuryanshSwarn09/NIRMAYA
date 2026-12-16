@@ -16,6 +16,8 @@ Exposes:
 from typing import List, Optional
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 
+from app.core.dependencies import require_doctor
+from app.models.user import User
 from app.schemas.common import APIResponse
 from app.schemas.national_gateway import (
     AadhaarOtpChallengeRequest,
@@ -147,6 +149,7 @@ async def verify_abha_mobile(
 async def mint_emergency_bypass_session(
     payload: EmergencyBypassAuthRequest,
     request: Request,
+    _: User = Depends(require_doctor),
 ) -> APIResponse[GatewaySessionResponse]:
     """Issues high-privilege emergency clinical session with immutable cryptographic seal."""
     client_ip = get_client_ip(request)

@@ -1,30 +1,65 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect } from "react";
-import { apiClient } from "@/lib/api";
+import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 
-export type UserRole = "patient" | "doctor" | "lab" | "admin";
+export type UserRole = "patient" | "doctor" | "lab" | "pharmacy" | "admin";
 
 export interface AuthUser {
   id: string;
   email: string;
   role: UserRole;
-  fullName?: string;
-  abhaId?: string;
-  hprId?: string;
-  isVerified?: boolean;
+  fullName: string;
+  phoneNumber?: string | null;
+  abhaId?: string | null;
+  hprId?: string | null;
+  isActive: boolean;
+  isVerified: boolean;
+}
+
+export interface RegisterPayload {
+  role: Exclude<UserRole, "admin">;
+  email: string;
+  password: string;
+  full_name: string;
+  phone_number?: string;
+  remember_me?: boolean;
+  date_of_birth?: string;
+  gender?: string;
+  abha_address?: string;
+  registration_number?: string;
+  medical_council?: string;
+  specialty?: string;
+  qualifications?: string;
+  hospital_affiliation?: string;
+  hpr_id?: string;
+  facility_name?: string;
+  license_number?: string;
+  accreditation?: string;
+  hfr_id?: string;
+  pharmacy_name?: string;
+  drug_license_number?: string;
+  address_line?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+}
+
+export interface AuthResult {
+  ok: boolean;
+  error?: string;
+  user?: AuthUser;
 }
 
 export interface AuthContextType {
   user: AuthUser | null;
-  token: string | null;
   role: UserRole | null;
   isAuthenticated: boolean;
   isLoading: boolean;
-  login: (email: string, password?: string, roleHint?: UserRole) => Promise<boolean>;
-  loginWithToken: (token: string, user: AuthUser) => void;
-  loginAsDemoRole: (role: UserRole) => Promise<boolean>;
-  logout: () => void;
+  login: (email: string, password: string, rememberMe?: boolean) => Promise<AuthResult>;
+  register: (payload: RegisterPayload) => Promise<AuthResult>;
+  logout: () => Promise<void>;
+  refreshUser: () => Promise<AuthUser | null>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<AuthResult>;
 }
 
 export function getPortalRouteForRole(role?: UserRole | null): string {
@@ -33,6 +68,8 @@ export function getPortalRouteForRole(role?: UserRole | null): string {
       return "/doctor";
     case "lab":
       return "/lab";
+    case "pharmacy":
+      return "/pharmacy";
     case "admin":
       return "/admin";
     default:
@@ -40,183 +77,131 @@ export function getPortalRouteForRole(role?: UserRole | null): string {
   }
 }
 
+function mapApiUser(raw: Record<string, unknown>): AuthUser {
+  return {
+    id: String(raw.id || ""),
+    email: String(raw.email || ""),
+    role: (String(raw.role || "patient").toLowerCase() as UserRole),
+    fullName: String(raw.full_name || raw.email || ""),
+    phoneNumber: (raw.phone_number as string | null) ?? null,
+    isActive: Boolean(raw.is_active ?? true),
+    isVerified: Boolean(raw.is_verified ?? false),
+  };
+}
+
+async function parseAuthError(resp: Response): Promise<string> {
+  try {
+    const json = await resp.json();
+    return json.message || json.detail || `Request failed (${resp.status})`;
+  } catch {
+    return `Unable to reach authentication service (${resp.status})`;
+  }
+}
+
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
-
-// Helper to set cookies for Next.js Edge Middleware
-function setAuthCookies(token: string, role: string) {
-  if (typeof document !== "undefined") {
-    document.cookie = `nirmaya_token=${token}; path=/; max-age=86400; SameSite=Lax`;
-    document.cookie = `nirmaya_role=${role}; path=/; max-age=86400; SameSite=Lax`;
-  }
-}
-
-function clearAuthCookies() {
-  if (typeof document !== "undefined") {
-    document.cookie = "nirmaya_token=; path=/; max-age=0; SameSite=Lax";
-    document.cookie = "nirmaya_role=; path=/; max-age=0; SameSite=Lax";
-  }
-}
-
-// Preset clinical demo identities matching backend seed data & ABDM sandbox
-export const DEMO_PERSONAS: Record<UserRole, AuthUser> = {
-  doctor: {
-    id: "doc-ananya-sharma",
-    email: "ananya.sharma@aiims.edu",
-    role: "doctor",
-    fullName: "Dr. Ananya Sharma",
-    hprId: "ananya.sharma@hpr.abdm",
-    isVerified: true,
-  },
-  patient: {
-    id: "pat-arun-patel",
-    email: "arun.patel@example.com",
-    role: "patient",
-    fullName: "Arun Patel",
-    abhaId: "91-8472-1092-4821",
-    isVerified: true,
-  },
-  lab: {
-    id: "lab-apollo-delhi",
-    email: "diagnostics@apollolabs.com",
-    role: "lab",
-    fullName: "Apollo Diagnostics Central",
-    isVerified: true,
-  },
-  admin: {
-    id: "admin-system-root",
-    email: "admin@nirmaya.network",
-    role: "admin",
-    fullName: "NIRMAYA Root Administrator",
-    isVerified: true,
-  },
-};
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null);
-  const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // Restore session from localStorage on mount
-  useEffect(() => {
+  const refreshUser = useCallback(async (): Promise<AuthUser | null> => {
     try {
-      const storedToken = localStorage.getItem("nirmaya_token");
-      const storedUser = localStorage.getItem("nirmaya_user");
-
-      if (storedToken && storedUser) {
-        const parsedUser = JSON.parse(storedUser) as AuthUser;
-        setToken(storedToken);
-        setUser(parsedUser);
-        setAuthCookies(storedToken, parsedUser.role);
+      const resp = await fetch("/api/v1/auth/me", { credentials: "include" });
+      if (!resp.ok) {
+        setUser(null);
+        return null;
       }
+      const json = await resp.json();
+      const mapped = json?.data ? mapApiUser(json.data) : null;
+      setUser(mapped);
+      return mapped;
     } catch {
-      clearAuthCookies();
-    } finally {
-      setIsLoading(false);
+      setUser(null);
+      return null;
     }
   }, []);
 
-  const loginWithToken = (newToken: string, newUser: AuthUser) => {
-    setToken(newToken);
-    setUser(newUser);
-    localStorage.setItem("nirmaya_token", newToken);
-    localStorage.setItem("nirmaya_user", JSON.stringify(newUser));
-    setAuthCookies(newToken, newUser.role);
-  };
+  useEffect(() => {
+    refreshUser().finally(() => setIsLoading(false));
+  }, [refreshUser]);
 
-  const login = async (email: string, _password?: string, roleHint?: UserRole): Promise<boolean> => {
-    setIsLoading(true);
+  const login = async (email: string, password: string, rememberMe = false): Promise<AuthResult> => {
     try {
-      // Determine if matching a demo persona
-      const matchedPersona = Object.values(DEMO_PERSONAS).find(
-        (p) => p.email.toLowerCase() === email.toLowerCase()
-      );
-
-      const targetRole: UserRole = roleHint || (matchedPersona ? matchedPersona.role : "patient");
-      const targetSub = matchedPersona ? matchedPersona.id : `user-${Date.now()}`;
-
-      // Request signed JWT from backend test-token endpoint
-      const response = await apiClient.post<{ access_token: string }>(
-        "/api/v1/auth/test-token",
-        {
-          email,
-          role: targetRole,
-          sub: targetSub,
-          expires_minutes: 120,
-        }
-      );
-
-      const resolvedUser: AuthUser = matchedPersona || {
-        id: targetSub,
-        email,
-        role: targetRole,
-        fullName: email.split("@")[0],
-        isVerified: true,
-      };
-
-      loginWithToken(response.access_token, resolvedUser);
-      return true;
+      const resp = await fetch("/api/v1/auth/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ email, password, remember_me: rememberMe }),
+      });
+      if (!resp.ok) {
+        return { ok: false, error: await parseAuthError(resp) };
+      }
+      const json = await resp.json();
+      const mapped = mapApiUser(json.data.user);
+      setUser(mapped);
+      return { ok: true, user: mapped };
     } catch {
-      // Fallback client simulation if backend is not actively responding
-      const fallbackRole: UserRole = roleHint || "patient";
-      const fallbackUser: AuthUser = {
-        id: `sim-${Date.now()}`,
-        email,
-        role: fallbackRole,
-        fullName: email.split("@")[0],
-        isVerified: true,
-      };
-      loginWithToken("simulated-jwt-token-active", fallbackUser);
-      return true;
-    } finally {
-      setIsLoading(false);
+      return { ok: false, error: "Network error while signing in. Verify backend is running." };
     }
   };
 
-  const loginAsDemoRole = async (role: UserRole): Promise<boolean> => {
-    const persona = DEMO_PERSONAS[role];
-    setIsLoading(true);
+  const register = async (payload: RegisterPayload): Promise<AuthResult> => {
     try {
-      const response = await apiClient.post<{ access_token: string }>(
-        "/api/v1/auth/test-token",
-        {
-          email: persona.email,
-          role: persona.role,
-          sub: persona.id,
-          expires_minutes: 180,
-        }
-      );
-
-      loginWithToken(response.access_token, persona);
-      return true;
+      const resp = await fetch("/api/v1/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify(payload),
+      });
+      if (!resp.ok) {
+        return { ok: false, error: await parseAuthError(resp) };
+      }
+      const json = await resp.json();
+      const mapped = mapApiUser(json.data.user);
+      setUser(mapped);
+      return { ok: true, user: mapped };
     } catch {
-      // Simulated offline token
-      loginWithToken(`simulated-jwt-role-${role}`, persona);
-      return true;
-    } finally {
-      setIsLoading(false);
+      return { ok: false, error: "Network error while creating account. Verify backend is running." };
     }
   };
 
-  const logout = () => {
-    setUser(null);
-    setToken(null);
-    localStorage.removeItem("nirmaya_token");
-    localStorage.removeItem("nirmaya_user");
-    clearAuthCookies();
+  const changePassword = async (currentPassword: string, newPassword: string): Promise<AuthResult> => {
+    try {
+      const resp = await fetch("/api/v1/auth/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ current_password: currentPassword, new_password: newPassword }),
+      });
+      if (!resp.ok) {
+        return { ok: false, error: await parseAuthError(resp) };
+      }
+      return { ok: true };
+    } catch {
+      return { ok: false, error: "Network error while updating password." };
+    }
+  };
+
+  const logout = async () => {
+    try {
+      await fetch("/api/v1/auth/logout", { method: "POST", credentials: "include" });
+    } finally {
+      setUser(null);
+    }
   };
 
   return (
     <AuthContext.Provider
       value={{
         user,
-        token,
         role: user ? user.role : null,
-        isAuthenticated: !!user && !!token,
+        isAuthenticated: !!user,
         isLoading,
         login,
-        loginWithToken,
-        loginAsDemoRole,
+        register,
         logout,
+        refreshUser,
+        changePassword,
       }}
     >
       {children}

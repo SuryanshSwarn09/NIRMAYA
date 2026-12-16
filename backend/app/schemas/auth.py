@@ -56,3 +56,74 @@ class AuthContext(BaseModel):
     role: UserRole = Field(description="Active platform role")
     is_active: bool = Field(default=True, description="Account active status")
     is_verified: bool = Field(default=False, description="Account verification status")
+
+
+class RegisterRequest(BaseModel):
+    """Manual email + password registration payload for Patient, Doctor, Lab, or Pharmacy."""
+
+    role: UserRole = Field(description="patient | doctor | lab | pharmacy")
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+    full_name: str = Field(min_length=2, max_length=255)
+    phone_number: Optional[str] = Field(default=None, pattern=r"^\+?[0-9\s\-()]{7,20}$")
+    remember_me: bool = False
+
+    # Optional patient fields
+    date_of_birth: Optional[str] = None
+    gender: Optional[str] = None
+    abha_address: Optional[str] = Field(default=None, max_length=100)
+
+    # Doctor fields
+    registration_number: Optional[str] = Field(default=None, max_length=50)
+    medical_council: Optional[str] = Field(default=None, max_length=100)
+    specialty: Optional[str] = Field(default=None, max_length=64)
+    qualifications: Optional[str] = Field(default=None, max_length=255)
+    hospital_affiliation: Optional[str] = Field(default=None, max_length=255)
+    hpr_id: Optional[str] = Field(default=None, max_length=100)
+
+    # Lab fields
+    facility_name: Optional[str] = Field(default=None, max_length=255)
+    license_number: Optional[str] = Field(default=None, max_length=100)
+    accreditation: Optional[str] = Field(default=None, max_length=50)
+    hfr_id: Optional[str] = Field(default=None, max_length=100)
+
+    # Pharmacy fields
+    pharmacy_name: Optional[str] = Field(default=None, max_length=255)
+    drug_license_number: Optional[str] = Field(default=None, max_length=100)
+    address_line: Optional[str] = Field(default=None, max_length=500)
+    city: Optional[str] = Field(default=None, max_length=100)
+    state: Optional[str] = Field(default=None, max_length=100)
+    pincode: Optional[str] = Field(default=None, max_length=10)
+
+
+class LoginRequest(BaseModel):
+    """Email + password sign-in payload."""
+
+    email: EmailStr
+    password: str = Field(min_length=1, max_length=128)
+    remember_me: bool = False
+
+
+class ChangePasswordRequest(BaseModel):
+    """Authenticated password update payload."""
+
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+
+class AdminStatusUpdateRequest(BaseModel):
+    """Admin payload to suspend or reactivate a user."""
+
+    is_active: bool
+
+
+class AdminVerifyRequest(BaseModel):
+    """Admin payload to verify or unverify a user account/license."""
+
+    is_verified: bool
+
+
+class AdminResetPasswordRequest(BaseModel):
+    """Admin pilot password-reset payload."""
+
+    new_password: str = Field(min_length=8, max_length=128)

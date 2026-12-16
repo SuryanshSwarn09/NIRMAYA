@@ -41,7 +41,6 @@ import {
   PatientDemographics,
   ClinicalQuickActionRail,
   ClinicalTabType,
-  INITIAL_MOCK_QUEUE,
   AbdmGatewayStatusCard,
   HprOnboardingCard,
   HipBridgeConsoleCard,
@@ -57,163 +56,28 @@ import { useClinicalNotificationsWebSocket } from "@/hooks/useClinicalNotificati
 import { TelemedicineReadinessModal } from "@/components/patient";
 import { SoapNote } from "@/lib/api";
 
-const PATIENT_PROFILES: Record<string, PatientDemographics> = {
-  "Arun Patel": {
-    id: "pat-arun-patel-01",
-    name: "Arun Patel",
-    age: 36,
-    gender: "Male",
-    dateOfBirth: "1990-06-04",
-    bloodGroup: "O+",
-    abhaNumber: "91-8472-1092-4821",
-    abhaAddress: "arun.patel@abdm",
-    phone: "+91 98765 43210",
-    emergencyContact: {
-      name: "Pooja Patel",
-      relationship: "Spouse",
-      phone: "+91 98765 09991",
-    },
-    primaryConditions: [
-      {
-        code: "38341003",
-        display: "Essential hypertension",
-        codingSystem: "SNOMED-CT",
-        severity: "moderate",
-      },
-      {
-        code: "44054006",
-        display: "Type 2 diabetes mellitus",
-        codingSystem: "SNOMED-CT",
-        severity: "mild",
-      },
-    ],
-    allergies: [
-      {
-        substance: "Penicillin V",
-        criticality: "high",
-        manifestation: "Severe Anaphylaxis",
-      },
-    ],
-    latestVitals: {
-      bp: "138/88 mmHg",
-      bpStatus: "high",
-      hr: "74 bpm",
-      spo2: "98%",
-      bmi: "24.2 kg/m²",
-      temperature: "36.8°C",
-      recordedAt: "Today, 10:05 AM",
-    },
-    activeMedicationsCount: 2,
-    recentEncountersCount: 3,
-  },
-  "Priya Nair": {
-    id: "pat-priya-nair-02",
-    name: "Priya Nair",
-    age: 42,
-    gender: "Female",
-    dateOfBirth: "1984-09-12",
-    bloodGroup: "B+",
-    abhaNumber: "91-9988-7766-5544",
-    abhaAddress: "priya.nair@abdm",
-    phone: "+91 98123 45678",
-    emergencyContact: {
-      name: "Rajesh Nair",
-      relationship: "Brother",
-      phone: "+91 98111 22334",
-    },
-    primaryConditions: [
-      {
-        code: "426749004",
-        display: "Chronic paroxysmal tachycardia",
-        codingSystem: "SNOMED-CT",
-        severity: "moderate",
-      },
-    ],
-    allergies: [
-      {
-        substance: "Ibuprofen / NSAIDs",
-        criticality: "high",
-        manifestation: "Severe Bronchospasm",
-      },
-    ],
-    latestVitals: {
-      bp: "126/82 mmHg",
-      bpStatus: "normal",
-      hr: "88 bpm",
-      spo2: "99%",
-      bmi: "22.8 kg/m²",
-      temperature: "37.0°C",
-    },
-    activeMedicationsCount: 1,
-    recentEncountersCount: 1,
-  },
-  "Vikram Malhotra": {
-    id: "pat-vikram-malhotra-01",
-    name: "Vikram Malhotra",
-    age: 38,
-    gender: "Male",
-    dateOfBirth: "1988-11-20",
-    bloodGroup: "B+",
-    abhaNumber: "91-3322-1144-5566",
-    abhaAddress: "vikram.malhotra@abdm",
-    phone: "+91 98222 33445",
-    primaryConditions: [
-      {
-        code: "370992007",
-        display: "Dyslipidemia",
-        codingSystem: "SNOMED-CT",
-        severity: "mild",
-      },
-    ],
-    latestVitals: {
-      bp: "122/78 mmHg",
-      bpStatus: "normal",
-      hr: "68 bpm",
-      spo2: "99%",
-      bmi: "23.5 kg/m²",
-    },
-    activeMedicationsCount: 1,
-    recentEncountersCount: 2,
-  },
-  "Anita Deshmukh": {
-    id: "pat-anita-deshmukh-04",
-    name: "Anita Deshmukh",
-    age: 51,
-    gender: "Female",
-    dateOfBirth: "1975-03-14",
-    bloodGroup: "A+",
-    abhaNumber: "91-6677-8899-0011",
-    abhaAddress: "anita.deshmukh@abdm",
-    phone: "+91 98333 44556",
-    primaryConditions: [
-      {
-        code: "414024009",
-        display: "Coronary artery disease post-PCI",
-        codingSystem: "SNOMED-CT",
-        severity: "mild",
-      },
-    ],
-    latestVitals: {
-      bp: "118/76 mmHg",
-      bpStatus: "normal",
-      hr: "70 bpm",
-      spo2: "99%",
-      bmi: "25.1 kg/m²",
-    },
-    activeMedicationsCount: 3,
-    recentEncountersCount: 4,
-  },
+const EMPTY_PATIENT: PatientDemographics = {
+  id: "",
+  name: "No patient selected",
+  abhaNumber: "",
+  abhaAddress: "",
+  primaryConditions: [],
+  allergies: [],
+  activeMedicationsCount: 0,
+  recentEncountersCount: 0,
 };
+
+const PATIENT_PROFILES: Record<string, PatientDemographics> = {};
 
 export default function DoctorEMRPage() {
   const { user } = useAuth();
-  const doctorId = user?.id || "doc-ananya-sharma";
-  const doctorName = user?.fullName || "Dr. Ananya Sharma";
+  const doctorId = user?.id || "";
+  const doctorName = user?.fullName || "Clinician";
 
   const [workspaceMode, setWorkspaceMode] = useState<"express_opd" | "specialist_vault">("express_opd");
   const [activeTab, setActiveTab] = useState<ClinicalTabType>("queue");
-  const [selectedAppointment, setSelectedAppointment] = useState<QueueAppointment>(INITIAL_MOCK_QUEUE[0]);
-  const [selectedPatientName, setSelectedPatientName] = useState<string>("Arun Patel");
+  const [selectedAppointment, setSelectedAppointment] = useState<QueueAppointment | null>(null);
+  const [selectedPatientName, setSelectedPatientName] = useState<string>("");
   const [isTelemedicineModalOpen, setIsTelemedicineModalOpen] = useState(false);
   const [signedNotes, setSignedNotes] = useState<Record<string, SoapNote>>({});
   const [noteAttestationSuccess, setNoteAttestationSuccess] = useState<string | null>(null);
@@ -265,9 +129,8 @@ export default function DoctorEMRPage() {
   }, []);
 
   // Active patient profile derived from selected appointment or selected name
-  const activePatient: PatientDemographics = 
-    PATIENT_PROFILES[selectedPatientName] || 
-    PATIENT_PROFILES["Arun Patel"];
+  const activePatient: PatientDemographics =
+    PATIENT_PROFILES[selectedPatientName] || EMPTY_PATIENT;
 
   const isTelemed = selectedAppointment?.appointmentType === "teleconsultation";
 
@@ -558,7 +421,7 @@ export default function DoctorEMRPage() {
                   <CardTitle className="text-base">Consultation Queue</CardTitle>
                 </div>
                 <Badge variant="default" size="sm">
-                  {INITIAL_MOCK_QUEUE.length} Encounters
+                  {selectedAppointment ? "1 Active" : "0 Encounters"}
                 </Badge>
               </div>
 
@@ -570,7 +433,7 @@ export default function DoctorEMRPage() {
                 onLaunchTelemedicine={handleLaunchTelemedicine}
                 onCompleteConsultation={(id) => {
                   if (selectedAppointment?.id === id) {
-                    setSelectedAppointment((prev) => ({ ...prev, status: "completed" }));
+                    setSelectedAppointment((prev) => (prev ? { ...prev, status: "completed" } : null));
                   }
                 }}
               />
@@ -591,8 +454,8 @@ export default function DoctorEMRPage() {
             {/* Healthcare Professional Registry (HPR) Onboarding & Verification (Day 44) */}
             <HprOnboardingCard
               doctorId={doctorId}
-              doctorName={user?.fullName || "Dr. Ananya Sharma"}
-              initialHprId={user?.hprId || "ananya.sharma@hpr.abdm"}
+              doctorName={user?.fullName || "Clinician"}
+              initialHprId={user?.hprId || ""}
             />
           </div>
 
@@ -870,11 +733,11 @@ export default function DoctorEMRPage() {
         isOpen={isBtgModalOpen}
         onClose={() => setIsBtgModalOpen(false)}
         patientName={activePatient.name}
-        patientAbha={activePatient.abhaNumber || "91-8472-1092-4821"}
+        patientAbha={activePatient.abhaNumber || ""}
         doctorId={doctorId}
-        doctorHpr="ananya.sharma@hpr.abdm"
+        doctorHpr={user?.hprId || ""}
         doctorName={doctorName}
-        facilityId="fac-aiims-delhi"
+        facilityId=""
       />
 
     </div>
