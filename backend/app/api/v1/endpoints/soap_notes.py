@@ -42,8 +42,14 @@ async def _verify_note_read_access(
     current_user: User,
 ) -> None:
     """Verify that current user is authorized to read patient clinical notes."""
-    if current_user.role in (UserRole.ADMIN, UserRole.DOCTOR):
+    if current_user.role == UserRole.ADMIN:
         return
+    if current_user.role == UserRole.DOCTOR:
+        from app.services.opd_handshake_service import has_active_consultation
+        doc = current_user.doctor_profile or await doctor_service.get_doctor_by_user_id(db, current_user.id)
+        if doc and await has_active_consultation(db, doc.id, patient_id):
+            return
+        raise PermissionDeniedException("Active QR-confirmed OPD consultation required to view clinical notes")
 
     patient = await patient_service.get_patient_by_id(db, patient_id)
     if not patient:

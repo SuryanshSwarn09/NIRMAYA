@@ -194,9 +194,19 @@ async def verify_patient_access(
     if not patient:
         raise EntityNotFoundException(entity_name="PatientProfile", entity_id=patient_id)
 
-    # Admin, Doctors, and Labs have clinical reading access; Patients can only view their own record
-    if current_user.role in (UserRole.ADMIN, UserRole.DOCTOR, UserRole.LAB):
+    # Admin and Labs keep clinical scoping; Patients view only their own record;
+    # Doctors MUST have an active mutually confirmed OPD QR consultation session.
+    if current_user.role in (UserRole.ADMIN, UserRole.LAB):
         return patient
+
+    if current_user.role == UserRole.DOCTOR:
+        from app.services.opd_handshake_service import has_active_consultation
+        doc = current_user.doctor_profile
+        if doc and await has_active_consultation(db, doc.id, patient.id):
+            return patient
+        raise PermissionDeniedException(
+            message="Active QR-confirmed OPD consultation required to view this patient's records",
+        )
 
     if current_user.role == UserRole.PATIENT and patient.user_id == current_user.id:
         return patient

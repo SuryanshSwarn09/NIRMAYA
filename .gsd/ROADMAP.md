@@ -137,7 +137,7 @@ updated: 2026-11-08T01:10:00Z
 ---
 
 ### Phase 12: Dual-Mode Mutual QR Code OPD Check-In & Consultation Handshake
-**Status**: ⬜ Not Started
+**Status**: ✅ Complete
 **Objective**: Replace fake CSS QR grid, simulated scanner, and unauthenticated in-memory `opd_queue.py` with DB-backed migration `0014`, 2-min single-use HMAC Patient QR + revocable printable Doctor Desk QR, `html5-qrcode` camera scanner + 6-digit fallback, strict two-step mutual Confirm/Deny/End handshake, and 24h active-consultation record-access consent.
 **Depends on**: Phase 11
 

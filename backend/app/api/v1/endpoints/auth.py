@@ -162,10 +162,10 @@ async def register_user(
             date_of_birth=_parse_optional_date(payload.date_of_birth),
             gender=gender,
             abha_address=payload.abha_address.strip() if payload.abha_address else None,
-            address_line=payload.address_line or "",
-            city=payload.city or "",
-            state=payload.state or "",
-            pincode=payload.pincode or "",
+            address_line=payload.address_line or None,
+            city=payload.city or None,
+            state=payload.state or None,
+            pincode=payload.pincode or None,
         ))
     elif payload.role == UserRole.DOCTOR:
         try:
@@ -209,10 +209,10 @@ async def register_user(
             drug_license_number=payload.drug_license_number.strip(),
             hfr_id=payload.hfr_id.strip() if payload.hfr_id else None,
             contact_phone=payload.phone_number,
-            address_line=payload.address_line or "",
-            city=payload.city or "",
-            state=payload.state or "",
-            pincode=payload.pincode or "",
+            address_line=payload.address_line or None,
+            city=payload.city or None,
+            state=payload.state or None,
+            pincode=payload.pincode or None,
             is_verified=False,
         ))
 

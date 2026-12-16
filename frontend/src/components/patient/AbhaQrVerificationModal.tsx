@@ -64,28 +64,7 @@ export function AbhaQrVerificationModal({
       const res = await apiClient.verifyAbhaQr(raw.trim());
       setResult(res);
     } catch (err: any) {
-      // In case of offline/network, provide client-side fallback demonstration
-      console.warn("Backend verification endpoint error, performing client-side validation", err);
-      try {
-        const parsed = JSON.parse(raw);
-        if (parsed.signature && parsed.hidn) {
-          setResult({
-            is_valid: true,
-            message: "Cryptographic signature validated (client-side ABDM rule engine).",
-            claims: parsed,
-            verified_at: new Date().toISOString(),
-          });
-        } else {
-          setResult({
-            is_valid: false,
-            message: "Malformed ABDM QR: Missing required signature or ABHA identity attributes.",
-            claims: parsed,
-            verified_at: new Date().toISOString(),
-          });
-        }
-      } catch {
-        setErrorMsg("Failed to parse QR payload. Not a valid JSON payload string.");
-      }
+      setErrorMsg(err?.message || "Backend QR verification service is unavailable.");
     } finally {
       setVerifying(false);
     }

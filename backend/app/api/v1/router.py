@@ -1,4 +1,5 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from app.core.dependencies import get_current_user
 from app.api.v1.endpoints import (
     appointments,
     auth,
@@ -29,6 +30,7 @@ from app.api.v1.endpoints import (
     fhir_validator,
     terminology_validator,
     websockets,
+    opd_handshake,
     opd_queue,
     clinical_alerts,
     emergency_vault,
@@ -78,7 +80,8 @@ api_router.include_router(abdm_security_audit.router, prefix="/abdm/security", t
 api_router.include_router(fhir_validator.router, prefix="/fhir", tags=["FHIR R4 Bundle Validation & NRCES Profiles"])
 api_router.include_router(terminology_validator.router, prefix="/fhir/ontology", tags=["FHIR R4 Medical Ontology & Terminology Binding"])
 api_router.include_router(websockets.router, prefix="/websockets", tags=["WebSockets & Real-Time Event Bus"])
-api_router.include_router(opd_queue.router, prefix="/queue", tags=["OPD Consultation Queue & Live Sync"])
+api_router.include_router(opd_handshake.router, prefix="/opd", tags=["OPD Mutual QR Handshake"])
+api_router.include_router(opd_queue.router, prefix="/queue", tags=["OPD Consultation Queue & Live Sync"], dependencies=[Depends(get_current_user)])
 api_router.include_router(clinical_alerts.router, prefix="/alerts", tags=["Clinical Alerts & Lab Panic Values"])
 api_router.include_router(emergency_vault.router, prefix="/emergency/btg", tags=["Break-The-Glass Emergency Access"])
 api_router.include_router(audit_ledger.router, prefix="/audit/ledger", tags=["Audit Ledger & Emergency Dispatch"])

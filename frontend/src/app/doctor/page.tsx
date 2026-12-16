@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Button, Badge, Card, CardTitle, CardDescription } from "@/components/ui";
 import { NationalEmblem } from "@/components/common/NationalEmblem";
 import { useAuth } from "@/context/AuthContext";
+import { DoctorDeskQrCard } from "@/components/clinical/DoctorDeskQrCard";
 import { 
   Stethoscope, 
   Calendar, 
@@ -210,6 +211,9 @@ export default function DoctorEMRPage() {
           </Link>
         </div>
       </div>
+
+      {/* Dual-Mode OPD QR Check-In & Mutual Consultation Handshake */}
+      <DoctorDeskQrCard />
 
       {/* Dual Workspace Mode Switcher: Express 45s OPD Console vs Specialist EMR Vault */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-gray-200 bg-gray-50/70 p-3">

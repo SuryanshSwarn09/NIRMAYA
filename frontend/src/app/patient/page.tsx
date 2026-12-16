@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
+import { PatientOpdCheckInCard } from "@/components/patient/PatientOpdCheckInCard";
 import { 
   PatientHeader, 
   PatientMetricsBar, 
@@ -771,6 +772,11 @@ export default function PatientVaultPage() {
       <CalcomDependentSwitcher
         activeContextId={selectedContext.id}
         onContextChange={(ctx) => setSelectedContext(ctx)}
+      />
+
+      <PatientOpdCheckInCard
+        patientName={user?.fullName || "Patient"}
+        abhaNumber={user?.abhaId || undefined}
       />
 
       {/* Mode Switcher: CoWIN/DigiLocker 3-Tile Citizen Portal vs Specialist Clinical Vault */}
