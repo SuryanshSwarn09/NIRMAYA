@@ -40,7 +40,7 @@ def test_migration_revision_head(alembic_config) -> None:
     heads = script.get_heads()
 
     assert len(heads) == 1
-    assert heads[0] == "0011_lgd_administrative_hierarchy_ltree"
+    assert heads[0] == "0014_opd_qr_handshake"
 
 
 def test_migration_upgrade_and_downgrade_lifecycle(alembic_config) -> None:

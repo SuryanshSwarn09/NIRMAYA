@@ -199,6 +199,8 @@ async def test_e2e_full_clinical_encounter_lifecycle(week5_e2e_env) -> None:
         )
         db.add(slot)
         await db.commit()
+        from tests.factories import create_active_consultation
+        await create_active_consultation(db, doc_profile.id, pat_profile.id)
 
         doc_id = doc_profile.id
         pat_id = pat_profile.id

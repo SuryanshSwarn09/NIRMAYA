@@ -144,6 +144,8 @@ async def seed_clinical_actors(session: AsyncSession):
     )
     session.add(u_admin)
     await session.commit()
+    from tests.factories import create_active_consultation
+    await create_active_consultation(session, doc_profile.id, pat1_profile.id)
 
     return {
         "user_pat1": u_pat1,

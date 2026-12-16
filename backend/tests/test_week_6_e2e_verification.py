@@ -305,6 +305,8 @@ async def test_e2e_week_6_closed_loop_prescription_safety_dispense_lifecycle(wee
         )
         session.add(ckd_condition)
         await session.commit()
+        from tests.factories import create_active_consultation
+        await create_active_consultation(session, doc_profile.id, pat_profile.id)
 
     # -------------------------------------------------------------------------
     # 4. Pre-Prescription CDS Safety Surveillance Checks
@@ -730,6 +732,8 @@ async def test_e2e_cds_critical_ddi_blocking_and_override(week6_e2e_env) -> None
         )
         session.add(rx_warfarin)
         await session.commit()
+        from tests.factories import create_active_consultation
+        await create_active_consultation(session, doc_profile.id, pat_profile.id)
 
     # Pre-prescription safety check for candidate Aspirin against active Warfarin
     check_resp = await client.post(

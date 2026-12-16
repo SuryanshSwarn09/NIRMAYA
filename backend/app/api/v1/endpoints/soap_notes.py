@@ -166,7 +166,12 @@ async def get_soap_note_endpoint(
     current_user: User = Depends(get_current_user),
 ):
     note = await get_soap_note_by_id(db, note_id)
-    await _verify_note_read_access(db, note.patient_id, current_user)
+    is_author_doctor = False
+    if current_user.role == UserRole.DOCTOR:
+        doc = current_user.doctor_profile or await doctor_service.get_doctor_by_user_id(db, current_user.id)
+        is_author_doctor = bool(doc and note.doctor_id == doc.id)
+    if not is_author_doctor:
+        await _verify_note_read_access(db, note.patient_id, current_user)
     return APIResponse(
         success=True,
         message="Clinical note retrieved successfully",
@@ -244,7 +249,12 @@ async def export_soap_note_fhir_endpoint(
     current_user: User = Depends(get_current_user),
 ):
     note = await get_soap_note_by_id(db, note_id)
-    await _verify_note_read_access(db, note.patient_id, current_user)
+    is_author_doctor = False
+    if current_user.role == UserRole.DOCTOR:
+        doc = current_user.doctor_profile or await doctor_service.get_doctor_by_user_id(db, current_user.id)
+        is_author_doctor = bool(doc and note.doctor_id == doc.id)
+    if not is_author_doctor:
+        await _verify_note_read_access(db, note.patient_id, current_user)
     return to_fhir_composition(note)
 
 

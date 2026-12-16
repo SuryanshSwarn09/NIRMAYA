@@ -169,6 +169,8 @@ async def seed_soap_actors(session: AsyncSession):
     )
     session.add(appt)
     await session.commit()
+    from tests.factories import create_active_consultation
+    await create_active_consultation(session, doc_profile.id, pat1_profile.id)
 
     return u_pat1, pat1_profile, u_pat2, pat2_profile, u_doc, doc_profile, appt
 

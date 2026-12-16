@@ -238,6 +238,8 @@ async def seed_month_2_actors(session: AsyncSession):
     )
     session.add(appt)
     await session.commit()
+    from tests.factories import create_active_consultation
+    await create_active_consultation(session, doc_profile.id, pat1_profile.id)
 
     return {
         "user_pat1": u_pat1,

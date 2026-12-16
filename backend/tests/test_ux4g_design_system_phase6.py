@@ -135,7 +135,8 @@ def test_wave2_login_and_gateway_ux4g_classes():
     assert gateway_path.exists()
     gw_content = gateway_path.read_text(encoding="utf-8")
     assert "border-[#d1d5db]" in gw_content
-    assert "Generate OTP Challenge" in gw_content
+    assert "Email &amp; Password" in gw_content or "Email & Password" in gw_content
+    assert "Sandbox / Coming Soon" in gw_content
 
 
 def test_wave2_register_and_passwordless_classes():
@@ -209,7 +210,7 @@ def test_wave3_lab_console_ux4g_classes():
     assert lab_path.exists()
     content = lab_path.read_text(encoding="utf-8")
     assert "NationalEmblem" in content, "Lab console must embed NationalEmblem"
-    assert "NABL Accredited" in content
+    assert "Unverified" in content or "Verified" in content
     assert "SHA-256" in content
 
 

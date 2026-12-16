@@ -202,6 +202,8 @@ async def seed_week_7_clinical_actors(session: AsyncSession) -> dict:
     )
     session.add(appt)
     await session.commit()
+    from tests.factories import create_active_consultation
+    await create_active_consultation(session, doc_profile.id, pat_profile.id)
 
     return {
         "user_patient": u_pat,

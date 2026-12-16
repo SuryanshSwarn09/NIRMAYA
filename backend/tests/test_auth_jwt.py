@@ -74,11 +74,12 @@ def test_malformed_token_raises_exception():
 
 
 def test_password_hashing_and_verification():
-    """Verify deterministic password hashing and verification helper."""
+    """Verify salted bcrypt password hashing and verification helper."""
     password = "SuperSecretClinicalPassword2026!"
     hashed = get_password_hash(password)
     assert hashed != password
-    assert len(hashed) == 64  # SHA-256 hex string
+    assert hashed.startswith("$2")
+    assert len(hashed) == 60
 
     assert verify_password(password, hashed) is True
     assert verify_password("WrongPassword!", hashed) is False

@@ -188,7 +188,26 @@ async def test_verify_patient_access_ownership_and_roles(async_db_session: Async
         await verify_patient_access("pat-profile-001", user2, async_db_session)
     assert exc_info.value.status_code == 403
 
-    # 3. Doctor can access
+    # 3. Doctor without active QR consultation is denied; with active consultation is allowed
+    with pytest.raises(PermissionDeniedException) as exc_doc:
+        await verify_patient_access("pat-profile-001", doc, async_db_session)
+    assert exc_doc.value.status_code == 403
+
+    from app.models.doctor import DoctorProfile
+    from app.models.enums import MedicalSpecialty
+    from tests.factories import create_active_consultation
+    doc_profile = DoctorProfile(
+        id="doc-profile-001",
+        user_id="u3",
+        registration_number="SMC-RBAC-001",
+        medical_council="State Medical Council",
+        specialty=MedicalSpecialty.GENERAL_MEDICINE,
+        qualifications="MBBS",
+    )
+    async_db_session.add(doc_profile)
+    await async_db_session.commit()
+    await create_active_consultation(async_db_session, doc_profile.id, patient_profile.id)
+
     p_doc = await verify_patient_access("pat-profile-001", doc, async_db_session)
     assert p_doc.id == "pat-profile-001"
 

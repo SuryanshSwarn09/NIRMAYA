@@ -261,10 +261,10 @@ export function AppointmentBookingModal({
                   <User className="h-4 w-4 text-[#6b7280]" />
                   <div>
                     <span className="font-semibold text-[#111111]">
-                      {user?.fullName || "Arun Patel"}
+                      {user?.fullName || "Authenticated Patient"}
                     </span>
                     <span className="text-[#6b7280] block text-[11px]">
-                      ABHA: {user?.abhaId || "91-8472-1092-4821"}
+                      ABHA: {user?.abhaId || "Not linked"}
                     </span>
                   </div>
                 </div>

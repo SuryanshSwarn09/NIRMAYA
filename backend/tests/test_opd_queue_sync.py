@@ -14,8 +14,11 @@ import json
 import pytest
 from starlette.testclient import TestClient
 
+from app.core.dependencies import get_current_user
 from app.core.security import create_access_token
 from app.main import app
+from app.models.enums import UserRole
+from app.models.user import User
 from app.schemas.opd_queue import (
     OPDQueueEntry,
     QueueCallPatientRequest,
@@ -28,6 +31,19 @@ from app.schemas.websocket_events import TriageLevel, WebSocketChannel, WebSocke
 from app.services.opd_queue import opd_queue_service
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def _mock_queue_auth():
+    app.dependency_overrides[get_current_user] = lambda: User(
+        id="doc-queue-tester",
+        email="doc.queue@example.com",
+        full_name="Queue Tester",
+        role=UserRole.DOCTOR,
+        is_active=True,
+    )
+    yield
+    app.dependency_overrides.pop(get_current_user, None)
 
 
 def _generate_test_token(sub: str = "doc-queue-tester", role: str = "DOCTOR") -> str:

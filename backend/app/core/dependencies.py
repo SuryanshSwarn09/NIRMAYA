@@ -200,8 +200,15 @@ async def verify_patient_access(
         return patient
 
     if current_user.role == UserRole.DOCTOR:
+        from sqlalchemy import inspect as sa_inspect
+        from app.models.doctor import DoctorProfile
         from app.services.opd_handshake_service import has_active_consultation
-        doc = current_user.doctor_profile
+        if "doctor_profile" in sa_inspect(current_user).unloaded:
+            doc = (
+                await db.execute(select(DoctorProfile).where(DoctorProfile.user_id == current_user.id))
+            ).scalar_one_or_none()
+        else:
+            doc = current_user.doctor_profile
         if doc and await has_active_consultation(db, doc.id, patient.id):
             return patient
         raise PermissionDeniedException(

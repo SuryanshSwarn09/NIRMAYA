@@ -468,23 +468,32 @@ async def test_api_mobile_verify_e2e():
 async def test_api_emergency_bypass_e2e():
     """E2E test: Issue emergency break-the-glass token via REST API."""
     transport = ASGITransport(app=app)
-    async with AsyncClient(transport=transport, base_url="http://test") as client:
-        resp = await client.post(
-            "/api/v1/gateway/auth/emergency/bypass",
-            json={
-                "facility_id": "IN-DL-AIIMS-001",
-                "clinician_id": "HPR-9921-DR",
-                "patient_identifier": "TRAUMA-2026-DEL-101",
-                "emergency_reason": "Trauma resuscitation",
-                "triage_level": "red",
-                "tamper_attestation": "Certified medical emergency protocol executed.",
-            },
-        )
-        assert resp.status_code == 200
-        data = resp.json()
-        assert data["success"] is True
-        assert data["data"]["is_offline_emergency"] is True
-        assert len(data["data"]["emergency_seal"]) == 64
+    from app.core.dependencies import require_doctor
+    from app.models.enums import UserRole
+    from app.models.user import User
+    app.dependency_overrides[require_doctor] = lambda: User(
+        id="doc-btg-test", email="doc.btg@example.com", full_name="Dr BTG", role=UserRole.DOCTOR, is_active=True
+    )
+    try:
+        async with AsyncClient(transport=transport, base_url="http://test") as client:
+            resp = await client.post(
+                "/api/v1/gateway/auth/emergency/bypass",
+                json={
+                    "facility_id": "IN-DL-AIIMS-001",
+                    "clinician_id": "HPR-9921-DR",
+                    "patient_identifier": "TRAUMA-2026-DEL-101",
+                    "emergency_reason": "Trauma resuscitation",
+                    "triage_level": "red",
+                    "tamper_attestation": "Certified medical emergency protocol executed.",
+                },
+            )
+            assert resp.status_code == 200
+            data = resp.json()
+            assert data["success"] is True
+            assert data["data"]["is_offline_emergency"] is True
+            assert len(data["data"]["emergency_seal"]) == 64
+    finally:
+        app.dependency_overrides.pop(require_doctor, None)
 
 
 @pytest.mark.asyncio

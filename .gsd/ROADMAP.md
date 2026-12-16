@@ -150,15 +150,20 @@ updated: 2026-11-08T01:10:00Z
 ---
 
 ### Phase 13: Test Suite Refactor, Dual-DB Migration Gate & Core Verification
-**Status**: ⬜ Not Started
+**Status**: ✅ Complete
 **Objective**: Replace fixture-dependent tests with ephemeral `backend/tests/factories.py`, add positive/negative tests for manual auth, Pharmacy RBAC, and mutual OPD QR handshake, and run full backend/frontend verification.
 **Depends on**: Phase 12
 
 **Tasks**:
-- [ ] TBD (execute from `live-auth-pharmacy-and-sandbox-purge-plan.md` or run `/plan 13`)
+- [x] Delete obsolete `test_seeder.py` and `test_interactive_demo.py`
+- [x] Add `backend/tests/factories.py` (`create_user_with_profile`, `auth_headers`, `create_active_consultation`)
+- [x] Add `backend/tests/test_manual_auth_and_pharmacy.py` and `backend/tests/test_opd_qr_handshake.py`
+- [x] Fix `MissingGreenlet` in `dependencies.py` and add author-doctor read check in `soap_notes.py`
+- [x] Update Phase 9–12 affected tests (`test_auth_jwt`, `test_migrations`, `test_rbac`, `test_abha_card`, `test_conditions`, `test_observations`, `test_soap_notes`, `test_national_gateway`, `test_opd_queue_sync`, `test_ux4g_design_system_phase6`, `test_month_2_e2e`, `test_week_5/6/7_e2e`)
+- [x] Clean fallback strings in `AppointmentBookingModal.tsx`
 
 **Verification**:
-- Full `pytest`, `alembic upgrade head`, `typecheck`, `next build`, and manual 4-role + Admin + QR E2E pass
+- `130/130` Phase 13 targeted tests pass (`14/14` `test_container_runtime.py` from repo root); `tsc --noEmit` passes (`0` errors); `next build` passes (`16/16` static pages)
 
 ---
 

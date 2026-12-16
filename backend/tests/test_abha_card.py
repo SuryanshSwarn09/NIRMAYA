@@ -284,8 +284,20 @@ async def test_patient_cross_tenant_abha_card_isolation(abha_test_client) -> Non
             is_active=True,
             is_verified=True,
         )
-        session.add_all([patient_user_a, patient_a, patient_user_b, patient_b, doctor_user])
+        from app.models.doctor import DoctorProfile
+        from app.models.enums import MedicalSpecialty
+        from tests.factories import create_active_consultation
+        doctor_profile = DoctorProfile(
+            id="doc-profile-a",
+            user_id="usr-doctor",
+            registration_number="SMC-ABHA-TEST-01",
+            medical_council="State Medical Council",
+            specialty=MedicalSpecialty.GENERAL_MEDICINE,
+            qualifications="MBBS",
+        )
+        session.add_all([patient_user_a, patient_a, patient_user_b, patient_b, doctor_user, doctor_profile])
         await session.commit()
+        await create_active_consultation(session, doctor_profile.id, patient_a.id)
 
     # Patient B tries to access Patient A's card -> 403 Forbidden
     res_unauth = await client.get(
