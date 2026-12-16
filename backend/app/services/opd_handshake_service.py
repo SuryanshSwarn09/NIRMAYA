@@ -362,6 +362,10 @@ async def confirm_session(db: AsyncSession, session_id: str, user: User) -> dict
         session.confirmed_by_doctor_at = now
     session.status = "in_consultation"
     session.expires_at = now + timedelta(hours=CONSULTATION_TTL_HOURS)
+    from app.services.dpdp_service import record_access_audit
+    await record_access_audit(
+        db, patient_id=session.patient_id, actor=user, action="opd_handshake_confirmed", resource="opd_session"
+    )
     await db.commit()
     await db.refresh(session)
     return await _serialize_session(db, session)
@@ -374,6 +378,10 @@ async def deny_session(db: AsyncSession, session_id: str, user: User) -> dict:
     session.status = "denied"
     session.ended_at = _now()
     session.ended_by_user_id = user.id
+    from app.services.dpdp_service import record_access_audit
+    await record_access_audit(
+        db, patient_id=session.patient_id, actor=user, action="opd_handshake_denied", resource="opd_session"
+    )
     await db.commit()
     await db.refresh(session)
     return await _serialize_session(db, session)
@@ -386,6 +394,10 @@ async def end_session(db: AsyncSession, session_id: str, user: User) -> dict:
     session.status = "completed"
     session.ended_at = _now()
     session.ended_by_user_id = user.id
+    from app.services.dpdp_service import record_access_audit
+    await record_access_audit(
+        db, patient_id=session.patient_id, actor=user, action="opd_consultation_ended", resource="opd_session"
+    )
     await db.commit()
     await db.refresh(session)
     return await _serialize_session(db, session)

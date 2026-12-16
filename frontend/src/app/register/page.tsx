@@ -55,6 +55,8 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [rememberMe, setRememberMe] = useState(true);
+  const [dpdpConsent, setDpdpConsent] = useState(false);
+  const [clinicName, setClinicName] = useState("");
 
   // Patient optional
   const [dob, setDob] = useState("");
@@ -102,6 +104,10 @@ export default function RegisterPage() {
       setError("Passwords do not match.");
       return;
     }
+    if (!dpdpConsent) {
+      setError("Please accept the DPDP privacy consent to create an account.");
+      return;
+    }
     const payload: RegisterPayload = {
       role,
       full_name: fullName.trim(),
@@ -109,6 +115,8 @@ export default function RegisterPage() {
       phone_number: phone.trim() || undefined,
       password,
       remember_me: rememberMe,
+      dpdp_consent_accepted: dpdpConsent,
+      clinic_name: role !== "patient" ? clinicName.trim() || undefined : undefined,
       address_line: addressLine.trim() || undefined,
       city: city.trim() || undefined,
       state: stateName.trim() || undefined,
@@ -370,6 +378,13 @@ export default function RegisterPage() {
                 </div>
               )}
 
+              {(role === "doctor" || role === "lab" || role === "pharmacy") && (
+                <div className="space-y-1">
+                  <label className="text-xs font-semibold text-[#111827]">Clinic / Facility Group Name (Optional)</label>
+                  <input value={clinicName} onChange={(e) => setClinicName(e.target.value)} className={inputCls} placeholder="Groups doctors, labs, and pharmacies in the same pilot clinic" />
+                </div>
+              )}
+
               <div className="grid sm:grid-cols-2 gap-3">
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-[#111827] flex items-center gap-1">
@@ -384,7 +399,16 @@ export default function RegisterPage() {
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 text-xs text-[#374151] cursor-pointer pt-1">
+              <label className="flex items-start gap-2 text-xs text-[#374151] cursor-pointer pt-1">
+                <input type="checkbox" required checked={dpdpConsent} onChange={(e) => setDpdpConsent(e.target.checked)} className="h-4 w-4 mt-0.5 rounded border-[#d1d5db] text-[#0b4d8c]" />
+                <span>
+                  I consent to processing my health and account data under the DPDP Act 2023 as described in the{" "}
+                  <Link href="/privacy" className="text-[#0b4d8c] underline">Privacy Policy</Link> and{" "}
+                  <Link href="/terms" className="text-[#0b4d8c] underline">Terms</Link>. *
+                </span>
+              </label>
+
+              <label className="flex items-center gap-2 text-xs text-[#374151] cursor-pointer">
                 <input type="checkbox" checked={rememberMe} onChange={(e) => setRememberMe(e.target.checked)} className="h-4 w-4 rounded border-[#d1d5db] text-[#0b4d8c]" />
                 <span>Keep me signed in for 30 days</span>
               </label>

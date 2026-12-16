@@ -1,6 +1,6 @@
 """Authentication and session management REST API endpoints."""
 
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from typing import Optional
 from fastapi import APIRouter, Depends, Query, Response, status
 from pydantic import BaseModel, EmailStr, Field
@@ -113,6 +113,8 @@ async def register_user(
 ) -> APIResponse[TokenResponse]:
     if payload.role == UserRole.ADMIN:
         raise PermissionDeniedException("Administrator accounts cannot be self-registered")
+    if not payload.dpdp_consent_accepted:
+        raise AppException("DPDP privacy consent must be accepted to create an account", status_code=422, error_code="CONSENT_REQUIRED")
 
     email = payload.email.strip().lower()
     if (await db.execute(select(User.id).where(User.email == email))).scalar_one_or_none():
@@ -148,9 +150,16 @@ async def register_user(
         password_hash=get_password_hash(payload.password),
         is_active=True,
         is_verified=False,
+        dpdp_consent_at=datetime.now(timezone.utc),
     )
     db.add(user)
     await db.flush()
+
+    clinic_id: Optional[str] = None
+    if payload.clinic_name and payload.clinic_name.strip() and payload.role != UserRole.PATIENT:
+        from app.services.dpdp_service import find_or_create_clinic
+        clinic = await find_or_create_clinic(db, payload.clinic_name, payload.city, payload.state)
+        clinic_id = clinic.id
 
     if payload.role == UserRole.PATIENT:
         try:
@@ -178,8 +187,9 @@ async def register_user(
             medical_council=(payload.medical_council or "State Medical Council").strip(),
             specialty=specialty,
             qualifications=(payload.qualifications or "MBBS").strip(),
-            hospital_affiliation=payload.hospital_affiliation,
+            hospital_affiliation=payload.hospital_affiliation or payload.clinic_name,
             hpr_id=payload.hpr_id.strip() if payload.hpr_id else None,
+            clinic_id=clinic_id,
         ))
     elif payload.role == UserRole.LAB:
         try:
@@ -200,6 +210,7 @@ async def register_user(
             pincode=payload.pincode or "",
             hfr_id=payload.hfr_id.strip() if payload.hfr_id else None,
             is_nabl_certified=(accred == LabAccreditation.NABL),
+            clinic_id=clinic_id,
         ))
     elif payload.role == UserRole.PHARMACY:
         db.add(PharmacyFacility(
@@ -214,6 +225,7 @@ async def register_user(
             state=payload.state or None,
             pincode=payload.pincode or None,
             is_verified=False,
+            clinic_id=clinic_id,
         ))
 
     await db.commit()

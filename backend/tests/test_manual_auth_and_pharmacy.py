@@ -49,6 +49,7 @@ async def test_register_login_me_logout_all_four_roles(db_and_client):
             "full_name": "Pilot Patient",
             "email": "pat1@example.com",
             "password": DEFAULT_TEST_PASSWORD,
+            "dpdp_consent_accepted": True,
         },
         {
             "role": "doctor",
@@ -56,6 +57,7 @@ async def test_register_login_me_logout_all_four_roles(db_and_client):
             "email": "doc1@example.com",
             "password": DEFAULT_TEST_PASSWORD,
             "registration_number": "SMC-PILOT-001",
+            "dpdp_consent_accepted": True,
         },
         {
             "role": "lab",
@@ -64,6 +66,7 @@ async def test_register_login_me_logout_all_four_roles(db_and_client):
             "email": "lab1@example.com",
             "password": DEFAULT_TEST_PASSWORD,
             "license_number": "LAB-PILOT-001",
+            "dpdp_consent_accepted": True,
         },
         {
             "role": "pharmacy",
@@ -73,6 +76,7 @@ async def test_register_login_me_logout_all_four_roles(db_and_client):
             "password": DEFAULT_TEST_PASSWORD,
             "drug_license_number": "DL-PILOT-001",
             "remember_me": True,
+            "dpdp_consent_accepted": True,
         },
     ]
 
@@ -140,6 +144,7 @@ async def test_duplicate_email_license_and_admin_self_registration_blocked(db_an
             "email": "pharma@example.com",
             "password": DEFAULT_TEST_PASSWORD,
             "drug_license_number": "DL-DUP-001",
+            "dpdp_consent_accepted": True,
         },
     )
     assert r1.status_code == 201
@@ -151,6 +156,7 @@ async def test_duplicate_email_license_and_admin_self_registration_blocked(db_an
             "full_name": "Dup Email",
             "email": "pharma@example.com",
             "password": DEFAULT_TEST_PASSWORD,
+            "dpdp_consent_accepted": True,
         },
     )
     assert dup_email.status_code == 409
@@ -164,6 +170,7 @@ async def test_duplicate_email_license_and_admin_self_registration_blocked(db_an
             "email": "pharmb@example.com",
             "password": DEFAULT_TEST_PASSWORD,
             "drug_license_number": "DL-DUP-001",
+            "dpdp_consent_accepted": True,
         },
     )
     assert dup_license.status_code == 409

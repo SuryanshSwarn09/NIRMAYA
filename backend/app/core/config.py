@@ -6,6 +6,9 @@ from typing import List, Literal, Optional
 from datetime import datetime, timezone
 
 
+DEFAULT_DEV_SECRET_KEY = "nirmaya-super-secret-dev-key-change-in-production-2026"
+
+
 class Settings(BaseSettings):
     """NIRMAYA platform settings with environment validation."""
 
@@ -23,7 +26,7 @@ class Settings(BaseSettings):
 
     # Security & Tokens
     SECRET_KEY: str = Field(
-        default="nirmaya-super-secret-dev-key-change-in-production-2026",
+        default=DEFAULT_DEV_SECRET_KEY,
         description="Core JWT signing secret",
     )
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
@@ -71,6 +74,7 @@ class Settings(BaseSettings):
     # Healthcare Interoperability Flags
     FHIR_VERSION: str = "R4"
     ABDM_SANDBOX_ENABLED: bool = True
+    ABDM_LIVE_ENABLED: bool = False
     ABDM_GATEWAY_URL: str = Field(
         default="https://dev.abdm.gov.in/gateway",
         description="National Health Authority ABDM Gateway base URL",
@@ -192,3 +196,15 @@ class Settings(BaseSettings):
 
 
 settings = Settings()
+
+
+def validate_runtime_security(cfg: Settings = settings) -> None:
+    """Refuse unsafe startup configurations in staging/production."""
+    if cfg.ENVIRONMENT not in {"staging", "production"}:
+        return
+    if cfg.SECRET_KEY == DEFAULT_DEV_SECRET_KEY or len(cfg.SECRET_KEY) < 32:
+        raise RuntimeError(
+            "Unsafe SECRET_KEY for staging/production: set a random secret of at least 32 characters."
+        )
+    if cfg.DEBUG:
+        raise RuntimeError("DEBUG must be False in staging/production environments.")

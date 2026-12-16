@@ -67,6 +67,8 @@ class RegisterRequest(BaseModel):
     full_name: str = Field(min_length=2, max_length=255)
     phone_number: Optional[str] = Field(default=None, pattern=r"^\+?[0-9\s\-()]{7,20}$")
     remember_me: bool = False
+    dpdp_consent_accepted: bool = False
+    clinic_name: Optional[str] = Field(default=None, max_length=255)
 
     # Optional patient fields
     date_of_birth: Optional[str] = None
@@ -102,6 +104,8 @@ class LoginRequest(BaseModel):
     email: EmailStr
     password: str = Field(min_length=1, max_length=128)
     remember_me: bool = False
+    dpdp_consent_accepted: bool = False
+    clinic_name: Optional[str] = Field(default=None, max_length=255)
 
 
 class ChangePasswordRequest(BaseModel):
@@ -127,3 +131,9 @@ class AdminResetPasswordRequest(BaseModel):
     """Admin pilot password-reset payload."""
 
     new_password: str = Field(min_length=8, max_length=128)
+
+
+class DeleteAccountRequest(BaseModel):
+    """Password confirmation required for DPDP account erasure/anonymization."""
+
+    password: str = Field(min_length=1, max_length=128)

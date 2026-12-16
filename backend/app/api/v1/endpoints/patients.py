@@ -1,7 +1,8 @@
 """Patient Vault API endpoints for managing longitudinal clinical demographics and ABHA identities."""
 
 from typing import Optional
-from fastapi import APIRouter, Depends, Query, status
+from fastapi import APIRouter, Depends, Query, Response, status
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.dependencies import (
     get_current_user,
@@ -9,10 +10,14 @@ from app.core.dependencies import (
     verify_patient_access,
     verify_patient_modification_access,
 )
-from app.core.exceptions import EntityNotFoundException, PermissionDeniedException
+from app.core.exceptions import AuthenticationException, EntityNotFoundException, PermissionDeniedException
+from app.core.security import verify_password
 from app.db.session import get_db
+from app.models.clinic import AccessAuditLog
 from app.models.enums import BloodGroup, UserRole
+from app.models.patient import PatientProfile
 from app.models.user import User
+from app.schemas.auth import DeleteAccountRequest
 from app.schemas.common import APIResponse, PaginatedResponse, PaginationMeta
 from app.schemas.patient import (
     PatientProfileCreate,
@@ -99,6 +104,84 @@ async def get_patients(
             has_prev=page > 1,
         ),
     )
+
+
+@router.get(
+    "/me/access-log",
+    response_model=APIResponse[list[dict]],
+    summary="List who viewed the authenticated patient's records (DPDP)",
+)
+async def get_my_access_log(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> APIResponse[list[dict]]:
+    pat = (
+        await db.execute(select(PatientProfile).where(PatientProfile.user_id == current_user.id))
+    ).scalar_one_or_none()
+    if not pat:
+        return APIResponse(message="No patient profile linked", data=[])
+    rows = (
+        await db.execute(
+            select(AccessAuditLog)
+            .where(AccessAuditLog.patient_id == pat.id)
+            .order_by(AccessAuditLog.created_at.desc())
+            .limit(100)
+        )
+    ).scalars().all()
+    return APIResponse(
+        message="Access log retrieved",
+        data=[
+            {
+                "id": r.id,
+                "actor_name": r.actor_name,
+                "actor_role": r.actor_role,
+                "action": r.action,
+                "resource": r.resource,
+                "created_at": r.created_at.isoformat() if r.created_at else None,
+            }
+            for r in rows
+        ],
+    )
+
+
+@router.get(
+    "/me/export",
+    response_model=APIResponse[dict],
+    summary="Export authenticated patient's own records as JSON (DPDP)",
+)
+async def export_my_records(
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> APIResponse[dict]:
+    from app.services.dpdp_service import export_patient_bundle
+    pat = (
+        await db.execute(select(PatientProfile).where(PatientProfile.user_id == current_user.id))
+    ).scalar_one_or_none()
+    data = await export_patient_bundle(db, current_user, pat)
+    return APIResponse(message="Patient records exported", data=data)
+
+
+@router.delete(
+    "/me",
+    response_model=APIResponse[dict],
+    summary="Delete and anonymize authenticated patient account (DPDP)",
+)
+async def delete_my_account(
+    payload: DeleteAccountRequest,
+    response: Response,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> APIResponse[dict]:
+    if not verify_password(payload.password, current_user.password_hash):
+        raise AuthenticationException("Password verification failed", error_code="INVALID_CREDENTIALS")
+    from app.services.dpdp_service import anonymize_patient_account
+    pat = (
+        await db.execute(select(PatientProfile).where(PatientProfile.user_id == current_user.id))
+    ).scalar_one_or_none()
+    await anonymize_patient_account(db, current_user, pat)
+    response.delete_cookie("nirmaya_token", path="/")
+    response.delete_cookie("nirmaya_role", path="/")
+    return APIResponse(message="Account anonymized and deactivated", data={"deleted": True})
 
 
 @router.get(

@@ -23,6 +23,8 @@ export interface RegisterPayload {
   full_name: string;
   phone_number?: string;
   remember_me?: boolean;
+  dpdp_consent_accepted?: boolean;
+  clinic_name?: string;
   date_of_birth?: string;
   gender?: string;
   abha_address?: string;

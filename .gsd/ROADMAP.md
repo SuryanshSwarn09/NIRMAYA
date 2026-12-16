@@ -168,15 +168,20 @@ updated: 2026-11-08T01:10:00Z
 ---
 
 ### Phase 14: P0 Live Safety, DB Persistence, DPDP Essentials & Clinic Grouping
-**Status**: ⬜ Not Started
+**Status**: ✅ Complete
 **Objective**: Move core live audit logs and rate limits out of RAM (`0015`), feature-flag sandbox ABDM RAM modules, enforce production `SECRET_KEY`/CORS/CSP startup guards, add DPDP consent/access-log/export/delete-account controls, and add optional `clinic_id` facility grouping.
 **Depends on**: Phase 13
 
 **Tasks**:
-- [ ] TBD (execute from `live-auth-pharmacy-and-sandbox-purge-plan.md` or run `/plan 14`)
+- [x] Add `Clinic`, `AccessAuditLog`, `user.dpdp_consent_at`, nullable `clinic_id` FKs, and migration `0015_live_persistence_and_clinics`
+- [x] Add `validate_runtime_security()` startup guard, CORS wildcard rejection in staging/prod, `camera=(self)` in `Permissions-Policy`, and `ABDM_LIVE_ENABLED=false` (`503`) router guard
+- [x] Add optional Redis fixed-window rate limiter fallback in `rate_limit.py`
+- [x] Add `dpdp_service.py` audit logging, clinic find-or-create, JSON export, and password-confirmed account anonymization
+- [x] Require `dpdp_consent_accepted` on `/register`, add `GET /patients/me/access-log`, `GET /patients/me/export`, `DELETE /patients/me`, and hook audit logging into `verify_patient_access` and `opd_handshake_service`
+- [x] Add pilot banner in `layout.tsx`, mandatory DPDP consent checkbox + optional clinic input in `register/page.tsx`, and `PatientPrivacyControlsCard.tsx` in `/patient`
 
 **Verification**:
-- Prod rejects default `SECRET_KEY`; disabled ABDM routes return `503`; DPDP export/delete/access-log tests pass
+- `alembic upgrade head` passes through `0015_live_persistence_and_clinics`; `33/33` Phase 14 pytest checks pass; `tsc --noEmit` passes (`0` errors); `next build` passes (`16/16` static pages)
 
 ---
 

@@ -31,6 +31,12 @@ class PharmacyFacility(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     state: Mapped[Optional[str]] = mapped_column(String(100), nullable=True)
     pincode: Mapped[Optional[str]] = mapped_column(String(10), nullable=True)
     is_verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    clinic_id: Mapped[Optional[str]] = mapped_column(
+        String(36),
+        ForeignKey("clinics.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
 
     user: Mapped["User"] = relationship("User", back_populates="pharmacy_facility")
 

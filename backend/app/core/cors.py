@@ -12,7 +12,7 @@ def get_allowed_origins() -> List[str]:
     origins = set()
     for origin in settings.BACKEND_CORS_ORIGINS:
         cleaned = origin.strip().rstrip("/")
-        if cleaned:
+        if cleaned and not (cleaned == "*" and settings.ENVIRONMENT in {"staging", "production"}):
             origins.add(cleaned)
     return sorted(list(origins))
 
@@ -24,7 +24,7 @@ def get_security_headers() -> Dict[str, str]:
         "X-Frame-Options": "DENY",
         "X-XSS-Protection": "1; mode=block",
         "Referrer-Policy": "strict-origin-when-cross-origin",
-        "Permissions-Policy": "geolocation=(), camera=(), microphone=()",
+        "Permissions-Policy": "geolocation=(), camera=(self), microphone=()",
         "X-Permitted-Cross-Domain-Policies": "none",
         "Content-Security-Policy": (
             "default-src 'self'; "

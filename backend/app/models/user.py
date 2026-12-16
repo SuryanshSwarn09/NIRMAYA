@@ -1,7 +1,8 @@
 """User identity and authorization relational model for NIRMAYA."""
 
+from datetime import datetime
 from typing import TYPE_CHECKING, Optional
-from sqlalchemy import Boolean, Enum, String
+from sqlalchemy import Boolean, DateTime, Enum, String
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.base import Base, TimestampMixin, UUIDPrimaryKeyMixin
 from app.models.enums import UserRole
@@ -56,6 +57,10 @@ class User(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         Boolean,
         default=False,
         nullable=False,
+    )
+    dpdp_consent_at: Mapped[Optional[datetime]] = mapped_column(
+        DateTime(timezone=True),
+        nullable=True,
     )
 
     # 1-to-1 relationship with PatientProfile

@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useAuth } from "@/context/AuthContext";
 import { PatientOpdCheckInCard } from "@/components/patient/PatientOpdCheckInCard";
+import { PatientPrivacyControlsCard } from "@/components/patient/PatientPrivacyControlsCard";
 import { 
   PatientHeader, 
   PatientMetricsBar, 
@@ -924,35 +925,38 @@ export default function PatientVaultPage() {
 
       {/* 4. Active Tab Views */}
       {activeTab === "overview" && (
-        <PatientOverviewTab
-          abhaId={abhaCardData.abhaId}
-          abhaAddress={abhaCardData.abhaAddress}
-          patientName={abhaCardData.patientName}
-          gender={abhaCardData.gender}
-          dob={abhaCardData.dob}
-          mobile={abhaCardData.mobile}
-          bloodGroup={abhaCardData.bloodGroup}
-          stateNode={abhaCardData.stateNode}
-          distName={abhaCardData.distName}
-          emergencyContact={abhaCardData.emergencyContact}
-          organDonor={abhaCardData.organDonor}
-          qrPayload={abhaCardData.qrPayload}
-          onOpenExport={() => setIsExportModalOpen(true)}
-          onOpenVerify={() => setIsVerifyModalOpen(true)}
-          onOpenCreateAbha={() => setIsAbhaCreationModalOpen(true)}
-          consentActive={consentActive}
-          onToggleConsent={setConsentActive}
-          scheduledAppointments={scheduledAppointments}
-          prescriptions={prescriptions}
-          vitalsList={vitalsList}
-          onSelectTab={setActiveTab}
-          onOpenLogVitals={() => setIsLogVitalsOpen(true)}
-          onViewFhirPrescription={(rx) => handleViewFhirRx(rx.id)}
-          onStartTelemedicine={(appt) => {
-            setActiveConsultationAppt(appt);
-            setIsTelemedicineModalOpen(true);
-          }}
-        />
+        <div className="space-y-6">
+          <PatientOverviewTab
+            abhaId={abhaCardData.abhaId}
+            abhaAddress={abhaCardData.abhaAddress}
+            patientName={abhaCardData.patientName}
+            gender={abhaCardData.gender}
+            dob={abhaCardData.dob}
+            mobile={abhaCardData.mobile}
+            bloodGroup={abhaCardData.bloodGroup}
+            stateNode={abhaCardData.stateNode}
+            distName={abhaCardData.distName}
+            emergencyContact={abhaCardData.emergencyContact}
+            organDonor={abhaCardData.organDonor}
+            qrPayload={abhaCardData.qrPayload}
+            onOpenExport={() => setIsExportModalOpen(true)}
+            onOpenVerify={() => setIsVerifyModalOpen(true)}
+            onOpenCreateAbha={() => setIsAbhaCreationModalOpen(true)}
+            consentActive={consentActive}
+            onToggleConsent={setConsentActive}
+            scheduledAppointments={scheduledAppointments}
+            prescriptions={prescriptions}
+            vitalsList={vitalsList}
+            onSelectTab={setActiveTab}
+            onOpenLogVitals={() => setIsLogVitalsOpen(true)}
+            onViewFhirPrescription={(rx) => handleViewFhirRx(rx.id)}
+            onStartTelemedicine={(appt) => {
+              setActiveConsultationAppt(appt);
+              setIsTelemedicineModalOpen(true);
+            }}
+          />
+          <PatientPrivacyControlsCard />
+        </div>
       )}
 
       {activeTab === "prescriptions" && (

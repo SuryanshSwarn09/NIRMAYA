@@ -6,7 +6,9 @@ from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
+from app.core.config import settings
 from app.core.exceptions import (
+    AppException,
     AuthenticationException,
     EntityNotFoundException,
     PermissionDeniedException,
@@ -20,6 +22,16 @@ from app.models.user import User
 from app.schemas.auth import TokenPayload
 
 oauth2_scheme = HTTPBearer(auto_error=False)
+
+
+def require_abdm_live() -> None:
+    """Block RAM-backed ABDM sandbox M2/M3 routes unless ABDM_LIVE_ENABLED=true."""
+    if not settings.ABDM_LIVE_ENABLED:
+        raise AppException(
+            message="ABDM live gateway integration is disabled during pilot",
+            status_code=503,
+            error_code="ABDM_DISABLED",
+        )
 
 
 async def get_token_payload(
@@ -197,11 +209,17 @@ async def verify_patient_access(
     # Admin and Labs keep clinical scoping; Patients view only their own record;
     # Doctors MUST have an active mutually confirmed OPD QR consultation session.
     if current_user.role in (UserRole.ADMIN, UserRole.LAB):
+        from app.services.dpdp_service import record_access_audit
+        await record_access_audit(
+            db, patient_id=patient.id, actor=current_user, action="read_patient", resource="patient_profile"
+        )
+        await db.commit()
         return patient
 
     if current_user.role == UserRole.DOCTOR:
         from sqlalchemy import inspect as sa_inspect
         from app.models.doctor import DoctorProfile
+        from app.services.dpdp_service import record_access_audit
         from app.services.opd_handshake_service import has_active_consultation
         if "doctor_profile" in sa_inspect(current_user).unloaded:
             doc = (
@@ -210,6 +228,10 @@ async def verify_patient_access(
         else:
             doc = current_user.doctor_profile
         if doc and await has_active_consultation(db, doc.id, patient.id):
+            await record_access_audit(
+                db, patient_id=patient.id, actor=current_user, action="read_patient", resource="patient_profile"
+            )
+            await db.commit()
             return patient
         raise PermissionDeniedException(
             message="Active QR-confirmed OPD consultation required to view this patient's records",

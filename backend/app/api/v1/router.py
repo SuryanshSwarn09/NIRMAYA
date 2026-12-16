@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends
-from app.core.dependencies import get_current_user
+from app.core.dependencies import get_current_user, require_abdm_live
 from app.api.v1.endpoints import (
     appointments,
     auth,
@@ -69,11 +69,12 @@ api_router.include_router(patient_auth.router, prefix="", tags=["Passwordless Pa
 api_router.include_router(digilocker.router, prefix="", tags=["DigiLocker Identity & e-Aadhaar"])
 api_router.include_router(abdm_m1.router, prefix="", tags=["ABDM M1 - Aadhaar Demographic OTP Verification"])
 api_router.include_router(abdm_issuance.router, prefix="", tags=["ABDM M1 - ABHA Issuance & HPR Onboarding"])
-api_router.include_router(abdm_m2_bridge.router, prefix="/abdm/m2/bridge", tags=["ABDM M2 - HIP Bridge & Webhooks"])
-api_router.include_router(abdm_m3_consent.router, prefix="/abdm/m3/consent", tags=["ABDM M3 - Consent Management"])
-api_router.include_router(abdm_m3_crypto.router, prefix="/abdm/m3/crypto", tags=["ABDM M3 - Key Exchange & Cryptography"])
-api_router.include_router(abdm_m3_transfer.router, prefix="/abdm/m3/transfer", tags=["ABDM M3 - Data Transfer & Encryption"])
-api_router.include_router(abdm_m3_hiu.router, prefix="/abdm/m3/hiu", tags=["ABDM M3 - HIU Data Consumer & Decryption"])
+_abdm_guard = [Depends(require_abdm_live)]
+api_router.include_router(abdm_m2_bridge.router, prefix="/abdm/m2/bridge", tags=["ABDM M2 - HIP Bridge & Webhooks"], dependencies=_abdm_guard)
+api_router.include_router(abdm_m3_consent.router, prefix="/abdm/m3/consent", tags=["ABDM M3 - Consent Management"], dependencies=_abdm_guard)
+api_router.include_router(abdm_m3_crypto.router, prefix="/abdm/m3/crypto", tags=["ABDM M3 - Key Exchange & Cryptography"], dependencies=_abdm_guard)
+api_router.include_router(abdm_m3_transfer.router, prefix="/abdm/m3/transfer", tags=["ABDM M3 - Data Transfer & Encryption"], dependencies=_abdm_guard)
+api_router.include_router(abdm_m3_hiu.router, prefix="/abdm/m3/hiu", tags=["ABDM M3 - HIU Data Consumer & Decryption"], dependencies=_abdm_guard)
 api_router.include_router(abdm_m3_audit.router, prefix="/abdm/m3/audit", tags=["ABDM M3 - Integration Audit & Compliance"])
 api_router.include_router(abdm_certification.router, prefix="/abdm/certification", tags=["ABDM Sandbox E2E Certification & Regression"])
 api_router.include_router(abdm_security_audit.router, prefix="/abdm/security", tags=["ABDM Security Penetration & Consent Hardening"])

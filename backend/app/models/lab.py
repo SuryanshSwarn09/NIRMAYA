@@ -97,6 +97,12 @@ class DiagnosticLabFacility(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         index=True,
         nullable=True,
     )
+    clinic_id: Mapped[Optional[str]] = mapped_column(
+        String(36),
+        ForeignKey("clinics.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
 
     # Relationship back to User
     user: Mapped["User"] = relationship(

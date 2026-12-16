@@ -36,6 +36,12 @@ export default function RootLayout({
       <body
         className="font-sans antialiased bg-[#fafafa] text-[#171717] selection:bg-blue-100 selection:text-[#0b4d8c]"
       >
+        <div
+          role="status"
+          className="bg-[#fff7ed] border-b border-[#fed7aa] text-[#9a3412] text-[11px] font-medium text-center px-3 py-1"
+        >
+          Pilot Testing Environment — Not for medical emergencies. Call 108 / 112 for urgent care.
+        </div>
         <AppShell>{children}</AppShell>
       </body>
     </html>

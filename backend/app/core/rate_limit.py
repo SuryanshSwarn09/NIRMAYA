@@ -71,6 +71,29 @@ class RateLimiter:
     def __init__(self):
         self._buckets: Dict[str, TokenBucket] = {}
         self._lock = threading.Lock()
+        self._redis = None
+        self._redis_failed = False
+
+    async def _check_redis(self, bucket_key: str, limit: int) -> Optional[Tuple[bool, int, int, int]]:
+        """Optional shared Redis fixed-window limiter; returns None to fall back in-memory."""
+        if not settings.REDIS_ENABLED or not settings.REDIS_URL or self._redis_failed:
+            return None
+        try:
+            if self._redis is None:
+                import redis.asyncio as aioredis
+                self._redis = aioredis.from_url(settings.REDIS_URL, decode_responses=True)
+            window_key = f"rl:{bucket_key}:{int(time.time()) // 60}"
+            count = await self._redis.incr(window_key)
+            if count == 1:
+                await self._redis.expire(window_key, 60)
+            allowed = count <= limit
+            remaining = max(0, limit - int(count))
+            retry_after = 0 if allowed else max(1, 60 - (int(time.time()) % 60))
+            return allowed, limit, remaining, retry_after
+        except Exception as exc:
+            self._redis_failed = True
+            logger.warning(f"Redis rate limiter unavailable, falling back to in-memory: {exc}")
+            return None
 
     def clear(self) -> None:
         """Clear all active rate limit buckets (useful for test resets)."""
@@ -127,6 +150,10 @@ class RateLimiter:
         tier, limit = self._resolve_bucket_params(path)
         client_id = self._get_client_identifier(request)
         bucket_key = f"{tier}:{client_id}"
+
+        redis_result = await self._check_redis(bucket_key, limit)
+        if redis_result is not None:
+            return redis_result
 
         refill_rate = limit / 60.0
 
