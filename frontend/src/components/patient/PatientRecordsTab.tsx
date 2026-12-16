@@ -74,7 +74,7 @@ export function PatientRecordsTab({
                 Cardiology Outpatient Consultation
               </span>
               <span className="text-xs text-[#6b7280] block sm:inline sm:ml-2">
-                by <span className="font-semibold text-[#111111]">Dr. Ananya Sharma</span> (Chief Cardiologist, AIIMS)
+                by <span className="font-semibold text-[#111111]">Attending Clinician</span>
               </span>
             </div>
             <div className="flex items-center gap-2">
@@ -160,8 +160,8 @@ export function PatientRecordsTab({
                     ],
                     text: "Cardiology Outpatient Consultation",
                   },
-                  subject: { reference: "Patient/pat-arun-patel", display: "Arun Patel" },
-                  author: [{ reference: "Practitioner/doc-ananya-sharma", display: "Dr. Ananya Sharma" }],
+                  subject: { reference: "Patient/self", display: "Patient" },
+                  author: [{ reference: "Practitioner/attending", display: "Attending Clinician" }],
                   section: [
                     {
                       title: "Chief Complaint",
@@ -352,7 +352,7 @@ export function PatientRecordsTab({
                           ],
                           text: report.title,
                         },
-                        subject: { reference: "Patient/pat-arun-patel", display: "Arun Patel" },
+                        subject: { reference: "Patient/self", display: "Patient" },
                         effectiveDateTime: new Date().toISOString(),
                         issued: new Date().toISOString(),
                         performer: [{ reference: "Organization/HFR-DEL-91024", display: report.performer }],
@@ -433,8 +433,8 @@ export function PatientRecordsTab({
                             { system: "http://loinc.org", code: ord.code_value, display: ord.code_display },
                           ],
                         },
-                        subject: { reference: "Patient/pat-arun-patel", display: "Arun Patel" },
-                        requester: { reference: "Practitioner/doc-ananya-sharma", display: ord.doctor_name },
+                        subject: { reference: "Patient/self", display: "Patient" },
+                        requester: { reference: "Practitioner/attending", display: ord.doctor_name },
                         authoredOn: new Date().toISOString(),
                         reasonCode: [{ text: ord.reason_display }],
                       });
@@ -473,7 +473,7 @@ export function PatientRecordsTab({
             <span className="text-[#6b7280] font-mono">Today, 10:15 AM</span>
           </div>
           <p className="text-xs text-[#374151]">
-            Attending: <span className="font-medium text-[#111111]">Dr. Ananya Sharma (Chief Cardiologist)</span>
+            Attending: <span className="font-medium text-[#111111]">Attending Clinician</span>
           </p>
           <div className="p-3 rounded-[8px] bg-[#f8f9fa] border border-[#e5e7eb] text-xs space-y-1">
             <div className="font-semibold text-[#111111]">Encounter Note:</div>

@@ -37,20 +37,20 @@ interface ExpressOpdConsoleProps {
 }
 
 export function ExpressOpdConsole({
-  doctorId = "doc-ananya-sharma",
-  doctorName = "Dr. Ananya Sharma",
-  doctorHpr = "ananya.sharma@hpr.abdm",
-  facilityId = "aiims-delhi-01",
+  doctorId = "",
+  doctorName = "",
+  doctorHpr = "",
+  facilityId = "",
   onEncounterCompleted,
   onSwitchToSpecialistVault,
 }: ExpressOpdConsoleProps) {
   // Queue & Current Patient State
-  const [currentToken, setCurrentToken] = useState<string>("OPD-041");
-  const [currentPatientId, setCurrentPatientId] = useState<string>("pat-arun-patel");
-  const [currentPatientName, setCurrentPatientName] = useState<string>("Arun Patel");
-  const [currentPatientDemographics, setCurrentPatientDemographics] = useState<string>("34 Y / Male • ABHA: 91-8472-1048-2190");
-  const [queueRemaining, setQueueRemaining] = useState<number>(4);
-  const [nextPatientName, setNextPatientName] = useState<string>("Aarav Patel (5 Y / Male)");
+  const [currentToken, setCurrentToken] = useState<string>("—");
+  const [currentPatientId, setCurrentPatientId] = useState<string>("");
+  const [currentPatientName, setCurrentPatientName] = useState<string>("");
+  const [currentPatientDemographics, setCurrentPatientDemographics] = useState<string>("");
+  const [queueRemaining, setQueueRemaining] = useState<number>(0);
+  const [nextPatientName, setNextPatientName] = useState<string>("");
 
   // Templates & Safety Data
   const [safetyProfile, setSafetyProfile] = useState<PatientAllergyProfile | null>(null);
@@ -119,29 +119,8 @@ export function ExpressOpdConsole({
         }
       }
     } catch (err) {
-      console.warn("Could not load express templates from server, using local fallbacks", err);
-      // Fallback local safety profile
-      setSafetyProfile({
-        patient_id: patientId,
-        patient_name: currentPatientName,
-        has_known_allergies: patientId === "pat-arun-patel",
-        allergies: patientId === "pat-arun-patel" ? [
-          {
-            substance: "Penicillin / Beta-Lactams",
-            reaction: "Severe Anaphylaxis & Angioedema",
-            severity: "severe",
-            verification_status: "confirmed",
-            recorded_date: "2024-03-15",
-          }
-        ] : [],
-        contraindications: patientId === "pat-arun-patel" ? [
-          "STRICT CONTRAINDICATION: Avoid Amoxicillin, Ampicillin, Piperacillin, and all Penicillins.",
-        ] : [],
-        safety_alert_banner: patientId === "pat-arun-patel"
-          ? "CRITICAL ALLERGY ALERT: Certified Severe Penicillin & Beta-Lactam Anaphylaxis. Avoid All Penicillins!"
-          : "NO KNOWN DRUG ALLERGIES (NKDA)",
-        is_safe_to_prescribe: true,
-      });
+      console.warn("Could not load express templates from server", err);
+      setSafetyProfile(null);
     } finally {
       setLoadingData(false);
     }
@@ -243,19 +222,9 @@ export function ExpressOpdConsole({
         setTimeout(() => {
           if (res.next_token_called) {
             setCurrentToken(res.next_token_called);
-            if (res.next_patient_name) {
-              setCurrentPatientName(res.next_patient_name);
-              if (res.next_patient_name.includes("Aarav")) {
-                setCurrentPatientId("pat-aarav-patel");
-                setCurrentPatientDemographics("5 Y / Male • ABHA: 91-5521-8842-1002");
-              } else if (res.next_patient_name.includes("Ramesh")) {
-                setCurrentPatientId("pat-ramesh-patel");
-                setCurrentPatientDemographics("68 Y / Male • ABHA: 91-1192-3847-5021");
-              } else {
-                setCurrentPatientId("pat-pooja-patel");
-                setCurrentPatientDemographics("29 Y / Female • ABHA: 91-8812-4401-9921");
-              }
-            }
+            setCurrentPatientName(res.next_patient_name || "");
+            setCurrentPatientId("");
+            setCurrentPatientDemographics("");
             setQueueRemaining(res.queue_remaining_count);
             setCompletionResult(null);
           }
@@ -263,26 +232,7 @@ export function ExpressOpdConsole({
       }
     } catch (err) {
       console.error("Express encounter submission failed", err);
-      // Fallback local simulation
-      const fallbackResult: ExpressEncounterSubmitResponse = {
-        encounter_id: `enc_exp_${Date.now()}`,
-        patient_id: currentPatientId,
-        patient_name: currentPatientName,
-        status: "COMPLETED",
-        digital_signature_hash: "SHA256:7fa1824c90e38b4172a1bc29a8f420",
-        hpr_sign_seal: `ABDM-HPR-SEAL:HPR=${doctorHpr}:SIG=AUTHENTIC`,
-        fhir_bundle_id: `bundle_fhir_${Date.now()}`,
-        fhir_encounter_uri: `urn:uuid:enc-${Date.now()}`,
-        prescribed_count: prescribedMeds.length,
-        completed_at: new Date().toISOString(),
-        latency_ms: 18.4,
-        next_token_called: "OPD-042",
-        next_patient_name: "Aarav Patel",
-        queue_remaining_count: Math.max(0, queueRemaining - 1),
-        signed_prescription_download_url: `/api/v1/patient/prescriptions/download`,
-      };
-      setCompletionResult(fallbackResult);
-      if (onEncounterCompleted) onEncounterCompleted(fallbackResult);
+      setSafetyWarning("Failed to submit encounter. Please verify connection and retry.");
     } finally {
       setIsSubmitting(false);
     }

@@ -15,8 +15,8 @@ export interface PatientHeaderProps {
 
 export function PatientHeader({
   patientName,
-  abhaId = "91-8472-1092-4821",
-  abhaAddress = "arun.patel@abdm",
+  abhaId = "",
+  abhaAddress = "",
   activeTab,
   onTabChange,
   onExportFhir,

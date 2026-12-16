@@ -30,10 +30,10 @@ export interface AbhaCreationModalProps {
 export function AbhaCreationModal({
   isOpen,
   onClose,
-  defaultPatientName = "Arun Patel",
+  defaultPatientName = "",
   defaultGender = "M",
-  defaultDob = "1990-06-04",
-  defaultMobile = "+91 98765 43210",
+  defaultDob = "",
+  defaultMobile = "",
   onSuccess,
 }: AbhaCreationModalProps) {
   const [step, setStep] = useState<"mint" | "phr" | "complete">("mint");

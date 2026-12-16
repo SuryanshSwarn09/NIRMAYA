@@ -30,33 +30,13 @@ export interface DependentContext {
 
 export const SEEDED_CONTEXTS: DependentContext[] = [
   {
-    id: "pat-priya-sharma-01",
-    name: "Dr. Priya Sharma (Self)",
-    abha: "91-8472-1092-4821",
+    id: "self",
+    name: "Self (Primary Account)",
+    abha: "",
     type: "SELF",
-    age: 38,
-    gender: "Female",
+    age: 0,
+    gender: "",
     relationship: "Self (Primary Account)",
-    scope: "FULL_MANAGEMENT",
-  },
-  {
-    id: "pat-aarav-sharma-02",
-    name: "Aarav Sharma",
-    abha: "14-8291-0391-4821",
-    type: "PEDIATRIC_MINOR",
-    age: 8,
-    gender: "Male",
-    relationship: "Son (Child Minor)",
-    scope: "FULL_MANAGEMENT",
-  },
-  {
-    id: "pat-kavita-sharma-03",
-    name: "Kavita Sharma",
-    abha: "14-9102-4819-2041",
-    type: "GERIATRIC_SENIOR",
-    age: 68,
-    gender: "Female",
-    relationship: "Mother (Senior Dependent)",
     scope: "FULL_MANAGEMENT",
   },
 ];

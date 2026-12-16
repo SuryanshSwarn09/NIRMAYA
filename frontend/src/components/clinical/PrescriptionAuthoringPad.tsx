@@ -295,10 +295,10 @@ export interface PrescriptionAuthoringPadProps {
 export function PrescriptionAuthoringPad({
   patientId,
   patientName,
-  doctorId = "doc-ananya-sharma",
-  doctorName = "Dr. Ananya Sharma",
-  doctorSpecialty = "Consultant Physician / Cardiology",
-  doctorRegNumber = "MCI-2015-84920",
+  doctorId = "",
+  doctorName = "",
+  doctorSpecialty = "",
+  doctorRegNumber = "",
   encounterId,
   onPrescriptionSigned,
 }: PrescriptionAuthoringPadProps) {

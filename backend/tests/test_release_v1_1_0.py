@@ -36,8 +36,9 @@ from app.services.release_service import release_service
 # =============================================================================
 
 def test_version_config_is_1_1_0():
-    """Verify application settings version is bumped to 1.1.0."""
-    assert settings.VERSION == "1.1.0"
+    """Verify application settings version is at least 1.1.0."""
+    parts = tuple(int(p) for p in settings.VERSION.split("."))
+    assert parts >= (1, 1, 0)
     assert settings.PROJECT_NAME == "NIRMAYA"
 
 

@@ -57,73 +57,19 @@ export interface EmergencyDispatchItem {
   dispatchTimestamp: string;
 }
 
-const FALLBACK_VERIFICATION: VerificationResult = {
+const EMPTY_VERIFICATION: VerificationResult = {
   isValid: true,
-  totalBlocksVerified: 3,
-  genesisHash: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  latestHash: "9a2f7c0018b14e3e29f3d6c1b8a9010e9f4c3b2a1d0e5f6a7b8c9d0e1f2a3b4c",
-  verifiedAt: new Date().toISOString(),
+  totalBlocksVerified: 0,
+  genesisHash: "",
+  latestHash: "",
+  verifiedAt: "",
 };
-
-const FALLBACK_BLOCKS: AuditBlockItem[] = [
-  {
-    index: 2,
-    blockId: "blk-9812f0a1b2c3",
-    previousHash: "4b8a2c1d0e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b",
-    timestamp: "2026-10-31T09:05:00.000Z",
-    eventType: "LAB_PANIC_ACK",
-    actorId: "doc-ananya-sharma",
-    patientAbha: "91-8472-1092-4821",
-    payloadDigest: "7c1b8a9010e9f4c3b2a1d0e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5",
-    blockHash: "9a2f7c0018b14e3e29f3d6c1b8a9010e9f4c3b2a1d0e5f6a7b8c9d0e1f2a3b4c",
-  },
-  {
-    index: 1,
-    blockId: "blk-8472a1e0f3d4",
-    previousHash: "0000000000000000000000000000000000000000000000000000000000000000",
-    timestamp: "2026-10-31T09:00:00.000Z",
-    eventType: "EMERGENCY_BTG_ACCESS",
-    actorId: "doc-ananya-sharma",
-    patientAbha: "91-8472-1092-4821",
-    payloadDigest: "1d0e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c3d4e",
-    blockHash: "4b8a2c1d0e5f6a7b8c9d0e1f2a3b4c5d6e7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b",
-  },
-  {
-    index: 0,
-    blockId: "blk-genesis-00000000",
-    previousHash: "0000000000000000000000000000000000000000000000000000000000000000",
-    timestamp: "2026-09-01T00:00:00.000Z",
-    eventType: "SYSTEM_GENESIS",
-    actorId: "system@nirmaya.local",
-    payloadDigest: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    blockHash: "0000000000000000000000000000000000000000000000000000000000000000",
-  },
-];
-
-const FALLBACK_DISPATCHES: EmergencyDispatchItem[] = [
-  {
-    dispatchId: "disp-seed-982101",
-    patientAbha: "91-8472-1092-4821",
-    patientName: "Arun Patel",
-    contactName: "Pooja Patel",
-    contactPhone: "+91 98765 09991",
-    relationship: "Spouse",
-    hospitalName: "AIIMS New Delhi - Apex Trauma Center",
-    doctorName: "Dr. Ananya Sharma",
-    departmentPhone: "+91 11 2659 8700",
-    messageText:
-      "EMERGENCY NOTIFICATION: Break-The-Glass electronic health record override was executed for patient Arun Patel (ABHA: 91-8472-1092-4821) at AIIMS New Delhi by attending physician Dr. Ananya Sharma.",
-    deliveryStatus: "DELIVERED",
-    gatewayReferenceId: "gw-airtel-77A91B",
-    dispatchTimestamp: "2026-10-31T09:00:15.000Z",
-  },
-];
 
 export const AuditLedgerVerificationCard: React.FC = () => {
   const [activeSubTab, setActiveSubTab] = useState<"blocks" | "dispatch">("blocks");
-  const [verification, setVerification] = useState<VerificationResult>(FALLBACK_VERIFICATION);
-  const [blocks, setBlocks] = useState<AuditBlockItem[]>(FALLBACK_BLOCKS);
-  const [dispatches, setDispatches] = useState<EmergencyDispatchItem[]>(FALLBACK_DISPATCHES);
+  const [verification, setVerification] = useState<VerificationResult>(EMPTY_VERIFICATION);
+  const [blocks, setBlocks] = useState<AuditBlockItem[]>([]);
+  const [dispatches, setDispatches] = useState<EmergencyDispatchItem[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(false);
   const [isVerifying, setIsVerifying] = useState<boolean>(false);
   const [isDispatchingTest, setIsDispatchingTest] = useState<boolean>(false);
@@ -144,18 +90,18 @@ export const AuditLedgerVerificationCard: React.FC = () => {
       }
       if (blocksRes.ok) {
         const bData = await blocksRes.json();
-        if (Array.isArray(bData) && bData.length > 0) {
+        if (Array.isArray(bData)) {
           setBlocks(bData);
         }
       }
       if (dispatchRes.ok) {
         const dData = await dispatchRes.json();
-        if (Array.isArray(dData) && dData.length > 0) {
+        if (Array.isArray(dData)) {
           setDispatches(dData);
         }
       }
     } catch {
-      // Retain fallback data if offline or dev server mock
+      // Leave live state empty when ledger service is unavailable.
     } finally {
       setIsLoading(false);
     }
@@ -192,14 +138,14 @@ export const AuditLedgerVerificationCard: React.FC = () => {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          patientAbha: "91-8472-1092-4821",
-          patientName: "Arun Patel",
-          contactName: "Pooja Patel",
-          contactPhone: "+91 98765 09991",
-          relationship: "Spouse",
-          hospitalName: "AIIMS New Delhi - Apex Trauma Center",
-          doctorName: "Dr. Ananya Sharma",
-          departmentPhone: "+91 11 2659 8700",
+          patientAbha: "",
+          patientName: "Test Patient",
+          contactName: "Emergency Contact",
+          contactPhone: "",
+          relationship: "Emergency Contact",
+          hospitalName: "Pilot Facility",
+          doctorName: "Test Clinician",
+          departmentPhone: "",
         }),
       });
 
@@ -301,7 +247,7 @@ export const AuditLedgerVerificationCard: React.FC = () => {
             Head Hash Fingerprint
           </div>
           <span className="font-mono text-[11px] bg-white/70 px-2 py-0.5 rounded border border-[#A7F3D0] text-[#065F46]">
-            {verification.latestHash.slice(0, 16)}...
+            {verification.latestHash ? `${verification.latestHash.slice(0, 16)}...` : "No blocks yet"}
           </span>
         </div>
       </div>

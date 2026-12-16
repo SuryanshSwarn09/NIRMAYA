@@ -33,10 +33,10 @@ export interface TelemedicineReadinessModalProps {
 export function TelemedicineReadinessModal({
   isOpen,
   onClose,
-  doctorName = "Dr. Ananya Sharma",
-  doctorSpecialty = "Chief Cardiologist, AIIMS",
-  appointmentTime = "Today, In 15 minutes",
-  roomToken = "nirmaya-webrtc-8472-pat-arun",
+  doctorName = "Assigned Clinician",
+  doctorSpecialty = "",
+  appointmentTime = "",
+  roomToken = "",
   onJoinRoom,
 }: TelemedicineReadinessModalProps) {
   const [videoEnabled, setVideoEnabled] = useState(true);

@@ -46,20 +46,20 @@ const SPECIALTY_OPTIONS = [
 
 export function HprOnboardingCard({
   doctorId,
-  doctorName = "Dr. Ananya Sharma",
-  initialHprId = "ananya.sharma@hpr.abdm",
-  initialCouncilName = "Delhi Medical Council (DMC)",
-  initialRegistrationNumber = "DMC-2015-8839",
+  doctorName = "",
+  initialHprId = "",
+  initialCouncilName = "",
+  initialRegistrationNumber = "",
   className = "",
   onOnboarded,
 }: HprOnboardingCardProps) {
   const [isEditing, setIsEditing] = useState(false);
-  const [hprId, setHprId] = useState<string | null>(initialHprId);
+  const [hprId, setHprId] = useState<string | null>(initialHprId || null);
   const [councilName, setCouncilName] = useState(initialCouncilName);
   const [registrationNumber, setRegistrationNumber] = useState(initialRegistrationNumber);
   const [specialty, setSpecialty] = useState("CARDIOLOGY");
   const [username, setUsername] = useState(
-    initialHprId ? initialHprId.replace(/@hpr\.abdm$/, "") : "ananya.sharma"
+    initialHprId ? initialHprId.replace(/@hpr\.abdm$/, "") : ""
   );
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);

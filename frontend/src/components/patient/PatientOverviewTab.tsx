@@ -58,17 +58,17 @@ export interface PatientOverviewTabProps {
 }
 
 export function PatientOverviewTab({
-  abhaId = "91-8472-1092-4821",
-  abhaAddress = "arun.patel@abdm",
-  patientName = "Arun Patel",
-  gender = "Male",
-  dob = "1990-06-04",
-  mobile = "+91 98*** **421",
-  bloodGroup = "O Positive (O+)",
-  stateNode = "NCT of Delhi",
-  distName = "South Delhi",
-  emergencyContact = "Pooja Patel (+91 98*** **991)",
-  organDonor = true,
+  abhaId = "",
+  abhaAddress = "",
+  patientName = "",
+  gender = "",
+  dob = "",
+  mobile = "",
+  bloodGroup = "",
+  stateNode = "",
+  distName = "",
+  emergencyContact = "",
+  organDonor = false,
   qrPayload,
   onOpenExport,
   onOpenVerify,
@@ -167,8 +167,8 @@ export function PatientOverviewTab({
             <div className="p-3.5 rounded-[8px] border border-[#e5e7eb] bg-[#f8f9fa] space-y-3">
               <div className="flex items-center justify-between text-xs">
                 <div>
-                  <span className="font-semibold text-[#111111]">Dr. Ananya Sharma</span>
-                  <p className="text-[#6b7280] text-[11px]">AIIMS Cardiology • HPR-91024</p>
+                  <span className="font-semibold text-[#111111]">Active OPD Consultation Consent</span>
+                  <p className="text-[#6b7280] text-[11px]">Granted only via confirmed QR handshake</p>
                 </div>
                 <span className="text-[11px] font-mono text-[#059669] font-medium flex items-center gap-1">
                   <Clock className="h-3 w-3" />
@@ -271,7 +271,7 @@ export function PatientOverviewTab({
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-sm text-[#111111]">
-                      {appt.doctor_name || "Dr. Ananya Sharma"}
+                      {appt.doctor_name || "Assigned Clinician"}
                     </span>
                     <Badge variant="verified" size="sm">
                       {appt.status.toUpperCase()}

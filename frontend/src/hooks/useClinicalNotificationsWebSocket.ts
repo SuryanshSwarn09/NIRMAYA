@@ -56,30 +56,8 @@ export function useClinicalNotificationsWebSocket({
         setAlerts(data);
       }
     } catch {
-      // In offline / mock mode, initialize with sample data if empty
-      setAlerts((prev) => {
-        if (prev.length > 0) return prev;
-        return [
-          {
-            alertId: "alt-seed-001",
-            patientId: "pat-arun-patel-01",
-            patientName: "Arun Patel",
-            doctorId: doctorId,
-            facilityId: "fac-aiims-delhi",
-            category: "LAB_PANIC_VALUE",
-            severity: "PANIC",
-            status: "UNREAD",
-            title: "CRITICAL PANIC: Serum Potassium 6.8 mEq/L",
-            message:
-              "Patient Arun Patel's stat serum potassium is critically elevated at 6.8 mEq/L (Reference: 3.5 - 5.1 mEq/L). Risk of lethal ventricular arrhythmia.",
-            loincCode: "2823-3",
-            observedValue: "6.8 mEq/L",
-            referenceRange: "3.5 - 5.1 mEq/L",
-            actionRequired: true,
-            createdAt: new Date().toISOString(),
-          },
-        ];
-      });
+      // Do not fabricate clinical panic alerts when the backend is unreachable.
+      setAlerts([]);
     }
   }, [apiBaseUrl, doctorId]);
 
@@ -222,24 +200,7 @@ export function useClinicalNotificationsWebSocket({
         }
         return false;
       } catch {
-        // Fallback local update in offline mode
-        setAlerts((prev) =>
-          prev.map((a) =>
-            a.alertId === alertId
-              ? {
-                  ...a,
-                  status: "ACKNOWLEDGED",
-                  acknowledgedAt: new Date().toISOString(),
-                  acknowledgedByDoctorId: doctorId,
-                  clinicalActionTaken: clinicalAction,
-                }
-              : a
-          )
-        );
-        if (latestPanicAlert?.alertId === alertId) {
-          setLatestPanicAlert(null);
-        }
-        return true;
+        return false;
       }
     },
     [apiBaseUrl, doctorId, latestPanicAlert]
