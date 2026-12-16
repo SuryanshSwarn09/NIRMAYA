@@ -22,11 +22,9 @@ if config.config_file_name is not None:
 target_metadata = Base.metadata
 
 # Override URL from NIRMAYA settings or custom override (e.g. testing)
-override_url = config.attributes.get("override_url") or os.environ.get("ALEMBIC_DATABASE_URL")
-if override_url:
-    config.set_main_option("sqlalchemy.url", override_url)
-else:
-    config.set_main_option("sqlalchemy.url", settings.DATABASE_URL)
+db_url = config.attributes.get("override_url") or os.environ.get("ALEMBIC_DATABASE_URL") or settings.DATABASE_URL
+# Escape '%' for configparser interpolation so URL-encoded passwords (e.g. %40) work cleanly.
+config.set_main_option("sqlalchemy.url", db_url.replace("%", "%%"))
 
 
 def run_migrations_offline() -> None:
@@ -58,6 +56,16 @@ def do_run_migrations(connection: Connection) -> None:
     )
 
     with context.begin_transaction():
+        # Revision IDs exceed Alembic's default VARCHAR(32) on PostgreSQL (up to 39 chars).
+        if connection.dialect.name == "postgresql":
+            connection.exec_driver_sql(
+                "CREATE TABLE IF NOT EXISTS alembic_version ("
+                "version_num VARCHAR(128) NOT NULL, "
+                "CONSTRAINT alembic_version_pkc PRIMARY KEY (version_num))"
+            )
+            connection.exec_driver_sql(
+                "ALTER TABLE alembic_version ALTER COLUMN version_num TYPE VARCHAR(128)"
+            )
         context.run_migrations()
 
 
