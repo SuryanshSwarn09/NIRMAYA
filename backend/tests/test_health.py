@@ -20,7 +20,9 @@ async def test_root_endpoint(client: AsyncClient):
 @pytest.mark.asyncio
 async def test_health_check_payload_structure(client: AsyncClient):
     """Verify that /api/v1/health returns valid APIResponse[SystemHealthResponse]."""
-    response = await client.get("/api/v1/health")
+    mock_probe = {"status": "healthy", "latency_ms": 0.5, "database_type": "postgresql", "error": None}
+    with patch("app.api.v1.endpoints.health.check_db_health", return_value=mock_probe):
+        response = await client.get("/api/v1/health")
     assert response.status_code == 200
     payload = response.json()
 

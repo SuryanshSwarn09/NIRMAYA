@@ -17,13 +17,33 @@ from app.core.rate_limit import RateLimitingMiddleware
 from app.core.exceptions import register_exception_handlers
 from app.api.v1.router import api_router
 from app.services.websocket_manager import ws_manager
+from app.core.logging import logger
+
+
+def init_sentry(cfg=settings) -> bool:
+    """Initialize optional Sentry error reporting with PII disabled."""
+    if not cfg.SENTRY_DSN:
+        return False
+    try:
+        import sentry_sdk
+        sentry_sdk.init(
+            dsn=cfg.SENTRY_DSN,
+            environment=cfg.ENVIRONMENT,
+            traces_sample_rate=0.1,
+            send_default_pii=False,
+        )
+        return True
+    except Exception as exc:
+        logger.warning(f"Sentry initialization skipped: {exc}")
+        return False
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Manage application lifecycle events (startup initialization and shutdown cleanup)."""
-    # Startup: Validate security posture and start real-time message bus
+    # Startup: Validate security posture, init optional Sentry, and start message bus
     validate_runtime_security(settings)
+    init_sentry(settings)
     app.state.start_time = time.time()
     await ws_manager.initialize()
     yield

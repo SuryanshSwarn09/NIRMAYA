@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { AppShell } from "@/components/layout";
+import { FeedbackButton } from "@/components/common/FeedbackButton";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -43,6 +44,7 @@ export default function RootLayout({
           Pilot Testing Environment — Not for medical emergencies. Call 108 / 112 for urgent care.
         </div>
         <AppShell>{children}</AppShell>
+        <FeedbackButton />
       </body>
     </html>
   );

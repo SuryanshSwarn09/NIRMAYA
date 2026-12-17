@@ -16,6 +16,7 @@ import { Badge, Button } from "@/components/ui";
 import { NationalEmblem } from "@/components/common/NationalEmblem";
 import { useAuth } from "@/context/AuthContext";
 import { AdminUsersTableCard } from "@/components/admin/AdminUsersTableCard";
+import { AdminFeedbackCard } from "@/components/admin/AdminFeedbackCard";
 import {
   AbdmGatewayStatusCard,
   AuditLedgerVerificationCard,
@@ -165,6 +166,7 @@ export default function AdminConsolePage() {
         {/* 9. Performance Benchmarks & License Compliance */}
         <PerformanceBenchmarkCard />
         <SystemAuditLicenseCard />
+        <AdminFeedbackCard />
       </main>
     </div>
   );

@@ -1,0 +1,47 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install backend dependencies
+        run: pip install -r backend/requirements.txt
+      - name: Run core backend verification tests
+        env:
+          ENVIRONMENT: test
+          DEBUG: "true"
+        run: |
+          pytest backend/tests/test_phase14_dpdp_and_safety.py \
+            backend/tests/test_phase15_workflows.py \
+            backend/tests/test_phase16_ops.py \
+            backend/tests/test_manual_auth_and_pharmacy.py \
+            backend/tests/test_opd_qr_handshake.py \
+            backend/tests/test_migrations.py \
+            backend/tests/test_health.py \
+            backend/tests/test_container_runtime.py -q
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run build

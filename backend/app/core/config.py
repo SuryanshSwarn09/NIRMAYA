@@ -71,6 +71,7 @@ class Settings(BaseSettings):
     EMAIL_API_KEY: str = Field(default="", description="Resend or Brevo API key (optional)")
     EMAIL_FROM: str = Field(default="noreply@nirmaya.health", description="Verified sender address")
     FRONTEND_URL: str = Field(default="https://nirmaya-tau.vercel.app", description="Frontend base URL for reset/QR links")
+    SENTRY_DSN: str = Field(default="", description="Optional Sentry DSN (send_default_pii=False)")
     SUPABASE_JWT_SECRET: str = Field(
         default="supabase-jwt-secret-placeholder-32-chars-long",
         description="JWT secret for validating Supabase access tokens",

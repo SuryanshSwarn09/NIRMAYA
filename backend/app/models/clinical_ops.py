@@ -47,3 +47,16 @@ class StoredFile(Base, UUIDPrimaryKeyMixin):
     content_type: Mapped[str] = mapped_column(String(100), nullable=False)
     size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False, index=True)
+
+
+class FeedbackReport(Base, UUIDPrimaryKeyMixin):
+    __tablename__ = "feedback_reports"
+
+    user_id: Mapped[Optional[str]] = mapped_column(
+        String(36), ForeignKey("user.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    category: Mapped[str] = mapped_column(String(40), default="bug", nullable=False)
+    message: Mapped[str] = mapped_column(String(2000), nullable=False)
+    page_path: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
+    status: Mapped[str] = mapped_column(String(30), default="open", nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=_utcnow, nullable=False, index=True)

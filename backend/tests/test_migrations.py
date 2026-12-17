@@ -40,7 +40,7 @@ def test_migration_revision_head(alembic_config) -> None:
     heads = script.get_heads()
 
     assert len(heads) == 1
-    assert heads[0] == "0016_notifications_files_resets"
+    assert heads[0] == "0017_feedback_reports"
 
 
 def test_migration_upgrade_and_downgrade_lifecycle(alembic_config) -> None:

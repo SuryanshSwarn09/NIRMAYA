@@ -2,7 +2,7 @@
 
 import asyncio
 import time
-from fastapi import APIRouter, Request, status
+from fastapi import APIRouter, Request, Response, status
 from datetime import datetime, timezone
 from app.core.config import settings
 from app.db.session import check_db_health
@@ -26,7 +26,7 @@ START_TIME = time.time()
     tags=["Health & Telemetry"],
     summary="Verify cluster availability and healthcare standards compliance",
 )
-async def health_check(request: Request) -> APIResponse[SystemHealthResponse]:
+async def health_check(request: Request, response: Response) -> APIResponse[SystemHealthResponse]:
     """Execute deep health inspection.
 
     Validates:
@@ -74,6 +74,9 @@ async def health_check(request: Request) -> APIResponse[SystemHealthResponse]:
     )
 
     overall_status = "healthy" if db_status == "healthy" else "degraded"
+    response.status_code = (
+        status.HTTP_200_OK if db_status == "healthy" else status.HTTP_503_SERVICE_UNAVAILABLE
+    )
     message = (
         "NIRMAYA Health Interoperability Node is operational"
         if db_status == "healthy"

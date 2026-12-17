@@ -5,22 +5,22 @@ import hashlib
 import secrets
 from typing import Optional
 
-from fastapi import APIRouter, Depends, File, Form, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, Request, UploadFile, status
 from pydantic import BaseModel, EmailStr, Field
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.dependencies import get_current_user, verify_patient_access
+from app.core.dependencies import get_current_user, require_admin, verify_patient_access
 from app.core.exceptions import (
     AppException,
     ConflictException,
     EntityNotFoundException,
     PermissionDeniedException,
 )
-from app.core.security import get_password_hash
+from app.core.security import decode_access_token, get_password_hash
 from app.db.session import get_db
-from app.models.clinical_ops import Notification, PasswordResetToken, StoredFile
+from app.models.clinical_ops import FeedbackReport, Notification, PasswordResetToken, StoredFile
 from app.models.enums import UserRole
 from app.models.user import User
 from app.schemas.common import APIResponse
@@ -268,3 +268,71 @@ async def reset_password(
     user.password_hash = get_password_hash(payload.new_password)
     await db.commit()
     return APIResponse(message="Password has been reset. You can now sign in.", data={"reset": True})
+
+
+class FeedbackCreateRequest(BaseModel):
+    category: str = Field(default="bug", pattern=r"^(bug|ui|feature|other)$")
+    message: str = Field(min_length=5, max_length=2000)
+    page_path: Optional[str] = Field(default=None, max_length=255)
+
+
+@router.post("/feedback", response_model=APIResponse[dict], status_code=status.HTTP_201_CREATED)
+async def submit_feedback(
+    payload: FeedbackCreateRequest,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> APIResponse[dict]:
+    user_id: Optional[str] = None
+    raw = request.cookies.get("nirmaya_token")
+    if not raw:
+        auth = request.headers.get("Authorization", "")
+        if auth.lower().startswith("bearer "):
+            raw = auth.split(" ", 1)[1].strip()
+    if raw:
+        try:
+            claims = decode_access_token(raw)
+            sub = claims.get("sub")
+            if sub and (await db.execute(select(User.id).where(User.id == sub))).scalar_one_or_none():
+                user_id = sub
+        except Exception:
+            user_id = None
+
+    row = FeedbackReport(
+        user_id=user_id,
+        category=payload.category,
+        message=payload.message.strip(),
+        page_path=payload.page_path.strip() if payload.page_path else None,
+        status="open",
+    )
+    db.add(row)
+    await db.commit()
+    await db.refresh(row)
+    return APIResponse(
+        message="Thank you — feedback submitted",
+        data={"id": row.id, "category": row.category, "status": row.status, "created_at": row.created_at.isoformat()},
+    )
+
+
+@router.get("/admin/feedback", response_model=APIResponse[list[dict]])
+async def list_feedback(
+    _: User = Depends(require_admin),
+    db: AsyncSession = Depends(get_db),
+) -> APIResponse[list[dict]]:
+    rows = (
+        await db.execute(select(FeedbackReport).order_by(FeedbackReport.created_at.desc()).limit(100))
+    ).scalars().all()
+    return APIResponse(
+        message="Feedback reports retrieved",
+        data=[
+            {
+                "id": r.id,
+                "user_id": r.user_id,
+                "category": r.category,
+                "message": r.message,
+                "page_path": r.page_path,
+                "status": r.status,
+                "created_at": r.created_at.isoformat(),
+            }
+            for r in rows
+        ],
+    )

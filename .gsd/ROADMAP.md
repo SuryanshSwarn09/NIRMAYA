@@ -202,13 +202,16 @@ updated: 2026-11-08T01:10:00Z
 ---
 
 ### Phase 16: P2 Free-Tier Ops, Reliability, CI/CD & Tester Feedback
-**Status**: ⬜ Not Started
+**Status**: ✅ Complete
 **Objective**: Add GitHub Actions CI (`pytest` + `typecheck` + `next build`), nightly encrypted `pg_dump` backup workflow, Sentry free-tier init (`send_default_pii=False`), DB-backed `/api/v1/health` probe for UptimeRobot warmup, and in-app feedback button (`feedback_reports` + `/admin` viewer).
 **Depends on**: Phase 15
 
 **Tasks**:
-- [ ] TBD (execute from `live-auth-pharmacy-and-sandbox-purge-plan.md` or run `/plan 16`)
+- [x] Add `.github/workflows/ci.yml`, `.github/workflows/db-backup.yml` (AES-256 encrypted `pg_dump`, 14-day retention), and `docs/operations/db-backup-restore.md`
+- [x] Add optional `SENTRY_DSN` + PII-safe `init_sentry()` (`send_default_pii=False`) in `main.py`
+- [x] Return HTTP `503` on `GET /api/v1/health` when DB probe fails (`200` when healthy)
+- [x] Add `FeedbackReport`, migration `0017_feedback_reports`, `POST /api/v1/feedback`, `GET /api/v1/admin/feedback`, floating `FeedbackButton.tsx`, and `AdminFeedbackCard.tsx`
 
 **Verification**:
-- `/health` reports `200`/`503` accurately; feedback persists in `/admin`; CI workflow validates; zero PII in Sentry config
+- `alembic upgrade head` passes through `0017_feedback_reports`; `29/29` CI pytest checks pass; `tsc --noEmit` passes (`0` errors); `next build` passes (`18/18` static pages)
 

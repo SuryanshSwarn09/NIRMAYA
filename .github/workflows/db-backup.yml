@@ -1,0 +1,33 @@
+name: Encrypted Nightly DB Backup
+
+on:
+  schedule:
+    - cron: "30 2 * * *"
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install PostgreSQL client and gpg
+        run: sudo apt-get update && sudo apt-get install -y postgresql-client gnupg
+      - name: Dump and encrypt PostgreSQL database
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          if [ -z "$DATABASE_URL" ] || [ -z "$BACKUP_PASSPHRASE" ]; then
+            echo "Set BACKUP_DATABASE_URL and BACKUP_PASSPHRASE secrets to enable backups."
+            exit 0
+          fi
+          TS=$(date -u +%Y%m%dT%H%M%SZ)
+          OUT="nirmaya-backup-${TS}.sql.gz.gpg"
+          pg_dump "$DATABASE_URL" --no-owner --no-acl | gzip | gpg --batch --yes --symmetric --cipher-algo AES256 --passphrase "$BACKUP_PASSPHRASE" -o "$OUT"
+          echo "BACKUP_FILE=$OUT" >> "$GITHUB_ENV"
+      - name: Upload encrypted backup artifact (14-day retention)
+        if: env.BACKUP_FILE != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ env.BACKUP_FILE }}
+          path: ${{ env.BACKUP_FILE }}
+          retention-days: 14
