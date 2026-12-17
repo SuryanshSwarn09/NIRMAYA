@@ -281,6 +281,42 @@ async def export_prescription_fhir_endpoint(
     return to_fhir_medication_request(prescription)
 
 
+@router.get(
+    "/prescriptions/{prescription_id}/pdf",
+    summary="Download A4 electronic prescription PDF with IST timestamp and verification QR",
+)
+async def export_prescription_pdf_endpoint(
+    prescription_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    from fastapi.responses import Response
+    from app.services.pdf_service import render_prescription_pdf
+
+    prescription = await get_prescription_by_id(db, prescription_id)
+    await _verify_prescription_read_access(db, prescription.patient_id, current_user)
+    doctor = prescription.doctor
+    patient = prescription.patient
+    med = prescription.medication
+    pdf_bytes = render_prescription_pdf(
+        rx_id=prescription.id,
+        patient_name=patient.user.full_name if patient and getattr(patient, "user", None) else "Patient",
+        doctor_name=doctor.user.full_name if doctor and getattr(doctor, "user", None) else "Clinician",
+        doctor_reg_no=doctor.registration_number if doctor else "",
+        clinic_name=doctor.hospital_affiliation if doctor else None,
+        issued_at=prescription.signed_at or prescription.created_at,
+        medication_name=med.name if med else "Prescribed Medication",
+        dosage_text=prescription.dosage_text or "",
+        status=prescription.status.value if hasattr(prescription.status, "value") else str(prescription.status),
+        signature_hash=prescription.signature_hash,
+    )
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="nirmaya-rx-{prescription.id[:8]}.pdf"'},
+    )
+
+
 @router.post(
     "/patients/{patient_id}/prescriptions/safety-check",
     response_model=APIResponse[SafetyCheckResponse],

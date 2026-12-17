@@ -144,7 +144,7 @@ async def export_patient_bundle(db: AsyncSession, user: User, pat: Optional[Pati
     )
     payload["diagnostic_reports"] = _dump_rows(
         (await db.execute(select(DiagnosticReport).where(DiagnosticReport.patient_id == pid))).scalars().all(),
-        ["id", "title", "status", "conclusion", "is_abnormal", "created_at"],
+        ["id", "code_display", "status", "conclusion", "is_abnormal", "created_at"],
     )
     payload["opd_sessions"] = _dump_rows(
         (await db.execute(select(OpdCheckInSession).where(OpdCheckInSession.patient_id == pid))).scalars().all(),

@@ -6,6 +6,7 @@ import { Button, Badge, Card, CardTitle, CardDescription } from "@/components/ui
 import { NationalEmblem } from "@/components/common/NationalEmblem";
 import { useAuth } from "@/context/AuthContext";
 import { DoctorDeskQrCard } from "@/components/clinical/DoctorDeskQrCard";
+import { DoctorOnboardingChecklist } from "@/components/clinical/DoctorOnboardingChecklist";
 import { 
   Stethoscope, 
   Calendar, 
@@ -213,6 +214,7 @@ export default function DoctorEMRPage() {
       </div>
 
       {/* Dual-Mode OPD QR Check-In & Mutual Consultation Handshake */}
+      <DoctorOnboardingChecklist />
       <DoctorDeskQrCard />
 
       {/* Dual Workspace Mode Switcher: Express 45s OPD Console vs Specialist EMR Vault */}

@@ -368,3 +368,43 @@ async def export_report_fhir_endpoint(
         message="Diagnostic report exported as HL7 FHIR R4 DiagnosticReport",
         data=fhir_resource,
     )
+
+
+@router.get(
+    "/diagnostic-reports/{report_id}/pdf",
+    summary="Download A4 diagnostic lab report PDF with IST timestamp and verification QR",
+)
+async def export_report_pdf_endpoint(
+    report_id: str,
+    db: AsyncSession = Depends(get_db),
+    current_user: User = Depends(get_current_user),
+):
+    from fastapi.responses import Response
+    from app.services.pdf_service import render_diagnostic_report_pdf
+
+    report = await get_diagnostic_report(db, report_id)
+    if not report:
+        raise EntityNotFoundException("DiagnosticReport", report_id)
+    await _verify_patient_access(db, report.patient_id, current_user)
+    obs_pairs = [
+        (
+            o.code_display,
+            f"{o.value_quantity} {o.value_unit or ''}".strip() if o.value_quantity is not None else (o.value_string or ""),
+        )
+        for o in (report.observations or [])
+    ]
+    pdf_bytes = render_diagnostic_report_pdf(
+        report_id=report.id,
+        title=report.code_display,
+        patient_name=report.patient.user.full_name if getattr(report, "patient", None) and getattr(report.patient, "user", None) else "Patient",
+        performer_name=report.performer_name or "Accredited Laboratory",
+        issued_at=report.issued_date_time or report.created_at,
+        status=report.status.value if hasattr(report.status, "value") else str(report.status),
+        conclusion=report.conclusion,
+        observations=obs_pairs,
+    )
+    return Response(
+        content=pdf_bytes,
+        media_type="application/pdf",
+        headers={"Content-Disposition": f'attachment; filename="nirmaya-lab-{report.id[:8]}.pdf"'},
+    )

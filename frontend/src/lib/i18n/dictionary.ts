@@ -238,6 +238,55 @@ export const I18N_DICTIONARY: Record<string, TranslationItem> = {
     hi: "आपातकालीन एम्बुलेंस: 108",
     phonetic_hi: "Apatkaleen Ambulance: ek sau aath",
   },
+  // Live Manual Auth & OPD QR Handshake
+  "auth.email_label": {
+    en: "Email Address",
+    hi: "ईमेल पता",
+  },
+  "auth.password_label": {
+    en: "Password",
+    hi: "पासवर्ड",
+  },
+  "auth.sign_in": {
+    en: "Sign In",
+    hi: "साइन इन करें",
+  },
+  "auth.forgot_password": {
+    en: "Forgot password?",
+    hi: "पासवर्ड भूल गए?",
+  },
+  "auth.create_account": {
+    en: "Create an account",
+    hi: "नया खाता बनाएं",
+  },
+  "auth.remember_device": {
+    en: "Remember this device for 30 days",
+    hi: "इस डिवाइस को 30 दिनों तक याद रखें",
+  },
+  "qr.show_my_qr": {
+    en: "My 2-Min Check-In QR",
+    hi: "मेरा 2-मिनट चेक-इन क्यूआर",
+  },
+  "qr.scan_doctor": {
+    en: "Scan Doctor's Room QR",
+    hi: "डॉक्टर के कमरे का क्यूआर स्कैन करें",
+  },
+  "qr.confirm_visit": {
+    en: "Confirm Visit",
+    hi: "मुलाकात की पुष्टि करें",
+  },
+  "qr.deny_not_me": {
+    en: "Deny (Not Me)",
+    hi: "अस्वीकार करें (यह मैं नहीं हूँ)",
+  },
+  "qr.end_visit": {
+    en: "End Visit",
+    hi: "परामर्श समाप्त करें",
+  },
+  "privacy.controls_title": {
+    en: "Privacy & DPDP Data Controls",
+    hi: "गोपनीयता और डीपीडीपी डेटा नियंत्रण",
+  },
 };
 
 /**

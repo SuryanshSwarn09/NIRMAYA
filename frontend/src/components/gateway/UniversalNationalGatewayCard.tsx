@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { Button, Badge } from "@/components/ui";
 import { useAuth, getPortalRouteForRole } from "@/context/AuthContext";
+import { useAccessibility } from "@/context/AccessibilityContext";
 
 export type LoginRoleTab = "patient" | "doctor" | "lab" | "pharmacy";
 type AuthChannelTab = "password" | "aadhaar_otp" | "digilocker" | "mobile_otp";
@@ -30,6 +31,7 @@ export function UniversalNationalGatewayCard({
   onSuccess?: () => void;
 }) {
   const { login } = useAuth();
+  const { t } = useAccessibility();
   const [activeRole, setActiveRole] = useState<LoginRoleTab>(initialRole);
   const [channel, setChannel] = useState<AuthChannelTab>("password");
   const [email, setEmail] = useState("");
@@ -163,7 +165,7 @@ export function UniversalNationalGatewayCard({
             <div className="space-y-1">
               <label htmlFor="login-email" className="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
                 <Mail className="h-3.5 w-3.5 text-[#0b4d8c]" />
-                Email Address
+                {t("auth.email_label", "Email Address")}
               </label>
               <input
                 id="login-email"
@@ -178,10 +180,15 @@ export function UniversalNationalGatewayCard({
             </div>
 
             <div className="space-y-1">
-              <label htmlFor="login-password" className="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
-                <Lock className="h-3.5 w-3.5 text-[#0b4d8c]" />
-                Password
-              </label>
+              <div className="flex items-center justify-between">
+                <label htmlFor="login-password" className="text-xs font-semibold text-[#111827] flex items-center gap-1.5">
+                  <Lock className="h-3.5 w-3.5 text-[#0b4d8c]" />
+                  {t("auth.password_label", "Password")}
+                </label>
+                <Link href="/forgot-password" className="text-[11px] font-semibold text-[#0b4d8c] hover:underline">
+                  {t("auth.forgot_password", "Forgot password?")}
+                </Link>
+              </div>
               <input
                 id="login-password"
                 type="password"
@@ -201,18 +208,18 @@ export function UniversalNationalGatewayCard({
                 onChange={(e) => setRememberMe(e.target.checked)}
                 className="h-4 w-4 rounded border-[#d1d5db] text-[#0b4d8c]"
               />
-              <span>Remember this device for 30 days</span>
+              <span>{t("auth.remember_device", "Remember this device for 30 days")}</span>
             </label>
 
             <Button type="submit" variant="primary" isLoading={submitting} className="w-full justify-center">
-              <span>Sign In</span>
+              <span>{t("auth.sign_in", "Sign In")}</span>
               <ArrowRight className="h-4 w-4 ml-1" />
             </Button>
 
             <p className="text-center text-xs text-[#6b7280] pt-1">
               New to NIRMAYA?{" "}
               <Link href="/register" className="font-semibold text-[#0b4d8c] hover:underline">
-                Create an account
+                {t("auth.create_account", "Create an account")}
               </Link>
             </p>
           </form>

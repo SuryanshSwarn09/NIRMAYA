@@ -186,15 +186,18 @@ updated: 2026-11-08T01:10:00Z
 ---
 
 ### Phase 15: P1 Daily Clinical Workflows, Storage, PDFs, Email & Bilingual UI
-**Status**: ⬜ Not Started
+**Status**: ✅ Complete
 **Objective**: Wire free-tier private R2/Supabase Storage signed URLs, ReportLab signed Rx/lab PDFs w/ QR verification, free-tier Resend/Brevo email + in-app notification bell (incl. self-service password reset, `0016`), IST display, doctor empty-state checklist, and complete English/हिन्दी on live auth/QR/patient flows.
 **Depends on**: Phase 14
 
 **Tasks**:
-- [ ] TBD (execute from `live-auth-pharmacy-and-sandbox-purge-plan.md` or run `/plan 15`)
+- [x] Add `Notification`, `PasswordResetToken`, `StoredFile` models and migration `0016_notifications_files_resets`
+- [x] Add `storage_service.py` (Supabase Storage REST private bucket, MIME/10 MB guards, signed URLs), `pdf_service.py` (ReportLab A4 + IST + QR digest), and `email_service.py` (Resend/Brevo no-op safe + notifications)
+- [x] Add `clinical_ops.py` (`/files/*`, `/notifications/*`, `/auth/forgot-password`, `/auth/reset-password`) and `/pdf` endpoints on prescriptions & diagnostic reports (also fixed `DiagnosticReport.code_display` / `issued_date_time`)
+- [x] Add `/forgot-password`, `/reset-password`, `NotificationBell.tsx` in `Navbar.tsx`, `DoctorOnboardingChecklist.tsx` in `/doctor`, `formatIST()`, and English/हिन्दी dictionary entries for auth/QR/privacy
 
 **Verification**:
-- MIME/size/RBAC upload checks pass; PDFs emit valid `%PDF`; reset tokens burn on use; frontend builds cleanly
+- `alembic upgrade head` passes through `0016_notifications_files_resets`; Phase 14+15 `pytest` green; `tsc --noEmit` `0` errors; `next build` passes (`18/18` static pages)
 
 ---
 

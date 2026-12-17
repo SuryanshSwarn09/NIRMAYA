@@ -40,6 +40,7 @@ from app.models.enums import (
 from app.models.administrative_hierarchy import AdministrativeUnit, AdministrativeOfficer, LTreePath
 from app.models.delegation import AdministrativeDelegation, DelegationAuditLedger
 from app.models.clinic import AccessAuditLog, Clinic
+from app.models.clinical_ops import Notification, PasswordResetToken, StoredFile
 from app.models.command_center import (
     DiseaseOutbreakRecord,
     FacilityResourceTelemetryModel,
@@ -66,6 +67,9 @@ __all__ = [
     "PharmacyFacility",
     "Clinic",
     "AccessAuditLog",
+    "Notification",
+    "PasswordResetToken",
+    "StoredFile",
     "OpdDeskQrToken",
     "PatientQrNonce",
     "OpdCheckInSession",

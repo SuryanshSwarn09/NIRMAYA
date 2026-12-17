@@ -4,6 +4,8 @@ import React, { useState, useCallback, useEffect } from "react";
 import { Shield, Download, Trash2, RefreshCw, AlertCircle } from "lucide-react";
 import { Card, CardTitle, CardDescription, Button } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
+import { useAccessibility } from "@/context/AccessibilityContext";
+import { formatIST } from "@/lib/date";
 
 interface AccessLogItem {
   id: string;
@@ -16,6 +18,7 @@ interface AccessLogItem {
 
 export function PatientPrivacyControlsCard() {
   const { logout } = useAuth();
+  const { t } = useAccessibility();
   const [logs, setLogs] = useState<AccessLogItem[]>([]);
   const [loadingLogs, setLoadingLogs] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -95,7 +98,7 @@ export function PatientPrivacyControlsCard() {
         <div>
           <div className="flex items-center gap-2">
             <Shield className="h-4 w-4 text-[#0b4d8c]" />
-            <CardTitle className="text-base">Privacy & DPDP Data Controls</CardTitle>
+            <CardTitle className="text-base">{t("privacy.controls_title", "Privacy & DPDP Data Controls")}</CardTitle>
           </div>
           <CardDescription className="mt-0.5">
             Review who accessed your records, download your data, or anonymize your account.
@@ -136,7 +139,7 @@ export function PatientPrivacyControlsCard() {
                   <div className="text-[11px] text-[#6b7280]">{row.action} • {row.resource}</div>
                 </div>
                 <span className="text-[11px] font-mono text-[#6b7280] shrink-0">
-                  {row.created_at ? new Date(row.created_at).toLocaleString() : ""}
+                  {formatIST(row.created_at)}
                 </span>
               </div>
             ))}

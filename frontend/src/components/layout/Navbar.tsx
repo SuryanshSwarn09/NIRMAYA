@@ -7,6 +7,7 @@ import { BrandLogo } from "@/components/common/BrandLogo";
 import { Button } from "@/components/ui";
 import { MAIN_NAV_ITEMS } from "@/config/navigation";
 import { useAuth, getPortalRouteForRole } from "@/context/AuthContext";
+import { NotificationBell } from "./NotificationBell";
 import { Menu, X, LogOut } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -77,6 +78,7 @@ export function Navbar({
         <div className="flex items-center gap-3">
           {isAuthenticated && user ? (
             <div className="flex items-center gap-2.5">
+              <NotificationBell />
               <Link
                 href={getPortalRouteForRole(user.role)}
                 className="flex items-center gap-2 py-1 px-2.5 rounded-full border border-[#b9d5ee] bg-[#f8fbfd] hover:bg-[#e8f1f9] transition-colors"
