@@ -60,12 +60,11 @@ def test_gigw3_accessibility_bar_elements():
     assert bar_path.exists(), "AccessibilityBar.tsx must exist"
     content = bar_path.read_text(encoding="utf-8")
 
-    # 1. National Emblem component import
-    assert "NationalEmblem" in content, "AccessibilityBar must embed NationalEmblem (Ashok Stambh)"
-
-    # 2. Government of India and NHA credentials
-    assert "Government of India" in content
-    assert "Ayushman Bharat Digital Mission" in content
+    # 1. BrandLogo replaces removed NationalEmblem (no GoI impersonation)
+    assert "NationalEmblem" not in content
+    assert "BrandLogo" in content
+    assert "Government of India" not in content
+    assert "Independent Pilot Project" in content
 
     # 3. GIGW 3.0 Accessibility controls (Skip link, Font Scaling, High Contrast, Bilingual)
     assert "skip-to-content" in content, "Must provide skip-to-content landmark"
@@ -119,7 +118,8 @@ def test_wave2_landing_page_ux4g_classes():
     page_path = FRONTEND_DIR / "src" / "app" / "page.tsx"
     assert page_path.exists()
     content = page_path.read_text(encoding="utf-8")
-    assert "NationalEmblem" in content
+    assert "NationalEmblem" not in content
+    assert "Government of India" not in content
     assert "Access Patient Vault" in content
     assert "Provider EMR" in content
 
@@ -129,7 +129,8 @@ def test_wave2_login_and_gateway_ux4g_classes():
     login_path = FRONTEND_DIR / "src" / "app" / "login" / "page.tsx"
     assert login_path.exists()
     login_content = login_path.read_text(encoding="utf-8")
-    assert "NationalEmblem" in login_content
+    assert "NationalEmblem" not in login_content
+    assert "BrandLogo" in login_content
 
     gateway_path = FRONTEND_DIR / "src" / "components" / "gateway" / "UniversalNationalGatewayCard.tsx"
     assert gateway_path.exists()
@@ -144,7 +145,8 @@ def test_wave2_register_and_passwordless_classes():
     reg_path = FRONTEND_DIR / "src" / "app" / "register" / "page.tsx"
     assert reg_path.exists()
     reg_content = reg_path.read_text(encoding="utf-8")
-    assert "NationalEmblem" in reg_content
+    assert "NationalEmblem" not in reg_content
+    assert "BrandLogo" in reg_content
     assert "Register on NIRMAYA" in reg_content
 
     card_path = FRONTEND_DIR / "src" / "components" / "patient" / "PatientPasswordlessAuthCard.tsx"
@@ -158,7 +160,8 @@ def test_wave2_official_abha_card_nha_specs():
     card_path = FRONTEND_DIR / "src" / "components" / "patient" / "DigitalAbhaCard.tsx"
     assert card_path.exists()
     content = card_path.read_text(encoding="utf-8")
-    assert "NationalEmblem" in content
+    assert "NationalEmblem" not in content
+    assert "/logo.png" in content
     assert "#f47920" in content
     assert "#046a38" in content
     assert "ABHA Number (14 Digits)" in content
@@ -166,7 +169,8 @@ def test_wave2_official_abha_card_nha_specs():
     tile_path = FRONTEND_DIR / "src" / "components" / "patient" / "DpiHealthIdTile.tsx"
     assert tile_path.exists()
     tile_content = tile_path.read_text(encoding="utf-8")
-    assert "NationalEmblem" in tile_content
+    assert "NationalEmblem" not in tile_content
+    assert "/logo.png" in tile_content
 
 
 def test_wave2_patient_vault_and_demographic_banner():
@@ -189,7 +193,8 @@ def test_wave3_doctor_console_ux4g_classes():
     doc_path = FRONTEND_DIR / "src" / "app" / "doctor" / "page.tsx"
     assert doc_path.exists()
     doc_content = doc_path.read_text(encoding="utf-8")
-    assert "NationalEmblem" in doc_content, "Doctor page must embed NationalEmblem (Ashok Stambh)"
+    assert "NationalEmblem" not in doc_content
+    assert "/logo.png" in doc_content
     assert "Express 45s OPD Mode" in doc_content
 
     rail_path = FRONTEND_DIR / "src" / "components" / "clinical" / "ClinicalQuickActionRail.tsx"
@@ -209,7 +214,8 @@ def test_wave3_lab_console_ux4g_classes():
     lab_path = FRONTEND_DIR / "src" / "app" / "lab" / "page.tsx"
     assert lab_path.exists()
     content = lab_path.read_text(encoding="utf-8")
-    assert "NationalEmblem" in content, "Lab console must embed NationalEmblem"
+    assert "NationalEmblem" not in content
+    assert "/logo.png" in content
     assert "Unverified" in content or "Verified" in content
     assert "SHA-256" in content
 
@@ -219,7 +225,8 @@ def test_wave3_admin_console_ux4g_classes():
     admin_path = FRONTEND_DIR / "src" / "app" / "admin" / "page.tsx"
     assert admin_path.exists()
     content = admin_path.read_text(encoding="utf-8")
-    assert "NationalEmblem" in content, "Admin console must embed NationalEmblem"
+    assert "NationalEmblem" not in content
+    assert "/logo.png" in content
     assert "Super Admin" in content
     assert "CIS Hardened" in content
 

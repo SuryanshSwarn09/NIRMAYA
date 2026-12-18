@@ -2,8 +2,8 @@
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Button, Badge, Card, CardTitle, CardDescription } from "@/components/ui";
-import { NationalEmblem } from "@/components/common/NationalEmblem";
 import { useAuth } from "@/context/AuthContext";
 import {
   TestTube2,
@@ -249,7 +249,7 @@ export default function DiagnosticLabPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-[#e5e7eb]">
         <div className="flex items-center gap-4">
           <div className="flex items-center justify-center p-2 rounded-xl border border-[#e5e7eb] bg-white shadow-2xs">
-            <NationalEmblem className="h-8 w-auto text-[#0b4d8c]" />
+            <Image src="/logo.png" alt="NIRMAYA" width={32} height={32} className="rounded-full" />
           </div>
           <div>
             <div className="flex items-center gap-2">

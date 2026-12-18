@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import Image from "next/image";
 import { 
   ShieldCheck, 
   QrCode, 
@@ -15,7 +16,6 @@ import {
   Volume2
 } from "lucide-react";
 import { Card, Button, Badge } from "@/components/ui";
-import { NationalEmblem } from "@/components/common/NationalEmblem";
 import { useAccessibility } from "@/context/AccessibilityContext";
 import { DpiQrCheckInModal } from "./DpiQrCheckInModal";
 
@@ -74,7 +74,7 @@ export function DpiHealthIdTile({
         {/* Tile Title Strip */}
         <div className="px-5 py-3 bg-[#f0f6ff]/40 border-b border-[#0b4d8c]/20 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <NationalEmblem size="sm" />
+            <Image src="/logo.png" alt="NIRMAYA" width={22} height={22} className="rounded-full" />
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#0b4d8c]">
               {t("citizen.tile1.title", "Tile 1: My Health ID (ABHA Card)")}
             </h3>
@@ -111,7 +111,7 @@ export function DpiHealthIdTile({
               <div className="space-y-3">
                 <div>
                   <div className="text-[11px] font-semibold uppercase tracking-wider text-[#6b7280]">
-                    National Health Authority of India
+                    NIRMAYA • ABHA Sandbox Preview
                   </div>
                   <div className="text-lg sm:text-xl font-bold text-[#111827] mt-0.5">
                     {patientName}

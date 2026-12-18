@@ -16,7 +16,7 @@ import {
   RefreshCw,
 } from "lucide-react";
 import { Button, Card, Badge } from "@/components/ui";
-import { NationalEmblem } from "@/components/common/NationalEmblem";
+import { BrandLogo } from "@/components/common/BrandLogo";
 import {
   useAuth,
   getPortalRouteForRole,
@@ -176,7 +176,7 @@ export default function RegisterPage() {
       <div className="w-full max-w-xl space-y-5">
         <div className="text-center space-y-2">
           <div className="flex justify-center">
-            <NationalEmblem size="lg" />
+            <BrandLogo size="lg" showSubtitle={false} />
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold text-[#0b4d8c]">Register on NIRMAYA</h1>
           <p className="text-xs sm:text-sm text-[#4b5563]">

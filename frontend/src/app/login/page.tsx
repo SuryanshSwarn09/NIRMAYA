@@ -5,7 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { UniversalNationalGatewayCard } from "@/components/gateway";
 import { Badge } from "@/components/ui";
-import { NationalEmblem } from "@/components/common/NationalEmblem";
+import { BrandLogo } from "@/components/common/BrandLogo";
 import { useAuth, getPortalRouteForRole } from "@/context/AuthContext";
 import { RefreshCw } from "lucide-react";
 
@@ -37,7 +37,7 @@ export default function LoginPage() {
         {/* Sovereign Branding & Header */}
         <div className="text-center space-y-3">
           <div className="flex justify-center">
-            <NationalEmblem size="lg" />
+            <BrandLogo size="lg" showSubtitle={false} />
           </div>
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#f0f6ff] border border-[#0b4d8c]/20 text-xs font-semibold text-[#0b4d8c]">
             <span className="h-2 w-2 rounded-full bg-[#046a38]" />

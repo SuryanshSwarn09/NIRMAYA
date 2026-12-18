@@ -2,8 +2,8 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Badge, Button, Card, CardTitle, CardDescription, NavPillGroup } from "@/components/ui";
-import { NationalEmblem } from "@/components/common/NationalEmblem";
 import { 
   ShieldCheck, 
   Activity, 
@@ -38,8 +38,8 @@ export default function Home() {
             {/* Left 7 Columns: Editorial Headline & 2 Primary CTAs */}
             <div className="lg:col-span-7 space-y-6">
               <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-[#f0f6ff] border border-[#0b4d8c]/20 text-xs font-semibold text-[#0b4d8c]">
-                <NationalEmblem size="sm" />
-                <span>Government of India • ABDM & HL7 FHIR R4 Interoperable</span>
+                <Image src="/logo.png" alt="NIRMAYA" width={18} height={18} className="rounded-full" />
+                <span>Independent Pilot • ABDM-Ready &amp; HL7 FHIR R4 Interoperable</span>
               </div>
 
               <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#0b4d8c] max-w-3xl leading-[1.15]">

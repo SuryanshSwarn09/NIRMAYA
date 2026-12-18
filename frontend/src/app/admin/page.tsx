@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { 
   ShieldCheck, 
   Server, 
@@ -13,7 +14,6 @@ import {
   Database
 } from "lucide-react";
 import { Badge, Button } from "@/components/ui";
-import { NationalEmblem } from "@/components/common/NationalEmblem";
 import { useAuth } from "@/context/AuthContext";
 import { AdminUsersTableCard } from "@/components/admin/AdminUsersTableCard";
 import { AdminFeedbackCard } from "@/components/admin/AdminFeedbackCard";
@@ -55,7 +55,7 @@ export default function AdminConsolePage() {
             </Link>
             <div className="flex items-center gap-3">
               <div className="flex items-center justify-center p-2 rounded-xl border border-[#e5e7eb] bg-white shadow-2xs">
-                <NationalEmblem className="h-8 w-auto text-[#0b4d8c]" />
+                <Image src="/logo.png" alt="NIRMAYA" width={32} height={32} className="rounded-full" />
               </div>
               <div>
                 <div className="flex items-center gap-2">
@@ -67,7 +67,7 @@ export default function AdminConsolePage() {
                   <Badge variant="emerald" size="sm">OWASP ASVS L2</Badge>
                 </div>
                 <p className="text-xs text-[#6b7280]">
-                  Government of India • Ministry of Electronics & IT (MeitY) • National Health Authority
+                  NIRMAYA Independent Pilot • Administrative Console
                 </p>
               </div>
             </div>

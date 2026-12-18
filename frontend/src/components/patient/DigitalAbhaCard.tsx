@@ -1,8 +1,8 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Image from "next/image";
 import { Badge, Button } from "@/components/ui";
-import { NationalEmblem } from "@/components/common/NationalEmblem";
 import { 
   QrCode, 
   RotateCcw, 
@@ -153,13 +153,13 @@ export function DigitalAbhaCard({
               <div className="h-full w-1/3 bg-[#046a38]" />
             </div>
 
-            {/* Header: Official Ashok Stambh Emblem & NHA Title */}
+            {/* Header: NIRMAYA Mark & ABHA Sandbox Title */}
             <div className="px-5 pt-3.5 pb-2.5 flex items-center justify-between border-b border-[#f3f4f6] bg-[#f0f6ff]/40">
               <div className="flex items-center gap-2.5">
-                <NationalEmblem size="sm" />
+                <Image src="/logo.png" alt="NIRMAYA" width={24} height={24} className="rounded-full" />
                 <div>
                   <div className="text-[10px] uppercase font-bold tracking-wider text-[#0b4d8c]">
-                    National Health Authority • Govt. of India
+                    NIRMAYA • ABHA Sandbox Preview
                   </div>
                   <div className="text-xs font-bold text-[#111111] tracking-tight">
                     Ayushman Bharat Health Account (ABHA)
@@ -353,7 +353,7 @@ export function DigitalAbhaCard({
 
             {/* Back Footer Bar: Official DPI Disclaimer */}
             <div className="px-5 py-2.5 bg-[#f0f6ff]/50 border-t border-[#0b4d8c]/20 flex items-center justify-between text-[10px] text-[#6b7280]">
-              <span>Ayushman Bharat Digital Mission (ABDM) • Ministry of Health & Family Welfare</span>
+              <span>ABDM-Ready Sandbox Preview • Not an Official Government ID</span>
               <span className="font-mono text-[#0b4d8c] font-semibold">GIGW 3.0 / ISO 27001</span>
             </div>
 

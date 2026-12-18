@@ -2,7 +2,6 @@ import React from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { FOOTER_SECTIONS } from "@/config/navigation";
-import { NationalEmblem } from "@/components/common/NationalEmblem";
 import { ExternalLink, ShieldCheck, CheckCircle2 } from "lucide-react";
 
 export function Footer() {
@@ -17,13 +16,19 @@ export function Footer() {
           {/* Brand Identity & Sovereign DPI Mission */}
           <div className="lg:col-span-2 space-y-4">
             <div className="flex items-center gap-3">
-              <NationalEmblem size="sm" className="text-white flex-shrink-0" />
+              <Image
+                src="/logo.png"
+                alt="NIRMAYA Logo"
+                width={28}
+                height={28}
+                className="rounded-full bg-white p-0.5 flex-shrink-0"
+              />
               <div className="border-l border-white/20 pl-2.5">
                 <span className="font-bold text-white text-base tracking-tight block">
                   NIRMAYA
                 </span>
                 <span className="text-[10px] text-white/80 font-medium">
-                  राष्ट्रीय डिजिटल स्वास्थ्य नेटवर्क | National Health Network
+                  Independent Health Interoperability Pilot • FHIR R4
                 </span>
               </div>
             </div>
@@ -92,7 +97,7 @@ export function Footer() {
         <div className="mt-12 pt-6 border-t border-white/10 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-[#9ca3af]">
           <div className="flex items-center gap-2 text-center md:text-left">
             <span>
-              &copy; {new Date().getFullYear()} Government of India. Designed in accordance with UX4G & Guidelines for Indian Government Websites (GIGW 3.0).
+              &copy; {new Date().getFullYear()} NIRMAYA (Independent Pilot Project). Not affiliated with the Government of India, MoHFW, or National Health Authority. Built for HL7 FHIR R4 &amp; ABDM-ready interoperability.
             </span>
           </div>
 

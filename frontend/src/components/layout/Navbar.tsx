@@ -38,7 +38,7 @@ export function Navbar({
           <BrandLogo size="md" />
           <div className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#e8f1f9] border border-[#b9d5ee] text-[11px] text-[#0b4d8c] font-semibold">
             <span className="h-1.5 w-1.5 rounded-full bg-[#046a38]" />
-            <span>ABDM National Gateway Active</span>
+            <span>Pilot Mode • FHIR R4 Ready</span>
           </div>
         </div>
 

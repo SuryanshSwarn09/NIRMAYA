@@ -2,8 +2,8 @@
 
 import React, { useState, useEffect } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { Button, Badge, Card, CardTitle, CardDescription } from "@/components/ui";
-import { NationalEmblem } from "@/components/common/NationalEmblem";
 import { useAuth } from "@/context/AuthContext";
 import { DoctorDeskQrCard } from "@/components/clinical/DoctorDeskQrCard";
 import { DoctorOnboardingChecklist } from "@/components/clinical/DoctorOnboardingChecklist";
@@ -172,7 +172,7 @@ export default function DoctorEMRPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-[#e5e7eb]">
         <div className="flex items-center gap-3.5">
           <div className="flex items-center justify-center p-2 rounded-xl border border-[#e5e7eb] bg-white shadow-2xs">
-            <NationalEmblem className="h-8 w-auto text-[#0b4d8c]" />
+            <Image src="/logo.png" alt="NIRMAYA" width={32} height={32} className="rounded-full" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -183,8 +183,14 @@ export default function DoctorEMRPage() {
               <Badge variant="emerald" size="sm">MCI Registered</Badge>
             </div>
             <p className="text-xs text-[#6b7280]">
-              Ministry of Health & Family Welfare • National Health Authority • AIIMS New Delhi • HPR:{" "}
-              <span className="font-mono text-[#111827]">ananya.sharma@hpr.abdm</span>
+              {user?.hprId ? (
+                <>
+                  Independent Clinician Portal (Pilot) • HPR:{" "}
+                  <span className="font-mono text-[#111827]">{user.hprId}</span>
+                </>
+              ) : (
+                "Independent Clinician Portal (Pilot)"
+              )}
             </p>
           </div>
         </div>

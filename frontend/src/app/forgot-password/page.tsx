@@ -4,7 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Mail, ArrowLeft, CheckCircle2, AlertCircle } from "lucide-react";
 import { Button, Card } from "@/components/ui";
-import { NationalEmblem } from "@/components/common/NationalEmblem";
+import { BrandLogo } from "@/components/common/BrandLogo";
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
@@ -43,7 +43,7 @@ export default function ForgotPasswordPage() {
     <div className="min-h-[70vh] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md space-y-5">
         <div className="text-center space-y-2">
-          <div className="flex justify-center"><NationalEmblem size="md" /></div>
+          <div className="flex justify-center"><BrandLogo size="md" showSubtitle={false} /></div>
           <h1 className="text-xl font-bold text-[#111827]">Reset your password</h1>
           <p className="text-xs text-[#6b7280]">We will email a single-use link valid for 30 minutes.</p>
         </div>

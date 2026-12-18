@@ -754,7 +754,7 @@ export function AdministrativeHierarchyViewerCard({ className = "" }: Administra
       {activeTab === "officers" && (
         <div className="space-y-4">
           <div className="flex items-center justify-between text-xs text-[#6b7280]">
-            <span>Official Government of India Healthcare Administrators</span>
+            <span>Configured Healthcare Administrators (Pilot Model)</span>
             <span>Aadhaar e-KYC Verified Chain-of-Command</span>
           </div>
 

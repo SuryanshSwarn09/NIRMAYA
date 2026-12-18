@@ -4,7 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useAccessibility } from "@/context/AccessibilityContext";
-import { NationalEmblem } from "@/components/common/NationalEmblem";
+import { BrandLogo } from "@/components/common/BrandLogo";
 import { 
   Eye, 
   User, 
@@ -73,21 +73,18 @@ export function AccessibilityBar() {
       {/* 1. Official National Tricolor Top Stripe (Tiranga) */}
       <div className="h-1 w-full bg-gradient-to-r from-[#ff671f] via-white to-[#046a38]" aria-hidden="true" />
 
-      {/* 2. Official Government of India (GOI) Masthead Strip */}
+      {/* 2. Independent Platform Masthead & Accessibility Strip */}
       <header className="bg-white border-b border-[#e5e7eb] py-2 px-4 sm:px-6 transition-colors">
         <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
-          {/* Left: Ashok Stambh Emblem & Ministry Branding */}
+          {/* Left: NIRMAYA Brand Mark & Independent Pilot Disclosure */}
           <div className="flex items-center gap-3 self-start md:self-center">
-            <NationalEmblem size="md" className="text-[#0b4d8c] flex-shrink-0" />
-            <div className="border-l border-[#d1d5db] pl-3 py-0.5 leading-tight">
+            <BrandLogo size="sm" showSubtitle={false} />
+            <div className="border-l border-[#d1d5db] pl-3 py-0.5 leading-tight hidden sm:block">
               <div className="text-[11px] font-bold tracking-tight text-[#111111]">
-                भारत सरकार | <span className="text-[#0b4d8c]">Government of India</span>
+                NIRMAYA Digital Health
               </div>
-              <div className="text-[10px] text-[#4b5563] font-medium hidden sm:block">
-                स्वास्थ्य एवं परिवार कल्याण मंत्रालय | Ministry of Health & Family Welfare
-              </div>
-              <div className="text-[10px] text-[#0b4d8c] font-semibold">
-                राष्ट्रीय स्वास्थ्य प्राधिकरण (NHA) | Ayushman Bharat Digital Mission (ABDM)
+              <div className="text-[10px] text-[#4b5563] font-medium">
+                Independent Pilot Project (HL7 FHIR R4 / ABDM-Ready)
               </div>
             </div>
           </div>

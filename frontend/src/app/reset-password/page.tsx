@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { Lock, CheckCircle2, AlertCircle } from "lucide-react";
 import { Button, Card } from "@/components/ui";
-import { NationalEmblem } from "@/components/common/NationalEmblem";
+import { BrandLogo } from "@/components/common/BrandLogo";
 
 function ResetPasswordForm() {
   const params = useSearchParams();
@@ -95,7 +95,7 @@ export default function ResetPasswordPage() {
     <div className="min-h-[70vh] flex items-center justify-center px-4 py-12">
       <div className="w-full max-w-md space-y-5">
         <div className="text-center space-y-2">
-          <div className="flex justify-center"><NationalEmblem size="md" /></div>
+          <div className="flex justify-center"><BrandLogo size="md" showSubtitle={false} /></div>
           <h1 className="text-xl font-bold text-[#111827]">Set a new password</h1>
         </div>
         <Suspense fallback={<div className="text-center text-xs text-[#6b7280]">Loading...</div>}>
