@@ -106,3 +106,18 @@ async def health_check(request: Request, response: Response) -> APIResponse[Syst
         data=health_data,
         request_id=request_id,
     )
+
+
+@router.head(
+    "/health",
+    tags=["Health & Telemetry"],
+    include_in_schema=False,
+)
+async def health_check_head() -> Response:
+    """Allow UptimeRobot/load-balancer HEAD probes with real DB reachability check."""
+    try:
+        db_probe = await asyncio.wait_for(check_db_health(), timeout=2.0)
+        ok = db_probe.get("status") == "healthy"
+    except Exception:
+        ok = False
+    return Response(status_code=status.HTTP_200_OK if ok else status.HTTP_503_SERVICE_UNAVAILABLE)

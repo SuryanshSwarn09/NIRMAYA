@@ -53,6 +53,10 @@ async def test_health_returns_503_when_db_fails_and_200_when_live(client: AsyncC
         res = await client.get("/api/v1/health")
         assert res.status_code == 200
         assert res.json()["data"]["status"] == "healthy"
+        assert (await client.head("/api/v1/health")).status_code == 200
+
+    with patch("app.api.v1.endpoints.health.check_db_health", return_value=down_probe):
+        assert (await client.head("/api/v1/health")).status_code == 503
 
 
 @pytest.mark.asyncio
