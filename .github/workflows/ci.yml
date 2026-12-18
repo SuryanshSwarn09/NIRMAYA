@@ -18,10 +18,12 @@ jobs:
         run: pip install -r backend/requirements.txt
       - name: Run core backend verification tests
         env:
-          ENVIRONMENT: test
+          ENVIRONMENT: development
           DEBUG: "true"
+          PYTHONPATH: backend
         run: |
-          pytest backend/tests/test_phase14_dpdp_and_safety.py \
+          pytest -c backend/pytest.ini \
+            backend/tests/test_phase14_dpdp_and_safety.py \
             backend/tests/test_phase15_workflows.py \
             backend/tests/test_phase16_ops.py \
             backend/tests/test_manual_auth_and_pharmacy.py \
