@@ -19,41 +19,41 @@ def upgrade() -> None:
     op.add_column("user", sa.Column("jurisdiction_path", sa.String(length=255), nullable=True))
     op.create_index("ix_user_jurisdiction_path", "user", ["jurisdiction_path"])
 
-    op.add_column(
-        "clinics",
-        sa.Column("facility_type", sa.String(length=24), nullable=False, server_default="private_opd"),
-    )
-    op.add_column("clinics", sa.Column("state_lgd_code", sa.String(length=4), nullable=True))
-    op.add_column("clinics", sa.Column("district_name", sa.String(length=100), nullable=True))
-    op.add_column("clinics", sa.Column("jurisdiction_path", sa.String(length=255), nullable=True))
-    op.add_column("clinics", sa.Column("admin_user_id", sa.String(length=36), nullable=True))
-    op.add_column("clinics", sa.Column("join_code", sa.String(length=16), nullable=True))
-    op.add_column(
-        "clinics",
-        sa.Column("is_verified", sa.Boolean(), nullable=False, server_default=sa.text("false")),
-    )
-    op.create_index("ix_clinics_district_name", "clinics", ["district_name"])
-    op.create_index("ix_clinics_jurisdiction_path", "clinics", ["jurisdiction_path"])
-    op.create_index("ix_clinics_admin_user_id", "clinics", ["admin_user_id"])
-    op.create_index("ix_clinics_join_code", "clinics", ["join_code"], unique=True)
-    op.create_foreign_key(
-        "fk_clinics_admin_user_id", "clinics", "user", ["admin_user_id"], ["id"], ondelete="SET NULL"
-    )
+    with op.batch_alter_table("clinics") as batch_op:
+        batch_op.add_column(
+            sa.Column("facility_type", sa.String(length=24), nullable=False, server_default="private_opd"),
+        )
+        batch_op.add_column(sa.Column("state_lgd_code", sa.String(length=4), nullable=True))
+        batch_op.add_column(sa.Column("district_name", sa.String(length=100), nullable=True))
+        batch_op.add_column(sa.Column("jurisdiction_path", sa.String(length=255), nullable=True))
+        batch_op.add_column(sa.Column("admin_user_id", sa.String(length=36), nullable=True))
+        batch_op.add_column(sa.Column("join_code", sa.String(length=16), nullable=True))
+        batch_op.add_column(
+            sa.Column("is_verified", sa.Boolean(), nullable=False, server_default=sa.text("false")),
+        )
+        batch_op.create_index("ix_clinics_district_name", ["district_name"])
+        batch_op.create_index("ix_clinics_jurisdiction_path", ["jurisdiction_path"])
+        batch_op.create_index("ix_clinics_admin_user_id", ["admin_user_id"])
+        batch_op.create_index("ix_clinics_join_code", ["join_code"], unique=True)
+        batch_op.create_foreign_key(
+            "fk_clinics_admin_user_id", "user", ["admin_user_id"], ["id"], ondelete="SET NULL"
+        )
 
 
 def downgrade() -> None:
-    op.drop_constraint("fk_clinics_admin_user_id", "clinics", type_="foreignkey")
-    op.drop_index("ix_clinics_join_code", table_name="clinics")
-    op.drop_index("ix_clinics_admin_user_id", table_name="clinics")
-    op.drop_index("ix_clinics_jurisdiction_path", table_name="clinics")
-    op.drop_index("ix_clinics_district_name", table_name="clinics")
-    op.drop_column("clinics", "is_verified")
-    op.drop_column("clinics", "join_code")
-    op.drop_column("clinics", "admin_user_id")
-    op.drop_column("clinics", "jurisdiction_path")
-    op.drop_column("clinics", "district_name")
-    op.drop_column("clinics", "state_lgd_code")
-    op.drop_column("clinics", "facility_type")
+    with op.batch_alter_table("clinics") as batch_op:
+        batch_op.drop_constraint("fk_clinics_admin_user_id", type_="foreignkey")
+        batch_op.drop_index("ix_clinics_join_code")
+        batch_op.drop_index("ix_clinics_admin_user_id")
+        batch_op.drop_index("ix_clinics_jurisdiction_path")
+        batch_op.drop_index("ix_clinics_district_name")
+        batch_op.drop_column("is_verified")
+        batch_op.drop_column("join_code")
+        batch_op.drop_column("admin_user_id")
+        batch_op.drop_column("jurisdiction_path")
+        batch_op.drop_column("district_name")
+        batch_op.drop_column("state_lgd_code")
+        batch_op.drop_column("facility_type")
 
     op.drop_index("ix_user_jurisdiction_path", table_name="user")
     op.drop_column("user", "jurisdiction_path")
