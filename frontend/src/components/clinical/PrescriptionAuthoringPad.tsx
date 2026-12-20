@@ -33,8 +33,10 @@ import {
   XCircle,
   Package,
   Download,
+  Printer,
   X,
 } from "lucide-react";
+import { openBilingualRxPrint } from "@/lib/bilingualRxPrint";
 
 
 // Built-in clinical formulary presets for rapid clinician authoring
@@ -43,7 +45,7 @@ export const FORMULARY_PRESETS = [
     id: "med-atorvastatin-20",
     name: "Atorvastatin 20mg Oral Tablet",
     generic_name: "Atorvastatin Calcium",
-    brand_name: "Lipitor",
+    brand_name: "Atorva / Storvas",
     rxnorm_code: "855332",
     atc_code: "C10AA05",
     form: "tablet",
@@ -64,7 +66,7 @@ export const FORMULARY_PRESETS = [
     id: "med-metformin-500",
     name: "Metformin 500mg Oral Tablet",
     generic_name: "Metformin Hydrochloride",
-    brand_name: "Glucophage",
+    brand_name: "Glycomet",
     rxnorm_code: "860975",
     atc_code: "A10BA02",
     form: "tablet",
@@ -85,7 +87,7 @@ export const FORMULARY_PRESETS = [
     id: "med-amoxicillin-500",
     name: "Amoxicillin 500mg Oral Capsule",
     generic_name: "Amoxicillin Trihydrate",
-    brand_name: "Amoxil",
+    brand_name: "Mox / Novamox",
     rxnorm_code: "723",
     atc_code: "J01CA04",
     form: "capsule",
@@ -106,7 +108,7 @@ export const FORMULARY_PRESETS = [
     id: "med-pantoprazole-40",
     name: "Pantoprazole 40mg Delayed-Release Tablet",
     generic_name: "Pantoprazole Sodium",
-    brand_name: "Protonix",
+    brand_name: "Pan-40 / Pantocid",
     rxnorm_code: "284635",
     atc_code: "A02BC02",
     form: "tablet",
@@ -127,7 +129,7 @@ export const FORMULARY_PRESETS = [
     id: "med-salbutamol-inhaler",
     name: "Salbutamol 100mcg/actuation Metered Dose Inhaler",
     generic_name: "Albuterol / Salbutamol",
-    brand_name: "Ventolin",
+    brand_name: "Asthalin",
     rxnorm_code: "745679",
     atc_code: "R03AC02",
     form: "metered-dose-inhaler",
@@ -148,7 +150,7 @@ export const FORMULARY_PRESETS = [
     id: "med-amlodipine-5",
     name: "Amlodipine 5mg Oral Tablet",
     generic_name: "Amlodipine Besylate",
-    brand_name: "Norvasc / Stamlo",
+    brand_name: "Stamlo / Amlong",
     rxnorm_code: "197361",
     atc_code: "C08CA01",
     form: "tablet",
@@ -190,7 +192,7 @@ export const FORMULARY_PRESETS = [
     id: "med-azithromycin-500",
     name: "Azithromycin 500mg Oral Tablet",
     generic_name: "Azithromycin Dihydrate",
-    brand_name: "Zithromax / Azithral",
+    brand_name: "Azithral",
     rxnorm_code: "248656",
     atc_code: "J01FA10",
     form: "tablet",
@@ -211,7 +213,7 @@ export const FORMULARY_PRESETS = [
     id: "med-telmisartan-40",
     name: "Telmisartan 40mg Oral Tablet",
     generic_name: "Telmisartan",
-    brand_name: "Micardis / Telma",
+    brand_name: "Telma",
     rxnorm_code: "259255",
     atc_code: "C09CA07",
     form: "tablet",
@@ -232,7 +234,7 @@ export const FORMULARY_PRESETS = [
     id: "med-levothyroxine-50",
     name: "Levothyroxine Sodium 50mcg Oral Tablet",
     generic_name: "Levothyroxine Sodium",
-    brand_name: "Thyronorm / Synthroid",
+    brand_name: "Thyronorm",
     rxnorm_code: "966224",
     atc_code: "H03AA01",
     form: "tablet",
@@ -249,6 +251,153 @@ export const FORMULARY_PRESETS = [
     expected_days: 90,
     indication: "E03.9 - Hypothyroidism, unspecified",
   },
+  {
+    id: "med-amoxyclav-625",
+    name: "Amoxicillin 500mg + Clavulanic Acid 125mg Tablet",
+    generic_name: "Amoxicillin / Clavulanate",
+    brand_name: "Augmentin 625 / Moxikind-CV",
+    rxnorm_code: "617296",
+    atc_code: "J01CR02",
+    form: "tablet",
+    route: "oral" as AdministrationRoute,
+    strength: "625 mg",
+    dosage_text: "Take 1 tablet orally twice daily after meals for 5 days",
+    dose_quantity: 625,
+    dose_unit: "mg",
+    frequency: 2,
+    period: 1,
+    period_unit: "d",
+    dispense_quantity: 10,
+    dispense_unit: "tablets",
+    expected_days: 5,
+    indication: "J01.9 - Acute Sinusitis / Bacterial Infection",
+  },
+  {
+    id: "med-pantoprazole-d",
+    name: "Pantoprazole 40mg + Domperidone 30mg SR Capsule",
+    generic_name: "Pantoprazole / Domperidone",
+    brand_name: "Pantocid-D / Pan-D",
+    rxnorm_code: "284635",
+    atc_code: "A02BC02",
+    form: "capsule",
+    route: "oral" as AdministrationRoute,
+    strength: "40/30 mg",
+    dosage_text: "Take 1 capsule orally once daily before breakfast for 14 days",
+    dose_quantity: 40,
+    dose_unit: "mg",
+    frequency: 1,
+    period: 1,
+    period_unit: "d",
+    dispense_quantity: 14,
+    dispense_unit: "capsules",
+    expected_days: 14,
+    indication: "K21.9 - GERD / Acid Reflux with Nausea",
+  },
+  {
+    id: "med-omeprazole-20",
+    name: "Omeprazole 20mg Delayed-Release Capsule",
+    generic_name: "Omeprazole",
+    brand_name: "Omez 20",
+    rxnorm_code: "198051",
+    atc_code: "A02BC01",
+    form: "capsule",
+    route: "oral" as AdministrationRoute,
+    strength: "20 mg",
+    dosage_text: "Take 1 capsule orally once daily before breakfast for 14 days",
+    dose_quantity: 20,
+    dose_unit: "mg",
+    frequency: 1,
+    period: 1,
+    period_unit: "d",
+    dispense_quantity: 14,
+    dispense_unit: "capsules",
+    expected_days: 14,
+    indication: "K29.7 - Gastritis / Dyspepsia",
+  },
+  {
+    id: "med-aspirin-75",
+    name: "Aspirin 75mg Gastro-Resistant Tablet",
+    generic_name: "Acetylsalicylic Acid",
+    brand_name: "Ecosprin 75",
+    rxnorm_code: "243670",
+    atc_code: "B01AC06",
+    form: "tablet",
+    route: "oral" as AdministrationRoute,
+    strength: "75 mg",
+    dosage_text: "Take 1 tablet orally once daily after lunch for 30 days",
+    dose_quantity: 75,
+    dose_unit: "mg",
+    frequency: 1,
+    period: 1,
+    period_unit: "d",
+    dispense_quantity: 30,
+    dispense_unit: "tablets",
+    expected_days: 30,
+    indication: "I25.1 - Antiplatelet / ASCVD Prophylaxis",
+  },
+  {
+    id: "med-montair-lc",
+    name: "Montelukast 10mg + Levocetirizine 5mg Tablet",
+    generic_name: "Montelukast / Levocetirizine",
+    brand_name: "Montair-LC",
+    rxnorm_code: "1100184",
+    atc_code: "R03DC03",
+    form: "tablet",
+    route: "oral" as AdministrationRoute,
+    strength: "10/5 mg",
+    dosage_text: "Take 1 tablet orally once daily at bedtime for 10 days",
+    dose_quantity: 10,
+    dose_unit: "mg",
+    frequency: 1,
+    period: 1,
+    period_unit: "d",
+    dispense_quantity: 10,
+    dispense_unit: "tablets",
+    expected_days: 10,
+    indication: "J30.9 - Allergic Rhinitis",
+  },
+  {
+    id: "med-fexofenadine-120",
+    name: "Fexofenadine 120mg Oral Tablet",
+    generic_name: "Fexofenadine Hydrochloride",
+    brand_name: "Allegra 120",
+    rxnorm_code: "206818",
+    atc_code: "R06AX26",
+    form: "tablet",
+    route: "oral" as AdministrationRoute,
+    strength: "120 mg",
+    dosage_text: "Take 1 tablet orally once daily for 7 days",
+    dose_quantity: 120,
+    dose_unit: "mg",
+    frequency: 1,
+    period: 1,
+    period_unit: "d",
+    dispense_quantity: 7,
+    dispense_unit: "tablets",
+    expected_days: 7,
+    indication: "J30.4 - Allergic Rhinitis / Urticaria",
+  },
+  {
+    id: "med-calcium-d3",
+    name: "Calcium 500mg + Vitamin D3 250 IU Tablet",
+    generic_name: "Calcium Carbonate / Cholecalciferol",
+    brand_name: "Shelcal 500",
+    rxnorm_code: "242969",
+    atc_code: "A12AX",
+    form: "tablet",
+    route: "oral" as AdministrationRoute,
+    strength: "500 mg",
+    dosage_text: "Take 1 tablet orally once daily after dinner for 30 days",
+    dose_quantity: 500,
+    dose_unit: "mg",
+    frequency: 1,
+    period: 1,
+    period_unit: "d",
+    dispense_quantity: 30,
+    dispense_unit: "tablets",
+    expected_days: 30,
+    indication: "E55.9 - Calcium / Vitamin D Supplementation",
+  },
 ];
 
 // Common dosage presets keyed by generic name prefix
@@ -263,7 +412,21 @@ export const DOSAGE_PRESETS_BY_DRUG: Record<string, number[]> = {
   "Azithromycin": [250, 500],
   "Telmisartan": [20, 40, 80],
   "Levothyroxine": [25, 50, 75, 100, 125],
+  "Omeprazole": [20, 40],
+  "Aspirin": [75, 150],
+  "Fexofenadine": [120, 180],
+  "Calcium": [500],
 };
+
+// One-click common Indian OPD repeat prescription templates
+export const REPEAT_RX_TEMPLATES = [
+  { id: "tpl-fever", label: "Viral Fever (Dolo-650 • 1-1-1)", drugId: "med-paracetamol-650", frequency: 3, mealTiming: "after_meals", days: 5, indication: "R50.9 - Acute Viral Fever" },
+  { id: "tpl-gerd", label: "GERD / Acidity (Pan-40 • 1-0-0 AC)", drugId: "med-pantoprazole-40", frequency: 1, mealTiming: "before_meals", days: 14, indication: "K21.9 - Acid Reflux / GERD" },
+  { id: "tpl-htn", label: "HTN Follow-up (Telma 40 • 1-0-0)", drugId: "med-telmisartan-40", frequency: 1, mealTiming: "after_meals", days: 30, indication: "I10 - Essential Hypertension" },
+  { id: "tpl-t2dm", label: "T2DM Maintenance (Glycomet 500 • 1-0-1)", drugId: "med-metformin-500", frequency: 2, mealTiming: "with_meals", days: 30, indication: "E11.9 - Type 2 Diabetes Mellitus" },
+  { id: "tpl-uri", label: "URI / Pharyngitis (Mox 500 • 1-1-1)", drugId: "med-amoxicillin-500", frequency: 3, mealTiming: "after_meals", days: 7, indication: "J02.9 - Acute Pharyngitis" },
+  { id: "tpl-allergy", label: "Allergic Rhinitis (Montair-LC • 0-0-1)", drugId: "med-montair-lc", frequency: 1, mealTiming: "at_bedtime", days: 10, indication: "J30.9 - Allergic Rhinitis" },
+];
 
 export const MEAL_TIMINGS = [
   { id: "before_meals", label: "Before Meals (AC)", code: "AC" },
@@ -615,17 +778,17 @@ export function PrescriptionAuthoringPad({
         });
         signedRx = signRes;
       } catch {
-        // Fallback local signature simulation
+        // Keep honest unsigned draft state if backend signing request fails
         signedRx = {
           ...createRes,
           id: rxId,
           patient_id: patientId,
           doctor_id: doctorId,
           medication_id: selectedDrug.id,
-          status: "active",
-          is_signed: true,
-          signed_at: new Date().toISOString(),
-          signature_hash: "a4f89b1c2e1f3a718cbe268ab93ccc988a11e583b1c2e17f83b1657ff1fc53b9",
+          status: "draft",
+          is_signed: false,
+          signed_at: undefined,
+          signature_hash: undefined,
           dosage_text: dosageText || autoGeneratedSig,
           created_at: new Date().toISOString(),
           updated_at: new Date().toISOString(),
@@ -813,6 +976,34 @@ export function PrescriptionAuthoringPad({
           </div>
 
           <div className="flex items-center gap-2">
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={() =>
+                openBilingualRxPrint({
+                  patientName,
+                  doctorName,
+                  doctorSpecialty,
+                  doctorRegNo: doctorRegNumber,
+                  medicationName: selectedDrug.name,
+                  genericName: selectedDrug.generic_name,
+                  brandName: selectedDrug.brand_name,
+                  frequency,
+                  mealTiming,
+                  durationDays,
+                  dispenseQuantity,
+                  dispenseUnit,
+                  indication,
+                  notes: clinicalNote || additionalInstructions,
+                  status: "draft",
+                })
+              }
+              className="gap-1.5 text-xs"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              Print EN / हिन्दी Rx
+            </Button>
             <Badge variant="emerald" size="sm" className="font-medium flex items-center gap-1">
               <ShieldCheck className="h-3 w-3" />
               SHA-256 Tamper-Sealed
@@ -834,6 +1025,34 @@ export function PrescriptionAuthoringPad({
         )}
 
         <form onSubmit={handleAuthorAndSign} className="space-y-5">
+          {/* One-Click Indian OPD Repeat Rx Templates */}
+          <div className="space-y-1.5">
+            <span className="block text-[11px] font-semibold text-[#4b5563]">
+              Quick OPD Repeat Templates (1-click preset):
+            </span>
+            <div className="flex flex-wrap gap-1.5">
+              {REPEAT_RX_TEMPLATES.map((tpl) => (
+                <button
+                  key={tpl.id}
+                  type="button"
+                  onClick={() => {
+                    const preset = FORMULARY_PRESETS.find((p) => p.id === tpl.drugId);
+                    if (!preset) return;
+                    handleSelectPreset(preset);
+                    setFrequency(tpl.frequency);
+                    setMealTiming(tpl.mealTiming);
+                    setDurationDays(tpl.days);
+                    setDispenseQuantity(tpl.frequency * tpl.days);
+                    setIndication(tpl.indication);
+                  }}
+                  className="px-2.5 py-1 rounded-full text-[11px] font-medium border border-[#d1d5db] bg-[#f8fafc] text-[#0b4d8c] hover:bg-[#eff6ff] hover:border-[#0b4d8c] cursor-pointer transition-colors"
+                >
+                  {tpl.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
           {/* Drug Selection Autocomplete */}
           <div className="space-y-1.5 relative">
             <div className="flex items-center justify-between">
@@ -1614,7 +1833,7 @@ export function PrescriptionAuthoringPad({
                       <div>Prescriber: <strong>{doctorName}</strong> ({doctorSpecialty}) • Council Reg: <strong>{doctorRegNumber}</strong></div>
                       <div>Patient Subject: <strong>{patientName}</strong> (ID: {patientId})</div>
                       <div className="font-mono text-[10px] text-[#065f46] break-all bg-white/80 p-2 rounded-lg border border-[#a7f3d0]">
-                        SHA-256 Digest: {selectedRxForModal?.signature_hash || "a4f89b1c2e1f3a718cbe268ab93ccc988a11e583b1c2e17f83b1657ff1fc53b9"}
+                        SHA-256 Digest: {selectedRxForModal?.signature_hash || "Unsigned draft"}
                       </div>
                     </div>
                   </div>
@@ -1644,7 +1863,38 @@ export function PrescriptionAuthoringPad({
               <span className="text-xs text-[#6b7280] hidden sm:inline">
                 NRCeS FHIR R4 MedicationRequest Profile
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() =>
+                    selectedRxForModal &&
+                    openBilingualRxPrint({
+                      rxId: selectedRxForModal.id,
+                      patientName,
+                      doctorName,
+                      doctorSpecialty,
+                      doctorRegNo: doctorRegNumber,
+                      medicationName: selectedRxForModal.medication?.name || selectedDrug.name,
+                      genericName: selectedRxForModal.medication?.generic_name || selectedDrug.generic_name,
+                      brandName: selectedRxForModal.medication?.brand_name || selectedDrug.brand_name,
+                      frequency: selectedRxForModal.frequency || frequency,
+                      mealTiming,
+                      durationDays: selectedRxForModal.expected_supply_duration_days || durationDays,
+                      dispenseQuantity: selectedRxForModal.dispense_quantity || dispenseQuantity,
+                      dispenseUnit: selectedRxForModal.dispense_unit || dispenseUnit,
+                      indication: selectedRxForModal.reason_code || indication,
+                      notes: selectedRxForModal.dosage_text,
+                      status: selectedRxForModal.status,
+                      issuedAt: selectedRxForModal.authored_on,
+                      signatureHash: selectedRxForModal.signature_hash,
+                    })
+                  }
+                  className="gap-1.5 font-medium"
+                >
+                  <Printer className="h-3.5 w-3.5" />
+                  Print EN / हिन्दी Rx
+                </Button>
                 <Button variant="secondary" size="sm" onClick={handleDownloadJson} className="gap-1.5 font-medium">
                   <Download className="h-3.5 w-3.5" />
                   Download JSON

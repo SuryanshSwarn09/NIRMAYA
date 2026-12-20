@@ -35,7 +35,7 @@ const FALLBACK_FORMULARY_DATA: Medication[] = [
     id: "med-metformin-500",
     name: "Metformin 500mg Oral Tablet",
     generic_name: "Metformin Hydrochloride",
-    brand_name: "Glucophage",
+    brand_name: "Glycomet",
     rxnorm_code: "860975",
     rxnorm_display: "Metformin hydrochloride 500 MG Oral Tablet",
     atc_code: "A10BA02",
@@ -60,7 +60,7 @@ const FALLBACK_FORMULARY_DATA: Medication[] = [
     id: "med-atorvastatin-20",
     name: "Atorvastatin 20mg Oral Tablet",
     generic_name: "Atorvastatin Calcium",
-    brand_name: "Lipitor",
+    brand_name: "Atorva",
     rxnorm_code: "617314",
     rxnorm_display: "Atorvastatin 20 MG Oral Tablet",
     atc_code: "C10AA05",
@@ -85,7 +85,7 @@ const FALLBACK_FORMULARY_DATA: Medication[] = [
     id: "med-lisinopril-10",
     name: "Lisinopril 10mg Oral Tablet",
     generic_name: "Lisinopril",
-    brand_name: "Zestril",
+    brand_name: "Listril",
     rxnorm_code: "314076",
     rxnorm_display: "Lisinopril 10 MG Oral Tablet",
     atc_code: "C09AA03",
@@ -110,7 +110,7 @@ const FALLBACK_FORMULARY_DATA: Medication[] = [
     id: "med-amoxicillin-500",
     name: "Amoxicillin 500mg Oral Capsule",
     generic_name: "Amoxicillin Trihydrate",
-    brand_name: "Amoxil",
+    brand_name: "Mox",
     rxnorm_code: "308182",
     rxnorm_display: "Amoxicillin 500 MG Oral Capsule",
     atc_code: "J01CA04",
@@ -135,7 +135,7 @@ const FALLBACK_FORMULARY_DATA: Medication[] = [
     id: "med-albuterol-inhaler",
     name: "Albuterol 90 mcg/actuation Inhalation Aerosol",
     generic_name: "Albuterol Sulfate",
-    brand_name: "ProAir HFA",
+    brand_name: "Asthalin",
     rxnorm_code: "745678",
     rxnorm_display: "Albuterol 0.09 MG/ACTUAT Metered Dose Inhaler",
     atc_code: "R03AC02",
@@ -160,7 +160,7 @@ const FALLBACK_FORMULARY_DATA: Medication[] = [
     id: "med-pantoprazole-40",
     name: "Pantoprazole 40mg Delayed Release Tablet",
     generic_name: "Pantoprazole Sodium",
-    brand_name: "Protonix",
+    brand_name: "Pan-40",
     rxnorm_code: "284635",
     rxnorm_display: "Pantoprazole sodium 40 MG Delayed Release Oral Tablet",
     atc_code: "A02BC02",
@@ -260,7 +260,7 @@ const FALLBACK_FORMULARY_DATA: Medication[] = [
     id: "med-levothyroxine-50",
     name: "Levothyroxine Sodium 50mcg Oral Tablet",
     generic_name: "Levothyroxine Sodium",
-    brand_name: "Synthroid",
+    brand_name: "Thyronorm",
     rxnorm_code: "966222",
     rxnorm_display: "Levothyroxine sodium 0.05 MG Oral Tablet",
     atc_code: "H03AA01",
@@ -310,7 +310,7 @@ const FALLBACK_FORMULARY_DATA: Medication[] = [
     id: "med-azithromycin-500",
     name: "Azithromycin 500mg Oral Tablet",
     generic_name: "Azithromycin Dihydrate",
-    brand_name: "Zithromax",
+    brand_name: "Azithral",
     rxnorm_code: "308460",
     rxnorm_display: "Azithromycin 500 MG Oral Tablet",
     atc_code: "J01FA10",
@@ -518,7 +518,7 @@ export function MedicationCatalogBrowser({
           <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#9ca3af]" />
           <input
             type="text"
-            placeholder="Search by drug name, generic moiety, brand (e.g. Lipitor), active ingredient, or RxNorm CUI (e.g. 860975)..."
+            placeholder="Search by drug name, generic moiety, brand (e.g. Dolo-650, Pan-40, Glycomet, Atorva), active ingredient, or RxNorm CUI (e.g. 860975)..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="w-full pl-10 pr-10 py-2.5 text-sm bg-white border border-[#e5e7eb] rounded-lg shadow-sm placeholder:text-[#9ca3af] focus:outline-none focus:ring-1 focus:ring-[#111111] focus:border-[#111111] transition-all"
