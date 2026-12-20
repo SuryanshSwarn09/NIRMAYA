@@ -10,7 +10,17 @@ class UserRole(str, Enum):
     DOCTOR = "doctor"
     LAB = "lab"
     PHARMACY = "pharmacy"
+    HOSPITAL_ADMIN = "hospital_admin"
+    DISTRICT_ADMIN = "district_admin"
     ADMIN = "admin"
+
+
+class FacilityType(str, Enum):
+    """Clinical facility ownership tier governing single-doctor vs multi-doctor admin rules."""
+
+    PRIVATE_OPD = "private_opd"
+    HOSPITAL = "hospital"
+    NURSING_HOME = "nursing_home"
 
 
 class Gender(str, Enum):

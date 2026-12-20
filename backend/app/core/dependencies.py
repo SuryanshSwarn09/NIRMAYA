@@ -188,6 +188,8 @@ require_doctor = require_role(UserRole.DOCTOR)
 require_lab = require_role(UserRole.LAB)
 require_pharmacy = require_role(UserRole.PHARMACY)
 require_admin = require_role(UserRole.ADMIN)
+require_any_admin = require_role(UserRole.HOSPITAL_ADMIN, UserRole.DISTRICT_ADMIN)
+require_district_or_super_admin = require_role(UserRole.DISTRICT_ADMIN)
 require_clinical_staff = require_role(UserRole.DOCTOR, UserRole.LAB, UserRole.PHARMACY)
 
 

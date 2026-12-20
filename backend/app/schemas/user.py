@@ -62,6 +62,7 @@ class UserResponse(UserBase):
     is_active: bool = Field(default=True, description="Account active status")
     is_verified: bool = Field(default=False, description="Verification status")
     dpdp_consent_at: Optional[datetime] = Field(default=None, description="DPDP consent UTC timestamp")
+    jurisdiction_path: Optional[str] = Field(default=None, description="Territorial LGD path for district admins")
     created_at: datetime = Field(description="Record creation UTC timestamp")
     updated_at: datetime = Field(description="Record last modification UTC timestamp")
 

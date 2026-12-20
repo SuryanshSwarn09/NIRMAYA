@@ -7,6 +7,7 @@ import { Button, Badge, Card, CardTitle, CardDescription } from "@/components/ui
 import { useAuth } from "@/context/AuthContext";
 import { DoctorDeskQrCard } from "@/components/clinical/DoctorDeskQrCard";
 import { DoctorOnboardingChecklist } from "@/components/clinical/DoctorOnboardingChecklist";
+import { DoctorMyClinicCard } from "@/components/clinical/DoctorMyClinicCard";
 import { 
   Stethoscope, 
   Calendar, 
@@ -76,7 +77,7 @@ export default function DoctorEMRPage() {
   const doctorId = user?.id || "";
   const doctorName = user?.fullName || "Clinician";
 
-  const [workspaceMode, setWorkspaceMode] = useState<"express_opd" | "specialist_vault">("express_opd");
+  const [workspaceMode, setWorkspaceMode] = useState<"express_opd" | "specialist_vault" | "my_clinic">("express_opd");
   const [activeTab, setActiveTab] = useState<ClinicalTabType>("queue");
   const [selectedAppointment, setSelectedAppointment] = useState<QueueAppointment | null>(null);
   const [selectedPatientName, setSelectedPatientName] = useState<string>("");
@@ -264,10 +265,23 @@ export default function DoctorEMRPage() {
           >
             Specialist EMR Vault
           </button>
+          <button
+            type="button"
+            onClick={() => setWorkspaceMode("my_clinic")}
+            className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer ${
+              workspaceMode === "my_clinic"
+                ? "bg-[#0b4d8c] text-white shadow-xs"
+                : "text-[#4b5563] hover:text-[#0b4d8c] hover:bg-[#f0f6ff]"
+            }`}
+          >
+            My Clinic
+          </button>
         </div>
       </div>
 
-      {workspaceMode === "express_opd" ? (
+      {workspaceMode === "my_clinic" ? (
+        <DoctorMyClinicCard />
+      ) : workspaceMode === "express_opd" ? (
         <ExpressOpdConsole
           doctorId={doctorId}
           doctorName={doctorName}

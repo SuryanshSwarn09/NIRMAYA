@@ -7,6 +7,8 @@ const PORTAL_BY_ROLE: Record<string, string> = {
   doctor: "/doctor",
   lab: "/lab",
   pharmacy: "/pharmacy",
+  hospital_admin: "/admin",
+  district_admin: "/admin",
   admin: "/admin",
 };
 

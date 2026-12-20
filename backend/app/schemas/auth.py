@@ -1,6 +1,6 @@
 """Pydantic v2 schemas for authentication, token validation, and session claims."""
 
-from typing import Any, Dict, Optional
+from typing import Any, Dict, Literal, Optional
 from pydantic import BaseModel, EmailStr, Field
 from app.models.enums import UserRole
 from app.schemas.user import UserResponse
@@ -69,6 +69,11 @@ class RegisterRequest(BaseModel):
     remember_me: bool = False
     dpdp_consent_accepted: bool = False
     clinic_name: Optional[str] = Field(default=None, max_length=255)
+    practice_mode: Optional[Literal["private_opd", "join_hospital"]] = None
+    join_code: Optional[str] = Field(default=None, max_length=16)
+    facility_type: Optional[Literal["hospital", "nursing_home"]] = None
+    state_lgd_code: Optional[str] = Field(default=None, max_length=4)
+    district_name: Optional[str] = Field(default=None, max_length=100)
 
     # Optional patient fields
     date_of_birth: Optional[str] = None
@@ -137,3 +142,23 @@ class DeleteAccountRequest(BaseModel):
     """Password confirmation required for DPDP account erasure/anonymization."""
 
     password: str = Field(min_length=1, max_length=128)
+
+
+class AppointDistrictAdminRequest(BaseModel):
+    """Super Admin payload to create a District Admin scoped to an LGD district."""
+
+    full_name: str = Field(min_length=2, max_length=255)
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=128)
+    state_lgd_code: str = Field(min_length=1, max_length=4)
+    district_name: str = Field(min_length=2, max_length=100)
+
+
+class UpgradeClinicRequest(BaseModel):
+    """Solo Private OPD owner payload to upgrade to Hospital/Nursing Home with dedicated admin."""
+
+    facility_type: Literal["hospital", "nursing_home"]
+    clinic_name: str = Field(min_length=2, max_length=255)
+    admin_full_name: str = Field(min_length=2, max_length=255)
+    admin_email: EmailStr
+    admin_password: str = Field(min_length=8, max_length=128)

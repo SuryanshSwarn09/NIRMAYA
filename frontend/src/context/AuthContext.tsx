@@ -2,7 +2,14 @@
 
 import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
 
-export type UserRole = "patient" | "doctor" | "lab" | "pharmacy" | "admin";
+export type UserRole =
+  | "patient"
+  | "doctor"
+  | "lab"
+  | "pharmacy"
+  | "hospital_admin"
+  | "district_admin"
+  | "admin";
 
 export interface AuthUser {
   id: string;
@@ -12,12 +19,13 @@ export interface AuthUser {
   phoneNumber?: string | null;
   abhaId?: string | null;
   hprId?: string | null;
+  jurisdictionPath?: string | null;
   isActive: boolean;
   isVerified: boolean;
 }
 
 export interface RegisterPayload {
-  role: Exclude<UserRole, "admin">;
+  role: Exclude<UserRole, "admin" | "district_admin">;
   email: string;
   password: string;
   full_name: string;
@@ -25,6 +33,11 @@ export interface RegisterPayload {
   remember_me?: boolean;
   dpdp_consent_accepted?: boolean;
   clinic_name?: string;
+  practice_mode?: "private_opd" | "join_hospital";
+  join_code?: string;
+  facility_type?: "hospital" | "nursing_home";
+  state_lgd_code?: string;
+  district_name?: string;
   date_of_birth?: string;
   gender?: string;
   abha_address?: string;
@@ -72,6 +85,8 @@ export function getPortalRouteForRole(role?: UserRole | null): string {
       return "/lab";
     case "pharmacy":
       return "/pharmacy";
+    case "hospital_admin":
+    case "district_admin":
     case "admin":
       return "/admin";
     default:
@@ -86,6 +101,7 @@ function mapApiUser(raw: Record<string, unknown>): AuthUser {
     role: (String(raw.role || "patient").toLowerCase() as UserRole),
     fullName: String(raw.full_name || raw.email || ""),
     phoneNumber: (raw.phone_number as string | null) ?? null,
+    jurisdictionPath: (raw.jurisdiction_path as string | null) ?? null,
     isActive: Boolean(raw.is_active ?? true),
     isVerified: Boolean(raw.is_verified ?? false),
   };

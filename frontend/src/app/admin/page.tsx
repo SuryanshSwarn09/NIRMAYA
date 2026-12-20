@@ -17,6 +17,7 @@ import { Badge, Button } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
 import { AdminUsersTableCard } from "@/components/admin/AdminUsersTableCard";
 import { AdminFeedbackCard } from "@/components/admin/AdminFeedbackCard";
+import { FacilityManagementCard } from "@/components/admin/FacilityManagementCard";
 import {
   AbdmGatewayStatusCard,
   AuditLedgerVerificationCard,
@@ -39,6 +40,19 @@ import {
 
 export default function AdminConsolePage() {
   const { user } = useAuth();
+  const isSuperAdmin = user?.role === "admin";
+  const isDistrictAdmin = user?.role === "district_admin";
+  const isHospitalAdmin = user?.role === "hospital_admin";
+  const titleText = isHospitalAdmin
+    ? "Hospital Administrative Console"
+    : isDistrictAdmin
+      ? "District Healthcare Administrative Console"
+      : "National Administrative & DevOps Command Center";
+  const roleLabel = isHospitalAdmin
+    ? "Hospital Admin"
+    : isDistrictAdmin
+      ? "District Admin"
+      : "Super Admin";
 
   return (
     <div className="min-h-screen bg-[#fafafa] pb-16">
@@ -60,14 +74,22 @@ export default function AdminConsolePage() {
               <div>
                 <div className="flex items-center gap-2">
                   <h1 className="text-lg font-bold text-[#111111] tracking-tight">
-                    National Administrative & DevOps Command Center
+                    {titleText}
                   </h1>
-                  <Badge variant="critical" size="sm">Super Admin</Badge>
-                  <Badge variant="verified" size="sm">CIS Hardened</Badge>
-                  <Badge variant="emerald" size="sm">OWASP ASVS L2</Badge>
+                  <Badge variant="critical" size="sm">{roleLabel}</Badge>
+                  {isSuperAdmin && (
+                    <>
+                      <Badge variant="verified" size="sm">CIS Hardened</Badge>
+                      <Badge variant="emerald" size="sm">OWASP ASVS L2</Badge>
+                    </>
+                  )}
                 </div>
                 <p className="text-xs text-[#6b7280]">
-                  NIRMAYA Independent Pilot • Administrative Console
+                  {isDistrictAdmin && user?.jurisdictionPath
+                    ? `Scoped Jurisdiction: ${user.jurisdictionPath} • Zero Clinical PHI Access`
+                    : isHospitalAdmin
+                      ? "Scoped Hospital Management • Zero Clinical PHI Access"
+                      : "NIRMAYA Independent Pilot • Administrative Console"}
                 </p>
               </div>
             </div>
@@ -88,7 +110,10 @@ export default function AdminConsolePage() {
 
       {/* 2. Main Administrative Console Container */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 space-y-6">
+        <FacilityManagementCard />
         <AdminUsersTableCard />
+        {isSuperAdmin && (
+        <>
         {/* Top Metric Bar (Cal.com Standard Cards) */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
           <div className="rounded-[8px] p-4 bg-white border border-[#d1d5db] shadow-xs">
@@ -167,6 +192,8 @@ export default function AdminConsolePage() {
         <PerformanceBenchmarkCard />
         <SystemAuditLicenseCard />
         <AdminFeedbackCard />
+        </>
+        )}
       </main>
     </div>
   );

@@ -23,8 +23,14 @@ import {
   type RegisterPayload,
 } from "@/context/AuthContext";
 
-type RegRole = "patient" | "doctor" | "lab" | "pharmacy";
+type RegRole = "patient" | "doctor" | "lab" | "pharmacy" | "hospital_admin";
 type RegMode = "manual" | "abdm_sandbox";
+
+interface StateRegion {
+  lgd_code: string;
+  name: string;
+  districts: { name: string; lgd_code: string; path: string }[];
+}
 
 const SPECIALTIES = [
   "General Medicine",
@@ -57,6 +63,13 @@ export default function RegisterPage() {
   const [rememberMe, setRememberMe] = useState(true);
   const [dpdpConsent, setDpdpConsent] = useState(false);
   const [clinicName, setClinicName] = useState("");
+  const [practiceMode, setPracticeMode] = useState<"private_opd" | "join_hospital">("private_opd");
+  const [facilityType, setFacilityType] = useState<"hospital" | "nursing_home">("hospital");
+  const [joinCode, setJoinCode] = useState("");
+  const [lookupResult, setLookupResult] = useState<{ name: string; facility_type: string; district_name?: string; state?: string; is_verified: boolean } | null>(null);
+  const [regions, setRegions] = useState<StateRegion[]>([]);
+  const [stateLgdCode, setStateLgdCode] = useState("");
+  const [districtName, setDistrictName] = useState("");
 
   // Patient optional
   const [dob, setDob] = useState("");
@@ -92,6 +105,26 @@ export default function RegisterPage() {
       window.location.href = getPortalRouteForRole(user.role);
     }
   }, [isAuthenticated, user, isLoading]);
+
+  useEffect(() => {
+    fetch("/api/v1/facilities/regions")
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => setRegions(j?.data?.states || []))
+      .catch(() => {});
+  }, []);
+
+  const lookupJoinCode = async () => {
+    setLookupResult(null);
+    setError(null);
+    const code = joinCode.trim().toUpperCase();
+    if (!code) return;
+    const res = await fetch(`/api/v1/facilities/lookup?join_code=${encodeURIComponent(code)}`);
+    if (!res.ok) {
+      setError("No hospital or clinic found with that join code.");
+      return;
+    }
+    setLookupResult((await res.json()).data || null);
+  };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -132,15 +165,29 @@ export default function RegisterPage() {
       payload.specialty = specialty;
       payload.qualifications = qualifications.trim() || undefined;
       payload.hospital_affiliation = hospitalAffiliation.trim() || undefined;
+      payload.practice_mode = practiceMode;
+      if (practiceMode === "join_hospital") {
+        payload.join_code = joinCode.trim().toUpperCase();
+      } else {
+        payload.state_lgd_code = stateLgdCode || undefined;
+        payload.district_name = districtName.trim() || undefined;
+      }
+    } else if (role === "hospital_admin") {
+      payload.facility_name = facilityName.trim();
+      payload.facility_type = facilityType;
+      payload.state_lgd_code = stateLgdCode;
+      payload.district_name = districtName.trim();
     } else if (role === "lab") {
       payload.facility_name = facilityName.trim() || fullName.trim();
       payload.license_number = licenseNumber.trim();
       payload.accreditation = accreditation;
       payload.hfr_id = hfrId.trim() || undefined;
+      payload.join_code = joinCode.trim().toUpperCase() || undefined;
     } else if (role === "pharmacy") {
       payload.pharmacy_name = pharmacyName.trim() || fullName.trim();
       payload.drug_license_number = drugLicenseNumber.trim();
       payload.hfr_id = hfrId.trim() || undefined;
+      payload.join_code = joinCode.trim().toUpperCase() || undefined;
     }
 
     setSubmitting(true);
@@ -167,9 +214,12 @@ export default function RegisterPage() {
   const roleTabs: { id: RegRole; label: string; icon: React.ComponentType<{ className?: string }> }[] = [
     { id: "patient", label: "Patient", icon: User },
     { id: "doctor", label: "Doctor", icon: Stethoscope },
+    { id: "hospital_admin", label: "Hospital", icon: Building2 },
     { id: "lab", label: "Lab", icon: FlaskConical },
     { id: "pharmacy", label: "Pharmacy", icon: Pill },
   ];
+
+  const selectedRegion = regions.find((r) => r.lgd_code === stateLgdCode);
 
   return (
     <div className="min-h-[calc(100vh-8rem)] flex items-center justify-center px-4 py-12 bg-[#f8fafc]">
@@ -184,7 +234,7 @@ export default function RegisterPage() {
           </p>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 bg-[#f0f6ff] rounded-[8px] border border-[#0b4d8c]/20 text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-1.5 p-1 bg-[#f0f6ff] rounded-[8px] border border-[#0b4d8c]/20 text-xs">
           {roleTabs.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -290,30 +340,117 @@ export default function RegisterPage() {
               )}
 
               {role === "doctor" && (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 gap-1 p-1 bg-[#f9fafb] rounded-[8px] border border-[#e5e7eb] text-xs">
+                    <button
+                      type="button"
+                      onClick={() => { setPracticeMode("private_opd"); setLookupResult(null); }}
+                      className={`py-1.5 rounded-[6px] cursor-pointer ${practiceMode === "private_opd" ? "bg-[#0b4d8c] text-white font-semibold" : "text-[#4b5563]"}`}
+                    >
+                      Solo Private OPD
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPracticeMode("join_hospital")}
+                      className={`py-1.5 rounded-[6px] cursor-pointer ${practiceMode === "join_hospital" ? "bg-[#0b4d8c] text-white font-semibold" : "text-[#4b5563]"}`}
+                    >
+                      Join a Hospital (Code)
+                    </button>
+                  </div>
+                  <div className="grid sm:grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-[#111827]">Council Registration No. *</label>
+                      <input required value={regNumber} onChange={(e) => setRegNumber(e.target.value)} className={inputCls} placeholder="WBMC-12345" />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-[#111827]">Medical Council</label>
+                      <input value={medicalCouncil} onChange={(e) => setMedicalCouncil(e.target.value)} className={inputCls} placeholder="State Medical Council" />
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-[#111827]">Specialty</label>
+                      <select value={specialty} onChange={(e) => setSpecialty(e.target.value)} className={inputCls}>
+                        {SPECIALTIES.map((sp) => (
+                          <option key={sp} value={sp}>{sp}</option>
+                        ))}
+                      </select>
+                    </div>
+                    <div className="space-y-1">
+                      <label className="text-xs font-semibold text-[#111827]">Qualifications</label>
+                      <input value={qualifications} onChange={(e) => setQualifications(e.target.value)} className={inputCls} placeholder="MBBS, MD" />
+                    </div>
+                  </div>
+                  {practiceMode === "join_hospital" ? (
+                    <div className="space-y-1.5">
+                      <label className="text-xs font-semibold text-[#111827]">Hospital Join Code *</label>
+                      <div className="flex gap-2">
+                        <input required value={joinCode} onChange={(e) => setJoinCode(e.target.value)} className={`${inputCls} font-mono uppercase`} placeholder="NIR-XXXX-XX" />
+                        <Button type="button" variant="outline" size="sm" onClick={lookupJoinCode}>Verify</Button>
+                      </div>
+                      {lookupResult && (
+                        <p className="text-[11px] text-[#046a38]">
+                          Found: <strong>{lookupResult.name}</strong> ({lookupResult.facility_type.replace("_", " ")}, {lookupResult.district_name || lookupResult.state || "—"}) — {lookupResult.is_verified ? "Verified" : "Pending District Approval"}
+                        </p>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="grid sm:grid-cols-2 gap-3">
+                      <div className="space-y-1">
+                        <label className="text-xs font-semibold text-[#111827]">State / UT *</label>
+                        <select required value={stateLgdCode} onChange={(e) => setStateLgdCode(e.target.value)} className={inputCls}>
+                          <option value="">Select State / UT</option>
+                          {regions.map((r) => (
+                            <option key={r.lgd_code} value={r.lgd_code}>{r.name}</option>
+                          ))}
+                        </select>
+                      </div>
+                      <div className="space-y-1">
+                        <label className="text-xs font-semibold text-[#111827]">District *</label>
+                        <input required list="reg-district-options" value={districtName} onChange={(e) => setDistrictName(e.target.value)} className={inputCls} placeholder="Enter district" />
+                        <datalist id="reg-district-options">
+                          {(selectedRegion?.districts || []).map((d) => (
+                            <option key={d.path} value={d.name} />
+                          ))}
+                        </datalist>
+                      </div>
+                      <div className="sm:col-span-2 space-y-1">
+                        <label className="text-xs font-semibold text-[#111827]">Private OPD / Clinic Name</label>
+                        <input value={hospitalAffiliation} onChange={(e) => setHospitalAffiliation(e.target.value)} className={inputCls} placeholder="Auto-created with you as its admin (max 1 doctor)" />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {role === "hospital_admin" && (
                 <div className="grid sm:grid-cols-2 gap-3">
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-[#111827]">Council Registration No. *</label>
-                    <input required value={regNumber} onChange={(e) => setRegNumber(e.target.value)} className={inputCls} placeholder="WBMC-12345" />
+                    <label className="text-xs font-semibold text-[#111827]">Hospital / Nursing Home Name *</label>
+                    <input required value={facilityName} onChange={(e) => setFacilityName(e.target.value)} className={inputCls} placeholder="City Nursing Home" />
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-[#111827]">Medical Council</label>
-                    <input value={medicalCouncil} onChange={(e) => setMedicalCouncil(e.target.value)} className={inputCls} placeholder="State Medical Council" />
+                    <label className="text-xs font-semibold text-[#111827]">Facility Type *</label>
+                    <select value={facilityType} onChange={(e) => setFacilityType(e.target.value as "hospital" | "nursing_home")} className={inputCls}>
+                      <option value="hospital">Hospital</option>
+                      <option value="nursing_home">Nursing Home</option>
+                    </select>
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-[#111827]">Specialty</label>
-                    <select value={specialty} onChange={(e) => setSpecialty(e.target.value)} className={inputCls}>
-                      {SPECIALTIES.map((sp) => (
-                        <option key={sp} value={sp}>{sp}</option>
+                    <label className="text-xs font-semibold text-[#111827]">State / UT *</label>
+                    <select required value={stateLgdCode} onChange={(e) => setStateLgdCode(e.target.value)} className={inputCls}>
+                      <option value="">Select State / UT</option>
+                      {regions.map((r) => (
+                        <option key={r.lgd_code} value={r.lgd_code}>{r.name}</option>
                       ))}
                     </select>
                   </div>
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-[#111827]">Qualifications / Clinic</label>
-                    <input value={qualifications} onChange={(e) => setQualifications(e.target.value)} className={inputCls} placeholder="MBBS, MD" />
-                  </div>
-                  <div className="sm:col-span-2 space-y-1">
-                    <label className="text-xs font-semibold text-[#111827]">Hospital / Clinic Affiliation</label>
-                    <input value={hospitalAffiliation} onChange={(e) => setHospitalAffiliation(e.target.value)} className={inputCls} placeholder="Clinic or hospital name" />
+                    <label className="text-xs font-semibold text-[#111827]">District *</label>
+                    <input required list="reg-hosp-district-options" value={districtName} onChange={(e) => setDistrictName(e.target.value)} className={inputCls} placeholder="Enter district" />
+                    <datalist id="reg-hosp-district-options">
+                      {(selectedRegion?.districts || []).map((d) => (
+                        <option key={d.path} value={d.name} />
+                      ))}
+                    </datalist>
                   </div>
                 </div>
               )}
@@ -378,10 +515,25 @@ export default function RegisterPage() {
                 </div>
               )}
 
-              {(role === "doctor" || role === "lab" || role === "pharmacy") && (
+              {(role === "lab" || role === "pharmacy") && (
+                <div className="space-y-1.5">
+                  <label className="text-xs font-semibold text-[#111827]">Hospital Join Code (Optional)</label>
+                  <div className="flex gap-2">
+                    <input value={joinCode} onChange={(e) => setJoinCode(e.target.value)} className={`${inputCls} font-mono uppercase`} placeholder="NIR-XXXX-XX (leave blank if independent)" />
+                    <Button type="button" variant="outline" size="sm" onClick={lookupJoinCode}>Verify</Button>
+                  </div>
+                  {lookupResult && (
+                    <p className="text-[11px] text-[#046a38]">
+                      Found: <strong>{lookupResult.name}</strong> ({lookupResult.facility_type.replace("_", " ")})
+                    </p>
+                  )}
+                </div>
+              )}
+
+              {(role === "lab" || role === "pharmacy") && (
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-[#111827]">Clinic / Facility Group Name (Optional)</label>
-                  <input value={clinicName} onChange={(e) => setClinicName(e.target.value)} className={inputCls} placeholder="Groups doctors, labs, and pharmacies in the same pilot clinic" />
+                  <input value={clinicName} onChange={(e) => setClinicName(e.target.value)} className={inputCls} placeholder="Groups labs and pharmacies in the same pilot clinic" />
                 </div>
               )}
 
@@ -414,7 +566,9 @@ export default function RegisterPage() {
               </label>
 
               <Button type="submit" variant="primary" isLoading={submitting} className="w-full justify-center">
-                <span>Create {role.charAt(0).toUpperCase() + role.slice(1)} Account</span>
+                <span>
+                  Create {role === "hospital_admin" ? "Hospital Admin" : role.charAt(0).toUpperCase() + role.slice(1)} Account
+                </span>
                 <ArrowRight className="h-4 w-4 ml-1" />
               </Button>
             </form>

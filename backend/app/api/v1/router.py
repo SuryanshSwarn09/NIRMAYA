@@ -7,6 +7,7 @@ from app.api.v1.endpoints import (
     conditions,
     diagnostics,
     doctors,
+    facilities,
     health,
     medications,
     medication_requests,
@@ -93,6 +94,7 @@ api_router.include_router(asvs_audit.router, prefix="/security", tags=["OWASP AS
 api_router.include_router(abdm.router, prefix="", tags=["ABDM Gateway & National Interoperability"])
 api_router.include_router(patients.router, prefix="/patients", tags=["Patient Vault"])
 api_router.include_router(doctors.router, prefix="/doctors", tags=["Doctor EMR"])
+api_router.include_router(facilities.router, prefix="/facilities", tags=["Facilities & Tiered Administration"])
 api_router.include_router(appointments.router, prefix="/appointments", tags=["Clinical Appointments"])
 api_router.include_router(conditions.router, prefix="", tags=["Clinical Conditions & Problem List"])
 api_router.include_router(observations.router, prefix="", tags=["Clinical Observations & Vital Signs"])

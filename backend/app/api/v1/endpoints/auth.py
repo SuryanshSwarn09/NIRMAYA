@@ -30,11 +30,16 @@ from app.core.security import (
 )
 from app.db.session import get_db
 from app.models.doctor import DoctorProfile
-from app.models.enums import Gender, LabAccreditation, MedicalSpecialty, UserRole
+from app.models.enums import FacilityType, Gender, LabAccreditation, MedicalSpecialty, UserRole
 from app.models.lab import DiagnosticLabFacility
 from app.models.patient import PatientProfile
 from app.models.pharmacy import PharmacyFacility
 from app.models.user import User
+from app.services.facility_service import (
+    create_clinic_for_owner,
+    enforce_single_doctor_opd,
+    get_clinic_by_join_code,
+)
 from app.schemas.auth import (
     ChangePasswordRequest,
     LoginRequest,
@@ -111,7 +116,7 @@ async def register_user(
     response: Response,
     db: AsyncSession = Depends(get_db),
 ) -> APIResponse[TokenResponse]:
-    if payload.role == UserRole.ADMIN:
+    if payload.role in (UserRole.ADMIN, UserRole.DISTRICT_ADMIN):
         raise PermissionDeniedException("Administrator accounts cannot be self-registered")
     if not payload.dpdp_consent_accepted:
         raise AppException("DPDP privacy consent must be accepted to create an account", status_code=422, error_code="CONSENT_REQUIRED")
@@ -119,6 +124,22 @@ async def register_user(
     email = payload.email.strip().lower()
     if (await db.execute(select(User.id).where(User.email == email))).scalar_one_or_none():
         raise ConflictException("An account with this email already exists", error_code="EMAIL_EXISTS")
+
+    if payload.role == UserRole.HOSPITAL_ADMIN:
+        if not (payload.facility_name or payload.clinic_name or "").strip():
+            raise AppException("Hospital or Nursing Home name is required", status_code=422)
+        if not payload.state_lgd_code or not payload.district_name:
+            raise AppException("State/UT and District are required to register a hospital", status_code=422)
+
+    joined_clinic = None
+    if payload.role == UserRole.DOCTOR and payload.practice_mode == "join_hospital" and not (payload.join_code or "").strip():
+        raise AppException("Hospital join code is required when joining a hospital", status_code=422, error_code="JOIN_CODE_REQUIRED")
+    if payload.role in (UserRole.DOCTOR, UserRole.LAB, UserRole.PHARMACY) and payload.join_code:
+        joined_clinic = await get_clinic_by_join_code(db, payload.join_code)
+        if not joined_clinic:
+            raise AppException("Invalid hospital join code", status_code=404, error_code="INVALID_JOIN_CODE")
+        if payload.role == UserRole.DOCTOR:
+            await enforce_single_doctor_opd(db, joined_clinic)
 
     if payload.role == UserRole.DOCTOR:
         if not payload.registration_number:
@@ -156,7 +177,38 @@ async def register_user(
     await db.flush()
 
     clinic_id: Optional[str] = None
-    if payload.clinic_name and payload.clinic_name.strip() and payload.role != UserRole.PATIENT:
+    hospital_label: Optional[str] = payload.hospital_affiliation or payload.clinic_name
+    if payload.role == UserRole.HOSPITAL_ADMIN:
+        ftype = FacilityType.NURSING_HOME if payload.facility_type == "nursing_home" else FacilityType.HOSPITAL
+        clinic = await create_clinic_for_owner(
+            db,
+            name=(payload.facility_name or payload.clinic_name or payload.full_name).strip(),
+            facility_type=ftype,
+            owner_user_id=user.id,
+            state_lgd_code=payload.state_lgd_code,
+            district_name=payload.district_name,
+            city=payload.city,
+            state_name=payload.state,
+        )
+        clinic_id = clinic.id
+    elif joined_clinic is not None:
+        clinic_id = joined_clinic.id
+        hospital_label = hospital_label or joined_clinic.name
+    elif payload.role == UserRole.DOCTOR:
+        opd_name = (payload.clinic_name or payload.hospital_affiliation or f"Dr. {payload.full_name.strip()} OPD").strip()
+        clinic = await create_clinic_for_owner(
+            db,
+            name=opd_name,
+            facility_type=FacilityType.PRIVATE_OPD,
+            owner_user_id=user.id,
+            state_lgd_code=payload.state_lgd_code,
+            district_name=payload.district_name,
+            city=payload.city,
+            state_name=payload.state,
+        )
+        clinic_id = clinic.id
+        hospital_label = hospital_label or clinic.name
+    elif payload.clinic_name and payload.clinic_name.strip() and payload.role != UserRole.PATIENT:
         from app.services.dpdp_service import find_or_create_clinic
         clinic = await find_or_create_clinic(db, payload.clinic_name, payload.city, payload.state)
         clinic_id = clinic.id
@@ -187,7 +239,7 @@ async def register_user(
             medical_council=(payload.medical_council or "State Medical Council").strip(),
             specialty=specialty,
             qualifications=(payload.qualifications or "MBBS").strip(),
-            hospital_affiliation=payload.hospital_affiliation or payload.clinic_name,
+            hospital_affiliation=hospital_label,
             hpr_id=payload.hpr_id.strip() if payload.hpr_id else None,
             clinic_id=clinic_id,
         ))

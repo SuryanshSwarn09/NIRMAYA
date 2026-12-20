@@ -62,6 +62,11 @@ class User(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         DateTime(timezone=True),
         nullable=True,
     )
+    jurisdiction_path: Mapped[Optional[str]] = mapped_column(
+        String(255),
+        nullable=True,
+        index=True,
+    )
 
     # 1-to-1 relationship with PatientProfile
     patient_profile: Mapped[Optional["PatientProfile"]] = relationship(

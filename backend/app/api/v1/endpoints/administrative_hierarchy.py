@@ -1,7 +1,10 @@
 """REST endpoints for Indian Local Government Directory (LGD) 6-Tier Administrative Hierarchy."""
 
 from typing import List, Optional
-from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+
+from app.core.dependencies import require_admin
+from app.models.user import User
 
 from app.schemas.administrative_hierarchy import (
     AdminLevelEnum,
@@ -176,7 +179,10 @@ async def get_territorial_tree(
     summary="Provision new administrative territorial unit",
     description="SuperAdmin endpoint to register a new sovereign territorial administrative unit.",
 )
-async def create_administrative_unit(payload: AdministrativeUnitCreate) -> AdministrativeUnitResponse:
+async def create_administrative_unit(
+    payload: AdministrativeUnitCreate,
+    _: User = Depends(require_admin),
+) -> AdministrativeUnitResponse:
     """Create a new administrative unit."""
     try:
         return hierarchy_service.create_unit(payload)
@@ -194,7 +200,9 @@ async def create_administrative_unit(payload: AdministrativeUnitCreate) -> Admin
     description="Update metadata, active status, or pincode mappings for an administrative unit.",
 )
 async def update_administrative_unit(
-    unit_id: str, payload: AdministrativeUnitUpdate
+    unit_id: str,
+    payload: AdministrativeUnitUpdate,
+    _: User = Depends(require_admin),
 ) -> AdministrativeUnitResponse:
     """Update an administrative unit."""
     updated = hierarchy_service.update_unit(unit_id, payload)
@@ -213,7 +221,10 @@ async def update_administrative_unit(
     summary="Appoint administrative healthcare officer",
     description="Appoint an officer and assign territorial jurisdiction scope (e.g. CMO assigned to 'india.27.492').",
 )
-async def appoint_officer(payload: AdministrativeOfficerCreate) -> AdministrativeOfficerResponse:
+async def appoint_officer(
+    payload: AdministrativeOfficerCreate,
+    _: User = Depends(require_admin),
+) -> AdministrativeOfficerResponse:
     """Appoint an administrative officer."""
     try:
         return hierarchy_service.appoint_officer(payload)

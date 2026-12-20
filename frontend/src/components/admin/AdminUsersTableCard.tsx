@@ -84,6 +84,9 @@ export function AdminUsersTableCard() {
         </Button>
       </div>
       {msg && <p className="text-xs text-[#0b4d8c]">{msg}</p>}
+      <p className="text-[11px] text-[#6b7280]">
+        Scoped by role: Hospital Admins verify staff only after their hospital is verified by District or Super Admin.
+      </p>
       {users.length === 0 ? (
         <p className="text-xs text-[#6b7280]">No registered users found.</p>
       ) : (
