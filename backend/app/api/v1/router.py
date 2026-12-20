@@ -51,6 +51,7 @@ from app.api.v1.endpoints import (
     benchmarks,
     audit,
     release,
+    rx_templates,
     family_proxy,
     child_abha,
     guardian_delegation,
@@ -103,6 +104,7 @@ api_router.include_router(diagnostics.router, prefix="", tags=["Diagnostic Order
 api_router.include_router(medications.router, prefix="", tags=["Medications"])
 api_router.include_router(medication_requests.router, prefix="", tags=["Electronic Prescriptions & Medication Requests"])
 api_router.include_router(medication_dispenses.router, prefix="", tags=["Pharmacy Dispense & Fulfillment"])
+api_router.include_router(rx_templates.router, prefix="/rx-templates", tags=["Doctor Custom Repeat Rx Templates"])
 api_router.include_router(admin_users.router, prefix="/admin", tags=["Admin User Directory & Verification"])
 api_router.include_router(administrative_hierarchy.router, prefix="/admin", tags=["Indian LGD Administrative Governance & Hierarchy"])
 api_router.include_router(delegation.router, prefix="/admin", tags=["Administrative Chain of Command & Delegations"])

@@ -37,6 +37,7 @@ import {
   X,
 } from "lucide-react";
 import { openBilingualRxPrint } from "@/lib/bilingualRxPrint";
+import { DoctorRxTemplatesBar, type RxTemplateDraft, type SavedRxTemplate } from "./DoctorRxTemplatesBar";
 
 
 // Built-in clinical formulary presets for rapid clinician authoring
@@ -1025,33 +1026,94 @@ export function PrescriptionAuthoringPad({
         )}
 
         <form onSubmit={handleAuthorAndSign} className="space-y-5">
-          {/* One-Click Indian OPD Repeat Rx Templates */}
-          <div className="space-y-1.5">
-            <span className="block text-[11px] font-semibold text-[#4b5563]">
-              Quick OPD Repeat Templates (1-click preset):
-            </span>
-            <div className="flex flex-wrap gap-1.5">
-              {REPEAT_RX_TEMPLATES.map((tpl) => (
-                <button
-                  key={tpl.id}
-                  type="button"
-                  onClick={() => {
-                    const preset = FORMULARY_PRESETS.find((p) => p.id === tpl.drugId);
-                    if (!preset) return;
-                    handleSelectPreset(preset);
-                    setFrequency(tpl.frequency);
-                    setMealTiming(tpl.mealTiming);
-                    setDurationDays(tpl.days);
-                    setDispenseQuantity(tpl.frequency * tpl.days);
-                    setIndication(tpl.indication);
-                  }}
-                  className="px-2.5 py-1 rounded-full text-[11px] font-medium border border-[#d1d5db] bg-[#f8fafc] text-[#0b4d8c] hover:bg-[#eff6ff] hover:border-[#0b4d8c] cursor-pointer transition-colors"
-                >
-                  {tpl.label}
-                </button>
-              ))}
-            </div>
-          </div>
+          {/* Per-Doctor Custom Repeat Rx Templates + Starter Defaults */}
+          <DoctorRxTemplatesBar
+            starterTemplates={REPEAT_RX_TEMPLATES}
+            getCurrentDraft={(): RxTemplateDraft => ({
+              label: `${selectedDrug.brand_name} • ${frequency}x/d`,
+              medication_name: selectedDrug.name,
+              generic_name: selectedDrug.generic_name,
+              brand_name: selectedDrug.brand_name,
+              strength: selectedDrug.strength,
+              form: selectedDrug.form,
+              route,
+              dose_quantity: doseQuantity,
+              dose_unit: doseUnit,
+              frequency,
+              meal_timing: mealTiming,
+              duration_days: durationDays,
+              dispense_quantity: dispenseQuantity,
+              dispense_unit: dispenseUnit,
+              indication,
+              notes: clinicalNote || additionalInstructions,
+            })}
+            getStarterDraft={(tpl) => {
+              const preset = FORMULARY_PRESETS.find((p) => p.id === tpl.drugId);
+              if (!preset) return null;
+              return {
+                label: tpl.label,
+                medication_name: preset.name,
+                generic_name: preset.generic_name,
+                brand_name: preset.brand_name,
+                strength: preset.strength,
+                form: preset.form,
+                route: preset.route,
+                dose_quantity: preset.dose_quantity,
+                dose_unit: preset.dose_unit,
+                frequency: tpl.frequency,
+                meal_timing: tpl.mealTiming,
+                duration_days: tpl.days,
+                dispense_quantity: tpl.frequency * tpl.days,
+                dispense_unit: preset.dispense_unit,
+                indication: tpl.indication,
+                notes: preset.dosage_text,
+              };
+            }}
+            onApplyStarter={(tpl) => {
+              const preset = FORMULARY_PRESETS.find((p) => p.id === tpl.drugId);
+              if (!preset) return;
+              handleSelectPreset(preset);
+              setFrequency(tpl.frequency);
+              setMealTiming(tpl.mealTiming);
+              setDurationDays(tpl.days);
+              setDispenseQuantity(tpl.frequency * tpl.days);
+              setIndication(tpl.indication);
+            }}
+            onApplySaved={(tpl: SavedRxTemplate) => {
+              setSelectedDrug({
+                id: `custom-${tpl.id}`,
+                name: tpl.medication_name,
+                generic_name: tpl.generic_name || tpl.medication_name,
+                brand_name: tpl.brand_name || tpl.medication_name,
+                rxnorm_code: "custom",
+                atc_code: "custom",
+                form: tpl.form,
+                route: tpl.route as AdministrationRoute,
+                strength: tpl.strength || `${tpl.dose_quantity} ${tpl.dose_unit}`,
+                dosage_text: tpl.notes || `Take ${tpl.dose_quantity} ${tpl.dose_unit} ${tpl.frequency}x daily for ${tpl.duration_days} days`,
+                dose_quantity: tpl.dose_quantity,
+                dose_unit: tpl.dose_unit,
+                frequency: tpl.frequency,
+                period: 1,
+                period_unit: "d",
+                dispense_quantity: tpl.dispense_quantity,
+                dispense_unit: tpl.dispense_unit,
+                expected_days: tpl.duration_days,
+                indication: tpl.indication || "",
+              });
+              setDoseQuantity(tpl.dose_quantity);
+              setDoseUnit(tpl.dose_unit);
+              setRoute(tpl.route as AdministrationRoute);
+              setFrequency(tpl.frequency);
+              setMealTiming(tpl.meal_timing);
+              setDurationDays(tpl.duration_days);
+              setDispenseQuantity(tpl.dispense_quantity);
+              setDispenseUnit(tpl.dispense_unit);
+              setIndication(tpl.indication || "");
+              if (tpl.notes) setAdditionalInstructions(tpl.notes);
+              setDosageText(tpl.notes || `Take ${tpl.dose_quantity} ${tpl.dose_unit} ${tpl.frequency}x daily for ${tpl.duration_days} days`);
+            }}
+          />
 
           {/* Drug Selection Autocomplete */}
           <div className="space-y-1.5 relative">
