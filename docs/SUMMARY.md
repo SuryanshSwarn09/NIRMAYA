@@ -39,6 +39,7 @@
 * [Month 5: IEEE Capstone Research Manuscript & Empirical Significance](journey/month-5/overview.md)
 
 ## Reference, FAQ & Codebase Audit
+* [Live Pilot Rollout Hub (Phases 9–20)](pilot/README.md)
 * [Finalized System Architecture & Ecosystem Specification](faq/finalized-system-architecture.md)
 * [Medical Practitioner Credentialing & Verification](faq/medical-practitioner-verification.md)
 * [Comprehensive Changelog](CHANGELOG.md)

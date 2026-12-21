@@ -2748,6 +2748,25 @@ pm run build).
   - Design Tokens: Strict Cal.com monochrome palette, valid badge variants, zero emojis, zero em dashes.
 
 ---
+## Live Pilot Rollout (Phases 9–20 • December 15–21, 2026)
+
+Full per-phase documentation is indexed inside the [Live Pilot Rollout Hub](pilot/README.md).
+
+- **Phases 9–11 (`2eb4b65`, 2026-12-16 | migrations `0012`, `0013`):** Direct `bcrypt` email+password auth, HttpOnly JWT cookies, `jose` Edge middleware, `UserRole.PHARMACY` + `PharmacyFacility` + `/pharmacy` portal, Admin verification APIs & `create_admin.py`, and full purge of demo seeders/fixtures/sandbox UI.
+- **Phase 12 (`2eb4b65` schema `0014`, `e9dd550`, 2026-12-16):** Dual-mode mutual QR OPD check-in handshake (`OpdDeskQrToken`, `PatientQrNonce`, `OpdCheckInSession`), `html5-qrcode` camera scanner + 6-digit fallback, and active consultation consent window gating clinical record access.
+- **Phase 13 (`63007a4`, `bd23bc2`, `6d0969b`, 2026-12-16):** PostgreSQL Alembic `%` escaping & `alembic_version` column widening, ephemeral `backend/tests/factories.py`, manual auth/pharmacy/QR test suites, and removal of live mock clinical fallbacks.
+- **Phase 14 (`15adeb7`, 2026-12-17 | migration `0015`):** Persistent DB `access_audit_logs`, `clinics` grouping, production `SECRET_KEY`/`DEBUG` guards, `ABDM_LIVE_ENABLED` sandbox flag, and patient DPDP self-service rights (`PatientPrivacyControlsCard`).
+- **Phase 15 (`6407e2d`, 2026-12-17 | migration `0016`):** Private Supabase Storage signed URLs, ReportLab A4 PDFs with IST + QR digest, Resend/Brevo email + password reset, notification bell, doctor onboarding checklist, IST helper, and Hindi i18n keys.
+- **Phase 16 (`c8f2d64`, `852ee60`, `172f962`, 2026-12-17–18 | migration `0017`):** GitHub Actions CI, nightly AES-256 encrypted `pg_dump` backups, PII-safe Sentry init, DB-backed `GET`/`HEAD /api/v1/health` (`200`/`503`) for UptimeRobot, and in-app feedback reports.
+- **Branding Compliance (`46a4b37`, 2026-12-18):** Removed `NationalEmblem.tsx` and GoI/MoHFW/NHA ownership claims app-wide; added explicit non-affiliation disclaimer while keeping accessibility controls and ABHA sandbox preview UI.
+- **Phase 17 (`4f53da3`, `c3dbc59`, 2026-12-20 | migration `0018`):** Tiered Solo Private OPD (1-doctor self-admin) → Hospital Admin (`NIR-XXXX-XX` join code) → District Admin (LGD `jurisdiction_path`) → Super Admin governance with delegated verification and zero-PHI admin isolation; `batch_alter_table` fix for SQLite CI.
+- **Phase 18 (`6899c70`, 2026-12-20):** 17 Indian OPD formulary presets (US brand cleanup), 6 starter repeat Rx templates, browser-native bilingual EN/हिन्दी `1-0-1` print-to-PDF sheet (`bilingualRxPrint.ts`), and removal of hardcoded fake SHA-256 fallbacks.
+- **Phase 18.1 (`0119311`, 2026-12-20 | migration `0019`):** Private DB-backed per-doctor custom Repeat Rx templates (`doctor_rx_templates`, `/api/v1/rx-templates`, `DoctorRxTemplatesBar.tsx`) supporting free-text specialty medicines.
+- **Phase 19 (`8787b12`, 2026-12-21 | migration `0020`):** Closed-loop lab report finalization (auto-completes orders + notifies doctor/patient) and direct Rx routing to Pharmacy incoming queue (`pending → partial → dispensed`) with cross-pharmacy isolation.
+- **Phase 20 (`0c12b88`, 2026-12-21 | migration `0021`):** Versioned DPDP consent (`v1.0-2026-12`), honest pilot `/privacy` & `/terms` updates (`Pilot Mode • ABDM-Ready`, zero-PHI admin notice, `108 / 112`), and surgical `360px` mobile polish.
+- **Live Brevo Email (2026-12-21):** Activated restricted Brevo free-tier transactional email (`Transactional email: All` only) on Render for password resets, lab report alerts, and pharmacy routing notifications.
+
+---
 *(Entries will be appended daily in sequential order across the 95-day roadmap)*
 
 
