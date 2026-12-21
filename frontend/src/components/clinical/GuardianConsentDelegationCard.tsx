@@ -63,54 +63,9 @@ export interface EphemeralTokenState {
   issuedAt: string;
 }
 
-const INITIAL_REQUESTS: PendingConsentRequest[] = [
-  {
-    requestId: "req-abdm-ped-9021",
-    requesterName: "Dr. Ananya Sen, MD (Pediatrics)",
-    requesterHpid: "dr.ananya.sen@hpid",
-    requesterFacility: "Fortis Memorial Pediatric Care",
-    childName: "Diya Sharma (5 yrs)",
-    childAbha: "14-8821-9031-4120",
-    purpose: "CARETREE",
-    purposeDescription: "Routine Clinical Care and Management",
-    hiTypes: ["Prescription", "DiagnosticReport", "OPConsultation"],
-    dateFrom: "2026-05-01",
-    dateTo: "2026-11-04",
-    requestedAt: "2026-11-04 09:15 IST",
-  },
-  {
-    requestId: "req-abdm-ped-9022",
-    requesterName: "Dr. Rajesh Kulkarni, MS (ENT)",
-    requesterHpid: "dr.rkulkarni@hpid",
-    requesterFacility: "Apollo Tele-Pediatrics Super-Specialty",
-    childName: "Aarav Sharma (3 yrs)",
-    childAbha: "14-7712-3490-8812",
-    purpose: "BTG",
-    purposeDescription: "Break-The-Glass Emergency Pediatric Triage",
-    hiTypes: ["Prescription", "DischargeSummary", "DiagnosticReport"],
-    dateFrom: "2026-10-01",
-    dateTo: "2026-11-04",
-    requestedAt: "2026-11-04 11:30 IST",
-  },
-];
+const INITIAL_REQUESTS: PendingConsentRequest[] = [];
 
-const INITIAL_ARTIFACTS: ActiveConsentArtifact[] = [
-  {
-    artifactId: "ABDM-ART-20261104-91028",
-    relationshipId: "rel-proxy-child-8812",
-    childName: "Diya Sharma",
-    childAbha: "14-8821-9031-4120",
-    guardianName: "Sunita Sharma (Mother)",
-    guardianRole: "PRN (Parent / Legal Guardian)",
-    requesterFacility: "Max Healthcare Pediatric Center",
-    purpose: "CARETREE",
-    hiTypes: ["Prescription", "DiagnosticReport", "ImmunizationRecord"],
-    status: "ACTIVE",
-    grantedAt: "2026-11-02 14:00 IST",
-    expiresAt: "2027-05-02 23:59 IST",
-    digitalSignature: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-  },
-];
+const INITIAL_ARTIFACTS: ActiveConsentArtifact[] = [];
 
 export function GuardianConsentDelegationCard() {
   const [activeTab, setActiveTab] = useState<"pending" | "active" | "token">("pending");
@@ -131,7 +86,7 @@ export function GuardianConsentDelegationCard() {
 
   // Ephemeral Token Generation State
   const [tokenPurpose, setTokenPurpose] = useState<string>("CARETREE");
-  const [tokenChildAbha, setTokenChildAbha] = useState<string>("14-8821-9031-4120");
+  const [tokenChildAbha, setTokenChildAbha] = useState<string>("");
   const [tokenHiTypes, setTokenHiTypes] = useState<string[]>([
     "Prescription",
     "DiagnosticReport",
@@ -139,6 +94,7 @@ export function GuardianConsentDelegationCard() {
   const [tokenExpiryMinutes, setTokenExpiryMinutes] = useState<number>(15);
   const [generatedToken, setGeneratedToken] = useState<EphemeralTokenState | null>(null);
   const [isMintingToken, setIsMintingToken] = useState<boolean>(false);
+  const [tokenNotice, setTokenNotice] = useState<string | null>(null);
 
   // JSON Preview Modal
   const [inspectedArtifact, setInspectedArtifact] = useState<ActiveConsentArtifact | null>(null);
@@ -178,32 +134,9 @@ export function GuardianConsentDelegationCard() {
   const handleGrantConsent = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedRequest || !dpdpConsentChecked) return;
-
-    setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
-
-      const newArtifact: ActiveConsentArtifact = {
-        artifactId: `ABDM-ART-20261104-${Math.floor(10000 + Math.random() * 90000)}`,
-        relationshipId: "rel-proxy-child-8812",
-        childName: selectedRequest.childName,
-        childAbha: selectedRequest.childAbha,
-        guardianName: "Sunita Sharma (Mother)",
-        guardianRole: "PRN (Parent / Legal Guardian)",
-        requesterFacility: selectedRequest.requesterFacility,
-        purpose: selectedRequest.purpose,
-        hiTypes: selectedHiTypes,
-        status: "ACTIVE",
-        grantedAt: "2026-11-04 14:15 IST",
-        expiresAt: "2027-05-04 23:59 IST",
-        digitalSignature: "9a01824c81029481b049182b0412984109481b049182b0412984109481b04901",
-      };
-
-      setArtifacts([newArtifact, ...artifacts]);
-      setPendingRequests(pendingRequests.filter((r) => r.requestId !== selectedRequest.requestId));
-      setModalOpen(false);
-      setSelectedRequest(null);
-    }, 700);
+    setTokenNotice("Requires live ABDM M3 Consent Manager (disabled in pilot mode). No consent artifact was signed.");
+    setModalOpen(false);
+    setSelectedRequest(null);
   };
 
   const handleDenyRequest = (requestId: string) => {
@@ -216,68 +149,46 @@ export function GuardianConsentDelegationCard() {
   };
 
   const handleConfirmRevoke = () => {
-    if (!revokingArtifactId) return;
-    setIsSubmitting(true);
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setArtifacts(
-        artifacts.map((a) =>
-          a.artifactId === revokingArtifactId ? { ...a, status: "REVOKED" } : a
-        )
-      );
-      setRevokeModalOpen(false);
-      setRevokingArtifactId(null);
-    }, 500);
+    setRevokeModalOpen(false);
+    setRevokingArtifactId(null);
+    setTokenNotice("Requires live ABDM M3 Consent Manager (disabled in pilot mode). No revocation was persisted.");
   };
 
   const handleMintScopedToken = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsMintingToken(true);
-    setTimeout(() => {
-      setIsMintingToken(false);
-      const jti = `jti-proxy-${Date.now().toString().slice(-8)}`;
-      const token = `eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJzdW5pdGEuc2hhcm1hQGFiZG0iLCJjaGlsZF9hYmhhIjoi${tokenChildAbha.replace(/-/g, "")}IiwianRpIjoi${jti}IiwiaGlfdHlwZXMiOlsi${tokenHiTypes.join('","')}\"],"cHVycG9zZSI6IiR7dG9rZW5QdXJwb3NlfSIsImV4cCI6MTgwMTY4NDAwMCwiaWF0IjoxODAxNjgzMTAwfQ.signature_verification_hash_sha256`;
-
-      setGeneratedToken({
-        token,
-        tokenType: "Bearer",
-        expiresInSeconds: tokenExpiryMinutes * 60,
-        jti,
-        allowedHiTypes: tokenHiTypes,
-        purpose: tokenPurpose,
-        childAbha: tokenChildAbha,
-        issuedAt: "2026-11-04 14:30 IST",
-      });
-    }, 600);
+    setGeneratedToken(null);
+    setTokenNotice(
+      "Scoped token minting requires the live ABDM M3 Consent Manager (disabled in pilot mode). No JWT token was generated."
+    );
   };
 
   return (
-    <Card className="p-6 bg-white border border-[#e5e7eb] rounded-xl shadow-none font-sans">
+    <Card className="p-5 sm:p-6 bg-white border border-[#e5e7eb] rounded-xl shadow-none font-sans">
       {/* Header */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-6 border-b border-[#e5e7eb]">
-        <div className="flex items-start gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-4 pb-5 border-b border-[#e5e7eb]">
+        <div className="flex items-start gap-3 min-w-0 flex-1">
           <div className="w-10 h-10 rounded-lg bg-[#f9fafb] border border-[#e5e7eb] flex items-center justify-center shrink-0">
             <ShieldCheck className="w-5 h-5 text-[#111111]" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-base font-semibold text-[#111111] tracking-tight">
-                Guardian Consent Delegation & Scoped Token Interceptor
+                Guardian Consent Delegation &amp; Scoped Token Interceptor
               </h2>
-              <Badge variant="abdm">ABDM M3</Badge>
-              <Badge variant="verified">DPDP ACT SEC 9</Badge>
+              <Badge variant="pending" size="sm">Not Persisted (Pilot)</Badge>
+              <Badge variant="neutral" size="sm">ABDM M3 Design</Badge>
             </div>
             <p className="text-xs text-[#6b7280] mt-1">
-              Legal proxy authorization gateway for minor patients. Grants granular ABDM consent artifacts, verifies parent biometric attestations, and mints zero-leakage scoped tokens.
+              Proxy authorization gateway design for minor patients. Live ABDM M3 consent signing and scoped token issuance are disabled in pilot mode.
             </p>
           </div>
         </div>
 
         {/* Tab switchers */}
-        <div className="flex items-center gap-1 bg-[#f9fafb] p-1 border border-[#e5e7eb] rounded-lg text-xs font-medium">
+        <div className="flex flex-wrap items-center gap-1 bg-[#f9fafb] p-1 border border-[#e5e7eb] rounded-lg text-xs font-medium shrink-0">
           <button
             onClick={() => setActiveTab("pending")}
-            className={`px-3 py-1.5 rounded-md transition-colors ${
+            className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap ${
               activeTab === "pending"
                 ? "bg-white text-[#111111] shadow-xs border border-[#e5e7eb]"
                 : "text-[#6b7280] hover:text-[#111111]"
@@ -287,7 +198,7 @@ export function GuardianConsentDelegationCard() {
           </button>
           <button
             onClick={() => setActiveTab("active")}
-            className={`px-3 py-1.5 rounded-md transition-colors ${
+            className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap ${
               activeTab === "active"
                 ? "bg-white text-[#111111] shadow-xs border border-[#e5e7eb]"
                 : "text-[#6b7280] hover:text-[#111111]"
@@ -297,7 +208,7 @@ export function GuardianConsentDelegationCard() {
           </button>
           <button
             onClick={() => setActiveTab("token")}
-            className={`px-3 py-1.5 rounded-md transition-colors ${
+            className={`px-3 py-1.5 rounded-md transition-colors whitespace-nowrap ${
               activeTab === "token"
                 ? "bg-white text-[#111111] shadow-xs border border-[#e5e7eb]"
                 : "text-[#6b7280] hover:text-[#111111]"
@@ -307,6 +218,13 @@ export function GuardianConsentDelegationCard() {
           </button>
         </div>
       </div>
+
+      {tokenNotice && (
+        <div className="mt-4 p-3 rounded-lg border border-[#fed7aa] bg-[#fff4e5] text-xs text-[#b45309] flex items-center gap-2">
+          <AlertCircle className="w-4 h-4 shrink-0" />
+          <span>{tokenNotice}</span>
+        </div>
+      )}
 
       {/* TAB 1: PENDING INBOUND CONSENT REQUESTS */}
       {activeTab === "pending" && (

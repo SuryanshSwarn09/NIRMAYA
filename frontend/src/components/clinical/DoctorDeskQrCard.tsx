@@ -22,7 +22,13 @@ export interface OpdSessionItem {
   expires_at?: string | null;
 }
 
-export function DoctorDeskQrCard({ onActiveChange }: { onActiveChange?: (session: OpdSessionItem | null) => void }) {
+export function DoctorDeskQrCard({
+  onActiveChange,
+  onSessionsChange,
+}: {
+  onActiveChange?: (session: OpdSessionItem | null) => void;
+  onSessionsChange?: (sessions: OpdSessionItem[]) => void;
+}) {
   const [roomLabel, setRoomLabel] = useState("OPD Room 1");
   const [deskCode, setDeskCode] = useState<string | null>(null);
   const [deskSvg, setDeskSvg] = useState("");
@@ -48,6 +54,9 @@ export function DoctorDeskQrCard({ onActiveChange }: { onActiveChange?: (session
         const j = await sesRes.json();
         const list: OpdSessionItem[] = Array.isArray(j.data) ? j.data : [];
         setSessions(list);
+        if (onSessionsChange) {
+          onSessionsChange(list);
+        }
         if (onActiveChange) {
           onActiveChange(list.find((s) => s.status === "in_consultation") || null);
         }
@@ -55,7 +64,7 @@ export function DoctorDeskQrCard({ onActiveChange }: { onActiveChange?: (session
     } catch {
       /* ignore transient poll failure */
     }
-  }, [onActiveChange]);
+  }, [onActiveChange, onSessionsChange]);
 
   useEffect(() => {
     loadState();

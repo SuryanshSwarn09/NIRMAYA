@@ -34,17 +34,17 @@ export interface ChildAbhaIssuedState {
 
 export function ChildAbhaBindingCard() {
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1);
-  const [guardianAadhaar, setGuardianAadhaar] = useState<string>("548190284821");
-  const [guardianConsent, setGuardianConsent] = useState<boolean>(true);
-  const [otpCode, setOtpCode] = useState<string>("123456");
-  const [txnId, setTxnId] = useState<string>("txn-child-abha-mock-9102");
+  const [guardianAadhaar, setGuardianAadhaar] = useState<string>("");
+  const [guardianConsent, setGuardianConsent] = useState<boolean>(false);
+  const [otpCode, setOtpCode] = useState<string>("");
+  const [txnId, setTxnId] = useState<string>("");
 
   // Child details
-  const [childName, setChildName] = useState<string>("Diya Sharma");
+  const [childName, setChildName] = useState<string>("");
   const [childGender, setChildGender] = useState<"MALE" | "FEMALE" | "OTHER">("FEMALE");
-  const [childDob, setChildDob] = useState<string>("2021-04-18");
-  const [preferredHandle, setPreferredHandle] = useState<string>("diya.sharma");
-  const [birthCertId, setBirthCertId] = useState<string>("NDMC-BIRTH-2021-981240");
+  const [childDob, setChildDob] = useState<string>("");
+  const [preferredHandle, setPreferredHandle] = useState<string>("");
+  const [birthCertId, setBirthCertId] = useState<string>("");
   const [digilockerVerified, setDigilockerVerified] = useState<boolean>(false);
   const [digilockerHash, setDigilockerHash] = useState<string>("");
 
@@ -52,53 +52,22 @@ export function ChildAbhaBindingCard() {
   const [issuedResult, setIssuedResult] = useState<ChildAbhaIssuedState | null>(null);
   const [showFhirJson, setShowFhirJson] = useState<boolean>(false);
   const [isLoading, setIsLoading] = useState<boolean>(false);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const handleSendOtp = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      setTxnId(`txn-child-abha-${Date.now().toString().slice(-6)}`);
-      setStep(2);
-    }, 600);
+    setNotice(
+      "Requires live ABDM M1 / UIDAI Aadhaar OTP gateway (disabled in pilot mode). No Aadhaar number was transmitted or stored."
+    );
   };
 
   const handleVerifyDigiLocker = () => {
-    setIsLoading(true);
-    setTimeout(() => {
-      setIsLoading(false);
-      setDigilockerVerified(true);
-      setDigilockerHash("4f910a284c81029481b049182b0412984109481b049182b0412984109481b049");
-    }, 500);
+    setNotice("DigiLocker verification requires live government API credentials (disabled in pilot mode).");
   };
 
   const handleMintChildAbha = (e: React.FormEvent) => {
     e.preventDefault();
-    setIsLoading(true);
-
-    setTimeout(() => {
-      setIsLoading(false);
-      const mintedAbha = `14-${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(1000 + Math.random() * 9000)}`;
-      const result: ChildAbhaIssuedState = {
-        childName,
-        childGender,
-        childDob,
-        childAge: 5,
-        abhaNumber: mintedAbha,
-        abhaAddress: `${preferredHandle.toLowerCase()}@abdm`,
-        patientId: `pat-child-${Date.now().toString().slice(-6)}`,
-        relationshipId: `rel-proxy-child-${Date.now().toString().slice(-4)}`,
-        verificationTier: digilockerVerified
-          ? "DIGILOCKER_BIRTH_CERTIFICATE"
-          : "AADHAAR_DEMOGRAPHIC_EKYC",
-        documentHash:
-          digilockerHash ||
-          "8f12a048c081294801928409182409182b0412984109481b049182b041298410",
-        qrPayload: `ABDM:CHILD:${mintedAbha}:${preferredHandle.toLowerCase()}@abdm`,
-      };
-      setIssuedResult(result);
-      setStep(4);
-    }, 800);
+    setNotice("Child-ABHA issuance requires live ABDM M1 gateway integration (disabled in pilot mode).");
   };
 
   const handleReset = () => {
@@ -107,6 +76,7 @@ export function ChildAbhaBindingCard() {
     setDigilockerHash("");
     setIssuedResult(null);
     setShowFhirJson(false);
+    setNotice(null);
   };
 
   const fhirRelatedPersonSample = issuedResult
@@ -126,20 +96,7 @@ export function ChildAbhaBindingCard() {
                 display: "parent",
               },
             ],
-            text: "Mother (Guardian)",
-          },
-        ],
-        name: [
-          {
-            use: "official",
-            text: "Dr. Priya Sharma",
-          },
-        ],
-        telecom: [
-          {
-            system: "phone",
-            value: "+91-9876543210",
-            use: "mobile",
+            text: "Parent / Legal Guardian",
           },
         ],
         period: {
@@ -151,26 +108,26 @@ export function ChildAbhaBindingCard() {
   return (
     <Card className="border border-[#e5e7eb] bg-[#ffffff] shadow-sm rounded-lg overflow-hidden">
       {/* Header */}
-      <div className="border-b border-[#e5e7eb] p-6 bg-[#ffffff]">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
+      <div className="border-b border-[#e5e7eb] p-5 sm:p-6 bg-[#ffffff]">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2 mb-1">
               <span className="text-xs font-semibold tracking-wider text-[#6b7280] uppercase">
-                ABDM M1 & DPDP Act Sec 9 Integration
+                ABDM M1 &amp; DPDP Act Sec 9 Design
               </span>
-              <Badge variant="abdm">ABDM M1 Certified</Badge>
-              <Badge variant="verified">Parent-Linked Child ABHA</Badge>
+              <Badge variant="pending" size="sm">Sandbox Preview</Badge>
+              <Badge variant="neutral" size="sm">Not Live (Pilot)</Badge>
             </div>
-            <h2 className="text-xl font-semibold text-[#111111] tracking-tight">
-              Child-ABHA Issuance & Demographic Binding
+            <h2 className="text-lg sm:text-xl font-semibold text-[#111111] tracking-tight">
+              Child-ABHA Issuance &amp; Demographic Binding
             </h2>
-            <p className="text-sm text-[#4b5563] mt-0.5">
-              Parent-authorized digital health identity issuance for minor children under 18 years. Cryptographic birth certificate provenance via DigiLocker.
+            <p className="text-xs sm:text-sm text-[#4b5563] mt-0.5">
+              Parent-authorized digital health identity flow for minor children under 18 years (requires live ABDM M1 &amp; DigiLocker integration).
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
-            <Badge variant="neutral">
+          <div className="flex items-center gap-2 shrink-0">
+            <Badge variant="neutral" className="whitespace-nowrap">
               Step {step} of 4:{" "}
               {step === 1 && "Parent Aadhaar OTP"}
               {step === 2 && "Child Demographics"}
@@ -179,6 +136,12 @@ export function ChildAbhaBindingCard() {
             </Badge>
           </div>
         </div>
+        {notice && (
+          <div className="mt-4 p-3 rounded border border-[#fed7aa] bg-[#fff4e5] text-xs text-[#b45309] flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 shrink-0" />
+            <span>{notice}</span>
+          </div>
+        )}
       </div>
 
       <div className="p-6">
@@ -210,11 +173,11 @@ export function ChildAbhaBindingCard() {
                   maxLength={12}
                   value={guardianAadhaar}
                   onChange={(e) => setGuardianAadhaar(e.target.value)}
-                  placeholder="e.g. 548190284821"
+                  placeholder="Enter 12-digit test value only"
                   className="w-full text-xs font-mono px-3 py-2 border border-[#d1d5db] rounded bg-[#ffffff] text-[#111111] focus:outline-none focus:border-[#111111]"
                 />
-                <span className="text-[11px] text-[#6b7280] mt-1 block">
-                  Simulated sandbox Aadhaar for Dr. Priya Sharma (pat-priya-sharma-01).
+                <span className="text-[11px] text-[#b45309] mt-1 block">
+                  Sandbox preview only — do NOT enter a real Aadhaar number.
                 </span>
               </div>
 
@@ -271,10 +234,10 @@ export function ChildAbhaBindingCard() {
                     maxLength={6}
                     value={otpCode}
                     onChange={(e) => setOtpCode(e.target.value)}
-                    placeholder="123456"
+                    placeholder="Enter 6-digit OTP"
                     className="w-full text-xs font-mono px-3 py-2 border border-[#d1d5db] rounded bg-[#ffffff] text-[#111111] focus:outline-none focus:border-[#111111]"
                   />
-                  <span className="text-[10px] text-[#6b7280] mt-0.5 block">Default sandbox OTP: 123456</span>
+                  <span className="text-[10px] text-[#6b7280] mt-0.5 block">Requires live UIDAI OTP gateway</span>
                 </div>
 
                 <div>
@@ -286,7 +249,7 @@ export function ChildAbhaBindingCard() {
                     required
                     value={childName}
                     onChange={(e) => setChildName(e.target.value)}
-                    placeholder="e.g. Diya Sharma"
+                    placeholder="Enter child legal full name"
                     className="w-full text-xs px-3 py-2 border border-[#d1d5db] rounded bg-[#ffffff] text-[#111111] focus:outline-none focus:border-[#111111]"
                   />
                 </div>
@@ -329,7 +292,7 @@ export function ChildAbhaBindingCard() {
                       required
                       value={preferredHandle}
                       onChange={(e) => setPreferredHandle(e.target.value)}
-                      placeholder="diya.sharma"
+                      placeholder="preferred.handle"
                       className="w-full text-xs px-3 py-2 border border-r-0 border-[#d1d5db] rounded-l bg-[#ffffff] text-[#111111] focus:outline-none focus:border-[#111111]"
                     />
                     <span className="px-3 py-2 text-xs bg-[#f3f4f6] text-[#6b7280] border border-l-0 border-[#d1d5db] rounded-r font-mono">
@@ -346,7 +309,7 @@ export function ChildAbhaBindingCard() {
                     type="text"
                     value={birthCertId}
                     onChange={(e) => setBirthCertId(e.target.value)}
-                    placeholder="e.g. NDMC-BIRTH-2021-981240"
+                    placeholder="Enter birth certificate number"
                     className="w-full text-xs px-3 py-2 border border-[#d1d5db] rounded bg-[#ffffff] text-[#111111] focus:outline-none focus:border-[#111111]"
                   />
                 </div>

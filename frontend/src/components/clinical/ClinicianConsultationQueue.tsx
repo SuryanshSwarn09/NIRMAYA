@@ -8,7 +8,7 @@
  * search capabilities, and encounter lifecycle transitions.
  * Conforms to the Cal.com design system tokens (white canvas, subtle borders, high contrast).
  */
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { useOpdQueueWebSocket } from "@/hooks/useOpdQueueWebSocket";
 import { 
   Calendar, 
@@ -53,6 +53,9 @@ export interface QueueAppointment {
 
 interface ClinicianConsultationQueueProps {
   doctorId?: string;
+  facilityId?: string;
+  facilityLabel?: string;
+  liveSessions?: QueueAppointment[];
   selectedAppointmentId?: string;
   onSelectAppointment: (appointment: QueueAppointment) => void;
   onStartConsultation?: (appointment: QueueAppointment) => void;
@@ -64,6 +67,9 @@ export const INITIAL_MOCK_QUEUE: QueueAppointment[] = [];
 
 export function ClinicianConsultationQueue({
   doctorId,
+  facilityId = "",
+  facilityLabel = "",
+  liveSessions,
   selectedAppointmentId = "",
   onSelectAppointment,
   onStartConsultation,
@@ -75,9 +81,24 @@ export function ClinicianConsultationQueue({
   const [statusFilter, setStatusFilter] = useState<"all" | "waiting" | "in_progress" | "completed">("all");
   const [typeFilter, setTypeFilter] = useState<"all" | "teleconsultation" | "in_clinic">("all");
 
+  useEffect(() => {
+    if (!liveSessions) return;
+    setAppointments((prev) => {
+      const merged = new Map<string, QueueAppointment>();
+      for (const s of liveSessions) merged.set(s.id, s);
+      for (const existing of prev) {
+        if (!merged.has(existing.id) && existing.id.startsWith("queue-")) {
+          merged.set(existing.id, existing);
+        }
+      }
+      return Array.from(merged.values());
+    });
+  }, [liveSessions]);
+
   // Real-time WebSocket connection to facility OPD queue stream
   const { isConnected, connectionStatus } = useOpdQueueWebSocket({
-    facilityId: "IN0410000123",
+    facilityId,
+    enabled: Boolean(facilityId),
     onQueueUpdate: (payload) => {
       if (payload && payload.patientName) {
         setAppointments((prev) => {
@@ -221,8 +242,8 @@ export function ClinicianConsultationQueue({
               : "Live Stream Standby"}
           </span>
         </div>
-        <span className="text-[10px] text-[#9CA3AF] font-mono tracking-wider">
-          FACILITY: IN0410000123
+        <span className="text-[10px] text-[#9CA3AF] font-mono tracking-wider truncate max-w-[180px]" title={facilityLabel || facilityId || "No Facility Linked"}>
+          {facilityLabel || facilityId || "No Facility Linked"}
         </span>
       </div>
 
@@ -297,7 +318,7 @@ export function ClinicianConsultationQueue({
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search patient name, ABHA ID (e.g. 91-8472...), reason..."
+            placeholder="Search patient name, ABHA ID, reason..."
             className="w-full pl-9 pr-3 py-1.5 rounded-[6px] border border-[#d1d5db] bg-white text-xs text-[#111827] placeholder-[#9CA3AF] focus:outline-none focus:border-[#0b4d8c]"
           />
         </div>

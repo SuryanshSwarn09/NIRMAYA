@@ -30,7 +30,7 @@ export interface UseOpdQueueWebSocketResult {
  * - Cal.com-compliant connection status telemetry
  */
 export function useOpdQueueWebSocket({
-  facilityId = "IN0410000123",
+  facilityId = "",
   token,
   onQueueUpdate,
   onQueueCalled,
@@ -54,7 +54,8 @@ export function useOpdQueueWebSocket({
   onQueueCalledRef.current = onQueueCalled;
 
   const connect = useCallback(() => {
-    if (!enabled || typeof window === "undefined") {
+    if (!enabled || !facilityId || typeof window === "undefined") {
+      setConnectionStatus("DISCONNECTED");
       return;
     }
 

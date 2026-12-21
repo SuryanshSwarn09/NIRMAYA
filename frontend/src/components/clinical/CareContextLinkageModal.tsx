@@ -31,8 +31,8 @@ export interface CareContextLinkageModalProps {
 export function CareContextLinkageModal({
   isOpen,
   onClose,
-  initialPatientId = "arun.patel@abdm",
-  initialPatientName = "Arun Patel",
+  initialPatientId = "",
+  initialPatientName = "",
 }: CareContextLinkageModalProps) {
   // Wizard steps: 1 = Init, 2 = Verify OTP, 3 = Confirmed
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -46,8 +46,8 @@ export function CareContextLinkageModal({
   // Step 2 Challenge state
   const [linkRefNumber, setLinkRefNumber] = useState<string>("");
   const [transactionId, setTransactionId] = useState<string>("");
-  const [communicationHint, setCommunicationHint] = useState<string>("+91 ******3210");
-  const [sandboxOtp, setSandboxOtp] = useState<string>("123456");
+  const [communicationHint, setCommunicationHint] = useState<string>("");
+  const [sandboxOtp, setSandboxOtp] = useState<string>("");
   const [otpInput, setOtpInput] = useState<string>("");
   const [attemptsLeft, setAttemptsLeft] = useState<number>(3);
   const [verifyLoading, setVerifyLoading] = useState<boolean>(false);
@@ -60,13 +60,6 @@ export function CareContextLinkageModal({
   const [copied, setCopied] = useState(false);
 
   if (!isOpen) return null;
-
-  // Preset demo patients
-  const demoPatients = [
-    { id: "arun.patel@abdm", name: "Arun Patel", abha: "91-1029-3847-5610" },
-    { id: "priya.sharma@abdm", name: "Priya Sharma", abha: "91-4521-8830-1092" },
-    { id: "kavita.rao@abdm", name: "Kavita Rao", abha: "91-8840-2219-5561" },
-  ];
 
   const handleInitLink = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -84,7 +77,11 @@ export function CareContextLinkageModal({
       });
 
       if (!res.ok) {
-        throw new Error(`Server returned HTTP ${res.status}`);
+        throw new Error(
+          res.status === 503
+            ? "ABDM live gateway is disabled in pilot mode (ABDM_LIVE_ENABLED=false)."
+            : `Server returned HTTP ${res.status}`
+        );
       }
 
       const body = await res.json();
@@ -97,8 +94,8 @@ export function CareContextLinkageModal({
 
       setLinkRefNumber(data.link_ref_number);
       setTransactionId(data.transaction_id);
-      setCommunicationHint(data.communication_hint);
-      setSandboxOtp(data.otp_sandbox_hint || "123456");
+      setCommunicationHint(data.communication_hint || "");
+      setSandboxOtp(data.otp_sandbox_hint || "");
       setAttemptsLeft(3);
       setStep(2);
     } catch (err: unknown) {
@@ -130,7 +127,11 @@ export function CareContextLinkageModal({
       });
 
       if (!res.ok) {
-        throw new Error(`Server returned HTTP ${res.status}`);
+        throw new Error(
+          res.status === 503
+            ? "ABDM live gateway is disabled in pilot mode (ABDM_LIVE_ENABLED=false)."
+            : `Server returned HTTP ${res.status}`
+        );
       }
 
       const body = await res.json();
@@ -180,10 +181,10 @@ export function CareContextLinkageModal({
             </div>
             <div>
               <h3 className="text-sm font-semibold text-[#111827]">
-                ABDM Care Context Linkage Simulator
+                ABDM Care Context Linkage (Sandbox Preview)
               </h3>
               <p className="text-xs text-[#6b7280]">
-                ABDM Milestone 2 (HIP Record Linkage & DIRECT OTP Verification)
+                Disabled in pilot mode unless ABDM_LIVE_ENABLED=true
               </p>
             </div>
           </div>
@@ -251,36 +252,13 @@ export function CareContextLinkageModal({
                     type="text"
                     value={patientIdentifier}
                     onChange={(e) => setPatientIdentifier(e.target.value)}
-                    placeholder="e.g. arun.patel@abdm or 91-1029-3847-5610"
+                    placeholder="Enter ABHA address or 14-digit ABHA number"
                     required
                     className="w-full px-3 py-2 text-xs border border-[#e5e7eb] rounded-[6px] focus:outline-none focus:ring-1 focus:ring-[#111827] bg-[#ffffff] font-mono text-[#111827]"
                   />
                   <div className="absolute right-2.5 top-2.5 text-[#9ca3af]">
                     <User className="w-3.5 h-3.5" />
                   </div>
-                </div>
-              </div>
-
-              {/* Demo quick selection */}
-              <div>
-                <span className="text-[11px] text-[#6b7280] block mb-1.5 font-medium">
-                  Pre-configured Sandbox Profiles:
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {demoPatients.map((dp) => (
-                    <button
-                      key={dp.id}
-                      type="button"
-                      onClick={() => setPatientIdentifier(dp.id)}
-                      className={`px-2 py-1 rounded-[6px] border text-[11px] transition-colors ${
-                        patientIdentifier === dp.id
-                          ? "bg-[#111827] text-[#ffffff] border-[#111827]"
-                          : "bg-[#ffffff] text-[#374151] border-[#e5e7eb] hover:bg-[#f9fafb]"
-                      }`}
-                    >
-                      {dp.name} ({dp.id})
-                    </button>
-                  ))}
                 </div>
               </div>
 

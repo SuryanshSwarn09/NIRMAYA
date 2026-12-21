@@ -92,11 +92,22 @@ export function PatientDemographicBanner({
         
         {/* Left: Patient Avatar & Core Demographics */}
         <div className="flex items-start sm:items-center gap-3.5">
-          <div className="h-12 w-12 rounded-full bg-[#0b4d8c] text-white flex items-center justify-center font-bold text-base shrink-0 shadow-xs">
-            {patient.name
-              .split(" ")
-              .map((n) => n[0])
-              .join("")}
+          <div
+            className={`h-12 w-12 rounded-full flex items-center justify-center font-bold text-base shrink-0 shadow-xs ${
+              patient.id ? "bg-[#0b4d8c] text-white" : "bg-[#f3f4f6] text-[#6b7280] border border-[#e5e7eb]"
+            }`}
+          >
+            {patient.id ? (
+              patient.name
+                .split(" ")
+                .filter(Boolean)
+                .map((n) => n[0])
+                .join("")
+                .slice(0, 2)
+                .toUpperCase()
+            ) : (
+              <User className="h-5 w-5" />
+            )}
           </div>
 
           <div className="space-y-1">
@@ -127,22 +138,30 @@ export function PatientDemographicBanner({
 
             {/* ABHA & National Identity */}
             <div className="flex items-center gap-2 flex-wrap text-xs text-[#6B7280]">
-              <span className="inline-flex items-center gap-1 font-mono text-[#0b4d8c] bg-[#f0f6ff] px-2 py-0.5 rounded border border-[#0b4d8c]/20 font-semibold">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#046a38]" />
-                ABHA: {patient.abhaNumber}
-                <button
-                  type="button"
-                  onClick={handleCopyAbha}
-                  title="Copy ABHA ID"
-                  className="ml-1 hover:text-[#0b4d8c] cursor-pointer"
-                >
-                  {copiedAbha ? <Check className="h-3 w-3 text-[#046a38]" /> : <Copy className="h-3 w-3" />}
-                </button>
-              </span>
+              {patient.abhaNumber ? (
+                <span className="inline-flex items-center gap-1 font-mono text-[#0b4d8c] bg-[#f0f6ff] px-2 py-0.5 rounded border border-[#0b4d8c]/20 font-semibold">
+                  <ShieldCheck className="h-3.5 w-3.5 text-[#046a38]" />
+                  ABHA: {patient.abhaNumber}
+                  <button
+                    type="button"
+                    onClick={handleCopyAbha}
+                    title="Copy ABHA ID"
+                    className="ml-1 hover:text-[#0b4d8c] cursor-pointer"
+                  >
+                    {copiedAbha ? <Check className="h-3 w-3 text-[#046a38]" /> : <Copy className="h-3 w-3" />}
+                  </button>
+                </span>
+              ) : patient.id ? (
+                <span className="text-[11px] text-[#6b7280]">No ABHA linked</span>
+              ) : (
+                <span className="text-[11px] text-[#6b7280]">Select a patient from the queue or confirm a QR check-in</span>
+              )}
 
-              <span className="font-mono text-[#4B5563]">
-                {patient.abhaAddress}
-              </span>
+              {patient.abhaAddress && (
+                <span className="font-mono text-[#4B5563]">
+                  {patient.abhaAddress}
+                </span>
+              )}
 
               {patient.phone && (
                 <span className="text-[#6B7280] hidden sm:inline">
@@ -302,12 +321,12 @@ export function PatientDemographicBanner({
               <div className="flex items-center justify-between text-xs">
                 <span className="text-[#6B7280]">Active Prescriptions:</span>
                 <span className="font-bold text-[#111827]">
-                  {patient.activeMedicationsCount ?? 2} Formularies
+                  {patient.id ? `${patient.activeMedicationsCount ?? 0} Active` : "—"}
                 </span>
               </div>
               <div className="flex items-center justify-between text-xs">
                 <span className="text-[#6B7280]">ABDM CareContexts:</span>
-                <span className="font-bold text-[#059669]">Linked & Verified</span>
+                <span className="font-medium text-[#6B7280]">Not linked (Pilot)</span>
               </div>
               {onLaunchTelemedicine && (
                 <button

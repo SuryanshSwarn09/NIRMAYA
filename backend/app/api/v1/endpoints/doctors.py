@@ -4,6 +4,7 @@ from fastapi import APIRouter, Body, Depends, Query, status
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.dependencies import (
     get_current_user,
+    require_doctor,
     verify_doctor_modification_access,
 )
 from app.core.exceptions import (
@@ -160,6 +161,27 @@ async def get_doctor_by_reg_number(
 
     return APIResponse(
         message="Doctor profile resolved via registration license successfully",
+        data=DoctorProfileResponse.model_validate(doctor),
+    )
+
+
+@router.get(
+    "/me",
+    response_model=APIResponse[DoctorProfileResponse],
+    summary="Retrieve authenticated doctor's own clinical profile",
+    description="Returns the signed-in doctor's registration number, medical council, specialty, qualifications, and HPR handle.",
+)
+async def get_my_doctor_profile(
+    current_user: User = Depends(require_doctor),
+    db: AsyncSession = Depends(get_db),
+) -> APIResponse[DoctorProfileResponse]:
+    """Fetch the authenticated doctor's own DoctorProfile."""
+    doctor = await doctor_service.get_doctor_by_user_id(db, current_user.id)
+    if not doctor:
+        raise EntityNotFoundException(entity_name="DoctorProfile", entity_id=current_user.id)
+
+    return APIResponse(
+        message="Doctor profile retrieved successfully",
         data=DoctorProfileResponse.model_validate(doctor),
     )
 

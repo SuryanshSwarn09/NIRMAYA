@@ -1,11 +1,11 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Button, Badge, Card, CardTitle, CardDescription } from "@/components/ui";
 import { useAuth } from "@/context/AuthContext";
-import { DoctorDeskQrCard } from "@/components/clinical/DoctorDeskQrCard";
+import { DoctorDeskQrCard, OpdSessionItem } from "@/components/clinical/DoctorDeskQrCard";
 import { DoctorOnboardingChecklist } from "@/components/clinical/DoctorOnboardingChecklist";
 import { DoctorMyClinicCard } from "@/components/clinical/DoctorMyClinicCard";
 import { 
@@ -59,6 +59,20 @@ import { useClinicalNotificationsWebSocket } from "@/hooks/useClinicalNotificati
 import { TelemedicineReadinessModal } from "@/components/patient";
 import { SoapNote } from "@/lib/api";
 
+interface DoctorProfileData {
+  hpr_id?: string | null;
+  registration_number?: string | null;
+  medical_council?: string | null;
+  specialty?: string | null;
+  hospital_affiliation?: string | null;
+}
+
+interface ClinicSummary {
+  id: string;
+  name: string;
+  is_verified?: boolean;
+}
+
 const EMPTY_PATIENT: PatientDemographics = {
   id: "",
   name: "No patient selected",
@@ -70,23 +84,71 @@ const EMPTY_PATIENT: PatientDemographics = {
   recentEncountersCount: 0,
 };
 
-const PATIENT_PROFILES: Record<string, PatientDemographics> = {};
-
 export default function DoctorEMRPage() {
   const { user } = useAuth();
   const doctorId = user?.id || "";
   const doctorName = user?.fullName || "Clinician";
 
+  const [doctorProfile, setDoctorProfile] = useState<DoctorProfileData | null>(null);
+  const [clinic, setClinic] = useState<ClinicSummary | null>(null);
+  const [liveSessions, setLiveSessions] = useState<QueueAppointment[]>([]);
+
   const [workspaceMode, setWorkspaceMode] = useState<"express_opd" | "specialist_vault" | "my_clinic">("express_opd");
   const [activeTab, setActiveTab] = useState<ClinicalTabType>("queue");
   const [selectedAppointment, setSelectedAppointment] = useState<QueueAppointment | null>(null);
-  const [selectedPatientName, setSelectedPatientName] = useState<string>("");
   const [isTelemedicineModalOpen, setIsTelemedicineModalOpen] = useState(false);
   const [signedNotes, setSignedNotes] = useState<Record<string, SoapNote>>({});
   const [noteAttestationSuccess, setNoteAttestationSuccess] = useState<string | null>(null);
   const [prescriptionSuccess, setPrescriptionSuccess] = useState<string | null>(null);
   const [isAlertsDrawerOpen, setIsAlertsDrawerOpen] = useState(false);
   const [isBtgModalOpen, setIsBtgModalOpen] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const loadMetadata = async () => {
+      try {
+        const [docRes, facRes] = await Promise.all([
+          fetch("/api/v1/doctors/me", { credentials: "include" }),
+          fetch("/api/v1/facilities/my", { credentials: "include" }),
+        ]);
+        if (!active) return;
+        if (docRes.ok) {
+          const docJson = await docRes.json();
+          if (docJson?.data) setDoctorProfile(docJson.data);
+        }
+        if (facRes.ok) {
+          const facJson = await facRes.json();
+          if (facJson?.data?.facility) setClinic(facJson.data.facility);
+        }
+      } catch {
+        // Leave unset on transient network failure; UI renders honest empty states.
+      }
+    };
+    if (doctorId) loadMetadata();
+    return () => {
+      active = false;
+    };
+  }, [doctorId]);
+
+  const handleSessionsChange = useCallback((sessions: OpdSessionItem[]) => {
+    const mapped: QueueAppointment[] = sessions.map((s) => ({
+      id: s.id,
+      patientId: s.patient_id,
+      patientName: s.patient_name,
+      patientAbha: s.patient_abha || "",
+      scheduledTime: s.room_label || "Walk-in",
+      scheduledDate: "Today",
+      appointmentType: "routine_checkup",
+      status:
+        s.status === "in_consultation"
+          ? "in_progress"
+          : s.status === "completed"
+          ? "completed"
+          : "confirmed",
+      reason: s.queue_token_no ? `OPD QR Check-In • Token #${s.queue_token_no}` : "OPD QR Check-In",
+    }));
+    setLiveSessions(mapped);
+  }, []);
 
   const {
     alerts,
@@ -116,6 +178,7 @@ export default function DoctorEMRPage() {
         "4": "diagnostics",
         "5": "problems",
         "6": "vitals",
+        "7": "sandbox_preview",
       };
 
       if (e.altKey && tabMap[e.key]) {
@@ -131,26 +194,35 @@ export default function DoctorEMRPage() {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
-  // Active patient profile derived from selected appointment or selected name
-  const activePatient: PatientDemographics =
-    PATIENT_PROFILES[selectedPatientName] || EMPTY_PATIENT;
+  // Active patient profile derived from the selected queue appointment
+  const activePatient: PatientDemographics = selectedAppointment
+    ? {
+        id: selectedAppointment.patientId,
+        name: selectedAppointment.patientName,
+        abhaNumber: selectedAppointment.patientAbha || "",
+        abhaAddress: "",
+        phone: selectedAppointment.patientPhone,
+        primaryConditions: [],
+        allergies: [],
+        latestVitals: selectedAppointment.vitalsSummary,
+        activeMedicationsCount: 0,
+        recentEncountersCount: 0,
+      }
+    : EMPTY_PATIENT;
 
   const isTelemed = selectedAppointment?.appointmentType === "teleconsultation";
 
   const handleSelectAppointment = (appt: QueueAppointment) => {
     setSelectedAppointment(appt);
-    setSelectedPatientName(appt.patientName);
   };
 
   const handleStartConsultation = (appt: QueueAppointment) => {
     setSelectedAppointment(appt);
-    setSelectedPatientName(appt.patientName);
   };
 
   const handleLaunchTelemedicine = (appt?: QueueAppointment) => {
     if (appt) {
       setSelectedAppointment(appt);
-      setSelectedPatientName(appt.patientName);
     }
     setIsTelemedicineModalOpen(true);
   };
@@ -176,21 +248,32 @@ export default function DoctorEMRPage() {
             <Image src="/logo.png" alt="NIRMAYA" width={32} height={32} className="rounded-full" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#111827]">
                 {doctorName}
               </h1>
-              <Badge variant="verified">HPR Verified</Badge>
-              <Badge variant="emerald" size="sm">MCI Registered</Badge>
+              {user?.isVerified ? (
+                <Badge variant="verified" size="sm">Verified</Badge>
+              ) : (
+                <Badge variant="pending" size="sm">Unverified Pilot Account</Badge>
+              )}
+              {doctorProfile?.hpr_id && (
+                <Badge variant="abdm" size="sm">HPR Linked</Badge>
+              )}
+              {doctorProfile?.registration_number && (
+                <Badge variant="neutral" size="sm">Reg: {doctorProfile.registration_number}</Badge>
+              )}
             </div>
             <p className="text-xs text-[#6b7280]">
-              {user?.hprId ? (
+              {doctorProfile?.hpr_id ? (
                 <>
                   Independent Clinician Portal (Pilot) • HPR:{" "}
-                  <span className="font-mono text-[#111827]">{user.hprId}</span>
+                  <span className="font-mono text-[#111827]">{doctorProfile.hpr_id}</span>
                 </>
               ) : (
-                "Independent Clinician Portal (Pilot)"
+                clinic?.name
+                  ? `Independent Clinician Portal (Pilot) • ${clinic.name}`
+                  : "Independent Clinician Portal (Pilot)"
               )}
             </p>
           </div>
@@ -222,7 +305,7 @@ export default function DoctorEMRPage() {
 
       {/* Dual-Mode OPD QR Check-In & Mutual Consultation Handshake */}
       <DoctorOnboardingChecklist />
-      <DoctorDeskQrCard />
+      <DoctorDeskQrCard onSessionsChange={handleSessionsChange} />
 
       {/* Dual Workspace Mode Switcher: Express 45s OPD Console vs Specialist EMR Vault */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-gray-200 bg-gray-50/70 p-3">
@@ -285,8 +368,8 @@ export default function DoctorEMRPage() {
         <ExpressOpdConsole
           doctorId={doctorId}
           doctorName={doctorName}
-          doctorHpr="ananya.sharma@hpr.abdm"
-          facilityId="aiims-delhi-01"
+          doctorHpr={doctorProfile?.hpr_id || ""}
+          facilityId={clinic?.id || ""}
           onSwitchToSpecialistVault={() => setWorkspaceMode("specialist_vault")}
         />
       ) : (
@@ -358,8 +441,8 @@ export default function DoctorEMRPage() {
             patientName={activePatient.name}
             doctorId={doctorId}
             doctorName={doctorName}
-            doctorSpecialty="Consultant Physician / Cardiology"
-            doctorRegNumber="MCI-2015-84920"
+            doctorSpecialty={doctorProfile?.specialty || ""}
+            doctorRegNumber={doctorProfile?.registration_number || ""}
             encounterId={selectedAppointment?.id}
             initialNote={signedNotes[activePatient.id]}
             prefilledVitals={activePatient.latestVitals}
@@ -421,8 +504,8 @@ export default function DoctorEMRPage() {
             patientName={activePatient.name}
             doctorId={doctorId}
             doctorName={doctorName}
-            doctorSpecialty="Consultant Physician / Cardiology"
-            doctorRegNumber="MCI-2015-84920"
+            doctorSpecialty={doctorProfile?.specialty || ""}
+            doctorRegNumber={doctorProfile?.registration_number || ""}
             encounterId={selectedAppointment?.id}
             onPrescriptionSigned={() => {
               setPrescriptionSuccess(
@@ -432,11 +515,38 @@ export default function DoctorEMRPage() {
             }}
           />
         </div>
+      ) : activeTab === "sandbox_preview" ? (
+        <div className="animate-fade-in space-y-5">
+          <div className="rounded-[8px] border border-amber-300 bg-amber-50 p-4 text-xs text-amber-950 space-y-1">
+            <div className="flex flex-wrap items-center gap-2 font-semibold">
+              <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0" />
+              <span>ABDM &amp; Family Proxy — Sandbox Preview (Not Live / Not Persisted)</span>
+            </div>
+            <p className="text-amber-900 leading-relaxed">
+              Live ABDM Gateway exchange is disabled in pilot mode (<code className="font-mono">ABDM_LIVE_ENABLED=false</code>), and the DPDP Section 9 Family Proxy modules below are UI previews without PostgreSQL persistence. Do <strong>not</strong> enter real patient Aadhaar numbers or PHI.
+            </p>
+          </div>
+
+          <HprOnboardingCard
+            doctorId={doctorId}
+            doctorName={user?.fullName || "Clinician"}
+            initialHprId={doctorProfile?.hpr_id || ""}
+            initialCouncilName={doctorProfile?.medical_council || ""}
+            initialRegistrationNumber={doctorProfile?.registration_number || ""}
+            initialSpecialty={doctorProfile?.specialty || ""}
+          />
+          <AbdmGatewayStatusCard />
+          <HipBridgeConsoleCard />
+          <FamilyProxyRelationshipCard />
+          <ChildAbhaBindingCard />
+          <GuardianConsentDelegationCard />
+          <MultiGuardianConflictResolutionCard />
+        </div>
       ) : (
         /* ========================================================================
-           ACTIVE CONSULTATION QUEUE & EMR INTERFACE (Day 36 Milestone 08-01)
+           ACTIVE CONSULTATION QUEUE & EMR INTERFACE
            ======================================================================== */
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fade-in">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 animate-fade-in items-start">
           
           {/* Left Column (5 Cols): Real-time Clinician Consultation Queue */}
           <div className="lg:col-span-5 space-y-4">
@@ -447,12 +557,15 @@ export default function DoctorEMRPage() {
                   <CardTitle className="text-base">Consultation Queue</CardTitle>
                 </div>
                 <Badge variant="default" size="sm">
-                  {selectedAppointment ? "1 Active" : "0 Encounters"}
+                  {liveSessions.length} {liveSessions.length === 1 ? "Encounter" : "Encounters"}
                 </Badge>
               </div>
 
               <ClinicianConsultationQueue
                 doctorId={doctorId}
+                facilityId={clinic?.id || ""}
+                facilityLabel={clinic?.name || ""}
+                liveSessions={liveSessions}
                 selectedAppointmentId={selectedAppointment?.id}
                 onSelectAppointment={handleSelectAppointment}
                 onStartConsultation={handleStartConsultation}
@@ -476,44 +589,15 @@ export default function DoctorEMRPage() {
                 </button>
               </div>
             </div>
-
-            {/* Healthcare Professional Registry (HPR) Onboarding & Verification (Day 44) */}
-            <HprOnboardingCard
-              doctorId={doctorId}
-              doctorName={user?.fullName || "Clinician"}
-              initialHprId={user?.hprId || ""}
-            />
           </div>
 
           {/* Right Column (7 Cols): Active Encounter Cockpit & Quick Documentation Actions */}
           <div className="lg:col-span-7 space-y-5">
-            {/* ABDM National Gateway Interoperability Status */}
-            <AbdmGatewayStatusCard />
-
-            {/* ABDM Milestone 2 HIP Bridge Service & Inbound Webhook Telemetry */}
-            <HipBridgeConsoleCard />
-
-            {/* Dependent & Family Health Proxy Manager (DPDP Act 2023 Sec 9 Compliance) */}
-            <FamilyProxyRelationshipCard />
-
-            {/* ABDM Child-ABHA Issuance & Demographic Binding (ABDM M1 & DPDP Act Sec 9) */}
-            <ChildAbhaBindingCard />
-
-            {/* Guardian Consent Delegation & Scoped Token Interceptor (ABDM M3 & DPDP Act Sec 9) */}
-            <GuardianConsentDelegationCard />
-
-            {/* Multi-Guardian Concurrency & Conflict Resolution Engine (DPDP Act Sec 9 & GWA 1890) */}
-            <MultiGuardianConflictResolutionCard />
-
-
-
-
-
             {/* 1. Active Encounter Header Card */}
             <Card variant="mockup" className="p-5 space-y-4">
-              <div className="flex items-start justify-between pb-3 border-b border-[#E5E7EB] gap-3">
+              <div className="flex items-start justify-between pb-3 border-b border-[#E5E7EB] gap-3 flex-wrap">
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <CardTitle className="text-lg">
                       Encounter: {selectedAppointment?.patientName || activePatient.name}
                     </CardTitle>
@@ -527,14 +611,20 @@ export default function DoctorEMRPage() {
                         <CheckCircle2 className="h-3 w-3 text-[#059669]" />
                         Completed
                       </span>
-                    ) : (
+                    ) : selectedAppointment ? (
                       <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#D97706] bg-[#FEF3C7] px-2 py-0.5 rounded-md">
                         Waiting in Queue
+                      </span>
+                    ) : (
+                      <span className="inline-flex items-center gap-1 text-xs font-semibold text-[#6B7280] bg-[#F3F4F6] px-2 py-0.5 rounded-md">
+                        Idle
                       </span>
                     )}
                   </div>
                   <CardDescription className="mt-0.5">
-                    {selectedAppointment?.scheduledDate || "Today"} • {selectedAppointment?.scheduledTime || "10:15 AM"} • {isTelemed ? "Teleconsultation (WebRTC Video)" : "In-Clinic Visit"}
+                    {selectedAppointment
+                      ? `${selectedAppointment.scheduledDate} • ${selectedAppointment.scheduledTime} • ${isTelemed ? "Teleconsultation (WebRTC Video)" : "In-Clinic Visit"}`
+                      : "No active encounter"}
                   </CardDescription>
                 </div>
 
@@ -556,7 +646,7 @@ export default function DoctorEMRPage() {
                   Chief Complaint / Encounter Reason:
                 </span>
                 <p className="text-[#4B5563]">
-                  {selectedAppointment?.reason || "Quarterly cardiovascular review and blood pressure evaluation."}
+                  {selectedAppointment?.reason || "No patient selected. Choose an encounter from the queue or confirm a QR check-in."}
                 </p>
               </div>
 
@@ -665,60 +755,60 @@ export default function DoctorEMRPage() {
                   <div className="p-2.5 rounded-lg bg-[#F9FAFB] border border-[#E5E7EB]">
                     <span className="text-[10px] text-[#6B7280] block">Blood Pressure</span>
                     <span className="font-bold text-[#111827]">
-                      {activePatient.latestVitals?.bp || "138/88 mmHg"}
+                      {activePatient.latestVitals?.bp || "—"}
                     </span>
-                    <span className="text-[9px] uppercase font-bold text-[#DC2626] block">
-                      AHA Stage 1
+                    <span className="text-[9px] uppercase font-medium text-[#6B7280] block">
+                      {activePatient.latestVitals?.bp ? "Recorded" : "No vitals recorded"}
                     </span>
                   </div>
 
                   <div className="p-2.5 rounded-lg bg-[#F9FAFB] border border-[#E5E7EB]">
                     <span className="text-[10px] text-[#6B7280] block">Heart Rate</span>
                     <span className="font-bold text-[#111827]">
-                      {activePatient.latestVitals?.hr || "74 bpm"}
+                      {activePatient.latestVitals?.hr || "—"}
                     </span>
-                    <span className="text-[9px] uppercase font-bold text-[#059669] block">
-                      Normal Sinus
+                    <span className="text-[9px] uppercase font-medium text-[#6B7280] block">
+                      {activePatient.latestVitals?.hr ? "Recorded" : "No vitals recorded"}
                     </span>
                   </div>
 
                   <div className="p-2.5 rounded-lg bg-[#F9FAFB] border border-[#E5E7EB]">
                     <span className="text-[10px] text-[#6B7280] block">Oxygen (SpO2)</span>
-                    <span className="font-bold text-[#059669]">
-                      {activePatient.latestVitals?.spo2 || "98%"}
+                    <span className="font-bold text-[#111827]">
+                      {activePatient.latestVitals?.spo2 || "—"}
                     </span>
-                    <span className="text-[9px] uppercase font-bold text-[#059669] block">
-                      Optimal
+                    <span className="text-[9px] uppercase font-medium text-[#6B7280] block">
+                      {activePatient.latestVitals?.spo2 ? "Recorded" : "No vitals recorded"}
                     </span>
                   </div>
 
                   <div className="p-2.5 rounded-lg bg-[#F9FAFB] border border-[#E5E7EB]">
                     <span className="text-[10px] text-[#6B7280] block">Body Mass Index</span>
                     <span className="font-bold text-[#111827]">
-                      {activePatient.latestVitals?.bmi || "24.2 kg/m²"}
+                      {activePatient.latestVitals?.bmi || "—"}
                     </span>
-                    <span className="text-[9px] uppercase font-bold text-[#059669] block">
-                      Normal BMI
+                    <span className="text-[9px] uppercase font-medium text-[#6B7280] block">
+                      {activePatient.latestVitals?.bmi ? "Recorded" : "No vitals recorded"}
                     </span>
                   </div>
                 </div>
               </div>
             </Card>
 
-            {/* 2. ABDM Interoperability & Security Assurance */}
-            <div className="p-4 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] text-xs flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <ShieldCheck className="h-5 w-5 text-[#059669] shrink-0" />
+            {/* 2. Pilot Clinical Session Notice */}
+            <div className="p-4 rounded-xl border border-[#e5e7eb] bg-[#f9fafb] text-xs flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <ShieldCheck className="h-5 w-5 text-[#4b5563] shrink-0" />
                 <div>
-                  <div className="font-bold text-[#065F46]">
-                    ABDM Health Information Provider (HIP) Session Active
+                  <div className="font-bold text-[#111827]">
+                    Pilot Clinical Session • ABDM Integration Pending
                   </div>
-                  <div className="text-[11px] text-[#047857]">
-                    All encounters, SOAP narratives, and diagnostic orders are cryptographically signed and linkable to patient ABHA CareContexts.
+                  <div className="text-[11px] text-[#6b7280]">
+                    Encounters and prescriptions are stored in the pilot PostgreSQL database. External ABDM CareContext linkage is currently disabled.
                   </div>
                 </div>
               </div>
-              <Badge variant="abdm" size="sm">NRCeS Compliant</Badge>
+              <Badge variant="default" size="sm">Pilot Mode</Badge>
             </div>
 
           </div>
@@ -734,9 +824,13 @@ export default function DoctorEMRPage() {
         isOpen={isTelemedicineModalOpen}
         onClose={() => setIsTelemedicineModalOpen(false)}
         doctorName={doctorName}
-        doctorSpecialty="Chief Cardiologist, AIIMS"
-        appointmentTime={`${selectedAppointment?.scheduledDate || "Today"}, ${selectedAppointment?.scheduledTime || "10:15 AM"}`}
-        roomToken={`nirmaya-webrtc-${selectedAppointment?.id || "telemed-01"}`}
+        doctorSpecialty={doctorProfile?.specialty || ""}
+        appointmentTime={
+          selectedAppointment
+            ? `${selectedAppointment.scheduledDate}, ${selectedAppointment.scheduledTime}`
+            : "Unscheduled"
+        }
+        roomToken={`nirmaya-webrtc-${selectedAppointment?.id || "pending"}`}
         onJoinRoom={() => {
           setIsTelemedicineModalOpen(false);
           setActiveTab("soap");
@@ -761,9 +855,9 @@ export default function DoctorEMRPage() {
         patientName={activePatient.name}
         patientAbha={activePatient.abhaNumber || ""}
         doctorId={doctorId}
-        doctorHpr={user?.hprId || ""}
+        doctorHpr={doctorProfile?.hpr_id || ""}
         doctorName={doctorName}
-        facilityId=""
+        facilityId={clinic?.id || ""}
       />
 
     </div>

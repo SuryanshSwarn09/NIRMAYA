@@ -215,3 +215,28 @@ updated: 2026-11-08T01:10:00Z
 **Verification**:
 - `alembic upgrade head` passes through `0017_feedback_reports`; `29/29` CI pytest checks pass; `tsc --noEmit` passes (`0` errors); `next build` passes (`18/18` static pages)
 
+---
+
+> **Note:** Phases 17–20 (`4f53da3`, `6899c70`, `0119311`, `8787b12`, `0c12b88`) are complete and documented in `docs/pilot/` (`0018`–`0021`).
+
+### Phase 21: Specialist EMR Vault Cleanup, Honest States & Sandbox Preview Tab
+**Status:** ✅ Complete
+**Objective:** Move all 7 ABDM/Family-Proxy/HPR preview cards into a dedicated full-width `"ABDM & Proxy"` (Sandbox Preview) tab inside `/doctor`, fix all horizontal overflows & cramped headers, sync live `/api/v1/opd/sessions/active` check-ins into `Consultation Queue`, fix `PatientDemographicBanner` empty states, replace every fake default clinical datum / hardcoded fictional dataset / unconditional certification badge with honest live data or empty states, and add a minimal read-only `GET /api/v1/doctors/me` endpoint (zero DB migration).
+**Depends on**: Phase 20
+
+**Tasks**:
+- [x] Add minimal read-only `GET /api/v1/doctors/me` in `backend/app/api/v1/endpoints/doctors.py` (no schema/migration change)
+- [x] Add `"sandbox_preview"` tab to `ClinicalQuickActionRail.tsx` and move all 7 ABDM/Family-Proxy/HPR cards out of the narrow `lg:col-span-7` Consultation Queue column into a full-width Sandbox Preview banner + vertical stack
+- [x] Sync live DB-backed `/api/v1/opd/sessions/active` rows from `DoctorDeskQrCard.tsx` into `ClinicianConsultationQueue.tsx` and fix `activePatient` derivation (`activePatient.id`) in `doctor/page.tsx`
+- [x] Fix `PatientDemographicBanner.tsx` empty states (`Nps` avatar, empty `ABHA:` copy button, `?? 2` meds fallback, false `"Linked & Verified"` text)
+- [x] Wire live `DoctorProfile` + `GET /api/v1/facilities/my` into `doctor/page.tsx` and `ClinicianConsultationQueue.tsx`; remove hardcoded `IN0410000123`, `MCI-2015-84920`, `ananya.sharma@hpr.abdm`, `aiims-delhi-01`, `Chief Cardiologist, AIIMS`, unconditional `HPR Verified`/`MCI Registered`/`NRCeS Compliant` badges, and fake `138/88` empty-encounter vitals
+- [x] Strip all hardcoded simulated arrays, fake names/hospitals/Aadhaar/JWTs/hashes, false `"Certified"` badges, and silent fake-success fallbacks + fix responsive overflow/wrapping across all 7 Sandbox Preview cards + `CareContextLinkageModal.tsx` & `PatientDiscoverySimulatorModal.tsx` (also keeping `/admin`'s `AbdmGatewayStatusCard` clean)
+- [x] Verify with `pytest` (`22/22` passed incl. `GET /api/v1/doctors/me`), `tsc --noEmit` (`0` errors), `next build` (`18/18` static pages), and grep audit
+
+**Verification**:
+- `pytest`: `22 passed in 80.30s` (`test_doctors_me.py`, `test_manual_auth_and_pharmacy.py`, `test_opd_qr_handshake.py`, `test_phase17_tiered_admins.py`, `test_migrations.py`, `test_health.py`)
+- `npm run typecheck --prefix frontend`: `0` errors
+- `npm run build --prefix frontend`: exit `0`, `18/18` static pages (`/doctor` `10.7 kB`)
+- Grep audit across all 15 touched frontend files: only `placeholder="123456"` in `CareContextLinkageModal.tsx:367`; zero fake names, hospitals, Aadhaar IDs, hashes, vitals, or false `"Certified"` / `"Linked & Verified"` / `"(Simulated)"` fallbacks
+
+

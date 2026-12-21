@@ -1,24 +1,24 @@
 ---
-updated: 2026-12-17T06:36:00Z
+updated: 2026-12-21T12:27:00Z
 ---
 
 # Project State
 
 ## Current Position
 
-**Milestone:** Live Pilot Transition — Real Manual Auth, Pharmacy Portal, Sandbox Purge, OPD QR Handshake & Free-Tier Production Readiness (v2.0.0)
-**Phase:** Phase 16 Complete (All Phases 9–16 Complete)
-**Status:** ✅ Phases 9–16 Complete
-**Plan:** [live-auth-pharmacy-and-sandbox-purge-plan.md](file:///C:/Users/surya/.gemini/antigravity/brain/1cab1eca-738c-4666-9a55-0ea34d7dc53e/live-auth-pharmacy-and-sandbox-purge-plan.md)
+**Milestone:** Live Pilot Transition — Post-Phase 20 Frontend Honesty & Layout Remediation
+**Phase:** Phase 21 Complete
+**Status:** ✅ Phase 21 Complete (Committed locally; awaiting push approval)
+**Plan:** [phase-21-implementation-plan.md](file:///C:/Users/surya/.gemini/antigravity/brain/1cab1eca-738c-4666-9a55-0ea34d7dc53e/phase-21-implementation-plan.md)
 
 ## Last Action
 
-Completed full `/grill-me` interviews (7 auth/pharmacy/purge + 5 OPD QR handshake + 8 free-tier production readiness decisions) and added **Phases 9–16** to `.gsd/ROADMAP.md` with strict **Minimal Necessary LOC / Zero AI Slop** discipline.
+Completed Phase 21: added read-only `GET /api/v1/doctors/me`, moved all 7 ABDM/Family-Proxy/HPR cards to the full-width `ABDM & Proxy` (Sandbox) tab, synced live OPD check-ins into `Consultation Queue`, fixed `PatientDemographicBanner` empty states, stripped all hardcoded simulated values/badges/fallbacks, and verified (`pytest 22/22`, `tsc 0`, `next build 18/18`, grep audit).
 
 ## Next Steps
 
-1. Review & approve `live-auth-pharmacy-and-sandbox-purge-plan.md`.
-2. Run `/plan 9` (if atomic XML `PLAN.md` files are desired) or approve direct execution starting with **Phase 9**.
+1. Review `phase-21-walkthrough.md` and approve pushing Phase 21 to `origin/main`.
+2. Optionally tackle follow-up cleanup for `BreakTheGlassModal.tsx`, `SoapNoteEditor.tsx`, and `PacsViewerModal.tsx`.
 
 ## Active Decisions
 

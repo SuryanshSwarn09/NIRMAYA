@@ -21,7 +21,8 @@ export type ClinicalTabType =
   | "problems" 
   | "vitals" 
   | "medications" 
-  | "slots";
+  | "slots"
+  | "sandbox_preview";
 
 interface ClinicalQuickActionRailProps {
   activeTab: ClinicalTabType;
@@ -81,6 +82,13 @@ export function ClinicalQuickActionRail({
       icon: <Activity className="h-4 w-4" />,
       shortcut: "6",
     },
+    {
+      id: "sandbox_preview",
+      label: "ABDM & Proxy",
+      icon: <Sparkles className="h-4 w-4" />,
+      badge: "Sandbox",
+      shortcut: "7",
+    },
   ];
 
   return (
@@ -98,6 +106,8 @@ export function ClinicalQuickActionRail({
               className={`px-3 py-1.5 text-xs font-semibold rounded-md transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap ${
                 isActive
                   ? "bg-[#0b4d8c] text-white shadow-xs"
+                  : act.id === "sandbox_preview"
+                  ? "bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-200"
                   : "bg-[#f8fafc] text-[#4b5563] hover:text-[#0b4d8c] hover:bg-[#f0f6ff] border border-[#e5e7eb]"
               }`}
               title={`Switch to ${act.label} (Alt+${act.shortcut})`}
@@ -118,7 +128,11 @@ export function ClinicalQuickActionRail({
               {act.badge && (
                 <span
                   className={`text-[9px] px-1.5 py-0.2 rounded font-bold ${
-                    isActive ? "bg-white/20 text-white" : "bg-emerald-100 text-emerald-800 border border-emerald-200"
+                    isActive
+                      ? "bg-white/20 text-white"
+                      : act.id === "sandbox_preview"
+                      ? "bg-amber-100 text-amber-800 border border-amber-300"
+                      : "bg-emerald-100 text-emerald-800 border border-emerald-200"
                   }`}
                 >
                   {act.badge}

@@ -39,11 +39,11 @@ interface PatientDiscoverySimulatorModalProps {
 }
 
 export function PatientDiscoverySimulatorModal({ isOpen, onClose }: PatientDiscoverySimulatorModalProps) {
-  const [abhaAddress, setAbhaAddress] = useState("ananya.sharma@abdm");
-  const [name, setName] = useState("Ananya Sharma");
-  const [yearOfBirth, setYearOfBirth] = useState("1994");
-  const [gender, setGender] = useState("F");
-  const [phoneNumber, setPhoneNumber] = useState("9876543210");
+  const [abhaAddress, setAbhaAddress] = useState("");
+  const [name, setName] = useState("");
+  const [yearOfBirth, setYearOfBirth] = useState("");
+  const [gender, setGender] = useState("");
+  const [phoneNumber, setPhoneNumber] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [result, setResult] = useState<SimulationResult | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -89,7 +89,11 @@ export function PatientDiscoverySimulatorModal({ isOpen, onClose }: PatientDisco
       });
 
       if (!response.ok) {
-        throw new Error(`Simulation failed with HTTP status ${response.status}`);
+        throw new Error(
+          response.status === 503
+            ? "ABDM live gateway is disabled in pilot mode (ABDM_LIVE_ENABLED=false)."
+            : `Simulation failed with HTTP status ${response.status}`
+        );
       }
 
       const data: SimulationResult = await response.json();
@@ -111,8 +115,8 @@ export function PatientDiscoverySimulatorModal({ isOpen, onClose }: PatientDisco
               <Search className="h-4 w-4" />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-[#111827]">ABDM M2 Patient Discovery Simulator</h2>
-              <p className="text-xs text-[#6b7280]">Evaluate demographic fuzzy match scores and care context discovery</p>
+              <h2 className="text-sm font-semibold text-[#111827]">ABDM M2 Patient Discovery (Sandbox Preview)</h2>
+              <p className="text-xs text-[#6b7280]">Disabled in pilot mode unless ABDM_LIVE_ENABLED=true</p>
             </div>
           </div>
           <button
@@ -137,7 +141,7 @@ export function PatientDiscoverySimulatorModal({ isOpen, onClose }: PatientDisco
                   type="text"
                   value={abhaAddress}
                   onChange={(e) => setAbhaAddress(e.target.value)}
-                  placeholder="e.g. ananya.sharma@abdm"
+                  placeholder="Enter ABHA address"
                   className="w-full rounded-[8px] border border-[#d1d5db] bg-[#ffffff] px-3 py-1.5 text-xs text-[#111827] placeholder-[#9ca3af] transition-colors focus:border-[#111827] focus:outline-none focus:ring-1 focus:ring-[#111827]"
                 />
               </div>
@@ -150,7 +154,7 @@ export function PatientDiscoverySimulatorModal({ isOpen, onClose }: PatientDisco
                   type="text"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="e.g. Ananya Sharma"
+                  placeholder="Enter patient full name"
                   className="w-full rounded-[8px] border border-[#d1d5db] bg-[#ffffff] px-3 py-1.5 text-xs text-[#111827] placeholder-[#9ca3af] transition-colors focus:border-[#111827] focus:outline-none focus:ring-1 focus:ring-[#111827]"
                 />
               </div>
@@ -163,7 +167,7 @@ export function PatientDiscoverySimulatorModal({ isOpen, onClose }: PatientDisco
                   type="text"
                   value={phoneNumber}
                   onChange={(e) => setPhoneNumber(e.target.value)}
-                  placeholder="e.g. 9876543210"
+                  placeholder="10-digit mobile number"
                   className="w-full rounded-[8px] border border-[#d1d5db] bg-[#ffffff] px-3 py-1.5 text-xs text-[#111827] placeholder-[#9ca3af] transition-colors focus:border-[#111827] focus:outline-none focus:ring-1 focus:ring-[#111827]"
                 />
               </div>
@@ -177,7 +181,7 @@ export function PatientDiscoverySimulatorModal({ isOpen, onClose }: PatientDisco
                     type="number"
                     value={yearOfBirth}
                     onChange={(e) => setYearOfBirth(e.target.value)}
-                    placeholder="1994"
+                    placeholder="YYYY"
                     className="w-full rounded-[8px] border border-[#d1d5db] bg-[#ffffff] px-3 py-1.5 text-xs text-[#111827] placeholder-[#9ca3af] transition-colors focus:border-[#111827] focus:outline-none focus:ring-1 focus:ring-[#111827]"
                   />
                 </div>
@@ -190,6 +194,7 @@ export function PatientDiscoverySimulatorModal({ isOpen, onClose }: PatientDisco
                     onChange={(e) => setGender(e.target.value)}
                     className="w-full rounded-[8px] border border-[#d1d5db] bg-[#ffffff] px-3 py-1.5 text-xs text-[#111827] transition-colors focus:border-[#111827] focus:outline-none focus:ring-1 focus:ring-[#111827]"
                   >
+                    <option value="">Select</option>
                     <option value="F">Female (F)</option>
                     <option value="M">Male (M)</option>
                     <option value="O">Other (O)</option>
@@ -198,20 +203,21 @@ export function PatientDiscoverySimulatorModal({ isOpen, onClose }: PatientDisco
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 pt-1">
+            <div className="flex flex-wrap justify-end gap-2 pt-1">
               <button
                 type="button"
                 onClick={() => {
-                  setName("Ananya Sharma");
-                  setAbhaAddress("ananya.sharma@abdm");
-                  setPhoneNumber("9876543210");
-                  setYearOfBirth("1994");
-                  setGender("F");
+                  setName("");
+                  setAbhaAddress("");
+                  setPhoneNumber("");
+                  setYearOfBirth("");
+                  setGender("");
                   setResult(null);
+                  setErrorMsg(null);
                 }}
                 className="rounded-[8px] border border-[#e5e7eb] bg-[#ffffff] px-3 py-1.5 text-xs font-medium text-[#374151] transition-colors hover:bg-[#f9fafb]"
               >
-                Reset Defaults
+                Clear Form
               </button>
               <button
                 type="submit"
@@ -385,10 +391,10 @@ export function PatientDiscoverySimulatorModal({ isOpen, onClose }: PatientDisco
         </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between border-t border-[#e5e7eb] bg-[#f9fafb] px-6 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#e5e7eb] bg-[#f9fafb] px-6 py-3">
           <div className="flex items-center gap-1.5 text-[11px] text-[#6b7280]">
-            <ShieldCheck className="h-3.5 w-3.5 text-[#166534]" />
-            <span>Compliant with ABDM M2 Discovery & Ambiguity Specifications</span>
+            <ShieldCheck className="h-3.5 w-3.5 text-[#b45309]" />
+            <span>Sandbox Preview — Not connected to live ABDM Gateway</span>
           </div>
           <button
             type="button"

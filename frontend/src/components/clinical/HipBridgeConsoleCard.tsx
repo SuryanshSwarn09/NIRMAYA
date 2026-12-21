@@ -69,31 +69,11 @@ interface HipBridgeConsoleCardProps {
 }
 
 export function HipBridgeConsoleCard({ className = "" }: HipBridgeConsoleCardProps) {
-  const [bridgeStatus, setBridgeStatus] = useState<HipBridgeStatus | null>({
-    status: "online",
-    hip_id: "IN0410000123",
-    facility_name: "NIRMAYA Apex Hospital & Research Institute",
-    gateway_url: "https://dev.abdm.gov.in/gateway",
-    cm_id: "sbx",
-    sandbox_mode: true,
-    active_listeners: [
-      "/v0.5/users/auth/init",
-      "/v0.5/users/auth/on-init",
-      "/api/v1/abdm/m2/bridge/users/auth/init",
-      "/v0.5/care-contexts/discover",
-      "/api/v1/abdm/m2/bridge/care-contexts/discover",
-      "/v0.5/links/link/init",
-      "/v0.5/links/link/on-init",
-      "/v0.5/links/link/confirm",
-      "/v0.5/links/link/on-confirm",
-    ],
-    total_events_processed: 12,
-    last_heartbeat_at: new Date().toISOString(),
-  });
-
+  const [bridgeStatus, setBridgeStatus] = useState<HipBridgeStatus | null>(null);
   const [events, setEvents] = useState<WebhookEventItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [pingLoading, setPingLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [lastPingResult, setLastPingResult] = useState<TestPingResult | null>(null);
   const [isDiscoveryModalOpen, setIsDiscoveryModalOpen] = useState(false);
   const [isLinkageModalOpen, setIsLinkageModalOpen] = useState(false);
@@ -108,9 +88,11 @@ export function HipBridgeConsoleCard({ className = "" }: HipBridgeConsoleCardPro
       if (res.ok) {
         const body = await res.json();
         if (body.data) setAuditData(body.data);
+      } else {
+        setAuditData(null);
       }
     } catch {
-      // Offline fallback
+      setAuditData(null);
     } finally {
       setAuditLoading(false);
     }
@@ -119,6 +101,7 @@ export function HipBridgeConsoleCard({ className = "" }: HipBridgeConsoleCardPro
   const fetchBridgeData = async () => {
     try {
       setLoading(true);
+      setErrorMsg(null);
       const [resStatus, resEvents] = await Promise.all([
         fetch("/api/v1/abdm/m2/bridge/status"),
         fetch("/api/v1/abdm/m2/bridge/events?limit=8"),
@@ -126,14 +109,25 @@ export function HipBridgeConsoleCard({ className = "" }: HipBridgeConsoleCardPro
 
       if (resStatus.ok) {
         const body = await resStatus.json();
-        if (body.data) setBridgeStatus(body.data);
+        setBridgeStatus(body.data || null);
+      } else {
+        setBridgeStatus(null);
+        setErrorMsg(
+          resStatus.status === 503
+            ? "ABDM M2 HIP Bridge is disabled in pilot mode (ABDM_LIVE_ENABLED=false)."
+            : `Unable to load HIP Bridge status (HTTP ${resStatus.status}).`
+        );
       }
       if (resEvents.ok) {
         const body = await resEvents.json();
-        if (body.data) setEvents(body.data);
+        setEvents(Array.isArray(body.data) ? body.data : []);
+      } else {
+        setEvents([]);
       }
     } catch {
-      // Fallback in dev/offline
+      setBridgeStatus(null);
+      setEvents([]);
+      setErrorMsg("Unable to reach ABDM M2 HIP Bridge endpoint.");
     } finally {
       setLoading(false);
     }
@@ -146,6 +140,8 @@ export function HipBridgeConsoleCard({ className = "" }: HipBridgeConsoleCardPro
   const handleTestPing = async () => {
     try {
       setPingLoading(true);
+      setErrorMsg(null);
+      setLastPingResult(null);
       const res = await fetch("/api/v1/abdm/m2/bridge/test-ping", {
         method: "POST",
       });
@@ -153,29 +149,17 @@ export function HipBridgeConsoleCard({ className = "" }: HipBridgeConsoleCardPro
         const body = await res.json();
         if (body.data) {
           setLastPingResult(body.data);
-          // Refresh event list
           fetchBridgeData();
+          return;
         }
       }
+      setErrorMsg(
+        res.status === 503
+          ? "Test ping unavailable: ABDM M2 bridge is disabled in pilot mode (ABDM_LIVE_ENABLED=false)."
+          : `Gateway ping failed (HTTP ${res.status}).`
+      );
     } catch {
-      // Offline fallback mock
-      const mockId = "sim-" + Math.random().toString(36).substring(2, 9);
-      setLastPingResult({
-        success: true,
-        request_id: mockId,
-        http_status: 202,
-        message: "Simulated Gateway webhook processed. Synchronous 202 Accepted and async callback dispatched.",
-        callback_dispatched: true,
-        callback_payload: {
-          requestId: "cb-" + Math.random().toString(36).substring(2, 9),
-          auth: {
-            transactionId: "txn-" + Math.random().toString(36).substring(2, 9),
-            mode: "DIRECT_OTP",
-            meta: { hint: "+91 ******4821" },
-          },
-          resp: { requestId: mockId },
-        },
-      });
+      setErrorMsg("Network error while executing gateway test ping.");
     } finally {
       setPingLoading(false);
     }
@@ -184,36 +168,42 @@ export function HipBridgeConsoleCard({ className = "" }: HipBridgeConsoleCardPro
   return (
     <div className={`bg-[#ffffff] border border-[#e5e7eb] rounded-[8px] p-5 shadow-xs font-sans text-[#111827] ${className}`}>
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#e5e7eb]">
-        <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-[6px] bg-[#f9fafb] border border-[#e5e7eb] flex items-center justify-center text-[#111827]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-[#e5e7eb]">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-[6px] bg-[#f9fafb] border border-[#e5e7eb] flex items-center justify-center text-[#111827] shrink-0">
             <Server className="w-4 h-4" />
           </div>
-          <div>
-            <div className="flex items-center gap-2">
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2">
               <h3 className="text-sm font-semibold tracking-tight text-[#111827]">
-                ABDM Milestone 2: HIP Bridge & Webhook Ingest
+                ABDM Milestone 2: HIP Bridge &amp; Webhook Ingest
               </h3>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] text-xs font-medium bg-[#ecfdf5] text-[#065f46] border border-[#a7f3d0]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#10b981] animate-pulse"></span>
-                HIP Node Online
+              <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] text-xs font-medium border ${
+                bridgeStatus
+                  ? "bg-[#ecfdf5] text-[#065f46] border-[#a7f3d0]"
+                  : "bg-[#f3f4f6] text-[#4b5563] border-[#d1d5db]"
+              }`}>
+                <span className={`w-1.5 h-1.5 rounded-full ${bridgeStatus ? "bg-[#10b981]" : "bg-[#9ca3af]"}`}></span>
+                {bridgeStatus ? "Online (Sandbox)" : "Offline (Pilot)"}
               </span>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] text-xs font-medium bg-[#f0fdf4] text-[#166534] border border-[#bbf7d0]">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#16a34a]" />
-                M2 Certified
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-[6px] text-xs font-medium bg-[#fff4e5] text-[#b45309] border border-[#fed7aa]">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#b45309]" />
+                Sandbox Preview
               </span>
             </div>
-            <p className="text-xs text-[#6b7280]">
-              Facility ID: <span className="font-mono text-[#374151]">{bridgeStatus?.hip_id || "IN0410000123"}</span> &bull; {bridgeStatus?.facility_name || "NIRMAYA Apex Hospital"}
+            <p className="text-xs text-[#6b7280] mt-0.5 truncate">
+              {bridgeStatus
+                ? <>Facility ID: <span className="font-mono text-[#374151]">{bridgeStatus.hip_id}</span> &bull; {bridgeStatus.facility_name}</>
+                : "No live ABDM HIP facility bound in pilot mode"}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <button
             onClick={fetchBridgeData}
             disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#374151] bg-[#ffffff] border border-[#e5e7eb] rounded-[8px] hover:bg-[#f9fafb] transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#374151] bg-[#ffffff] border border-[#e5e7eb] rounded-[8px] hover:bg-[#f9fafb] transition-colors disabled:opacity-50 shrink-0 whitespace-nowrap"
             title="Refresh bridge telemetry"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${loading ? "animate-spin text-[#111827]" : ""}`} />
@@ -224,21 +214,21 @@ export function HipBridgeConsoleCard({ className = "" }: HipBridgeConsoleCardPro
               fetchAuditData();
               setIsAuditModalOpen(true);
             }}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#374151] bg-[#ffffff] border border-[#e5e7eb] rounded-[8px] hover:bg-[#f9fafb] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#374151] bg-[#ffffff] border border-[#e5e7eb] rounded-[8px] hover:bg-[#f9fafb] transition-colors shrink-0 whitespace-nowrap"
           >
             <Award className="w-3.5 h-3.5 text-[#4b5563]" />
             M2 Audit Report
           </button>
           <button
             onClick={() => setIsDiscoveryModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#374151] bg-[#ffffff] border border-[#e5e7eb] rounded-[8px] hover:bg-[#f9fafb] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#374151] bg-[#ffffff] border border-[#e5e7eb] rounded-[8px] hover:bg-[#f9fafb] transition-colors shrink-0 whitespace-nowrap"
           >
             <Search className="w-3.5 h-3.5 text-[#4b5563]" />
             Simulate Discovery
           </button>
           <button
             onClick={() => setIsLinkageModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#374151] bg-[#ffffff] border border-[#e5e7eb] rounded-[8px] hover:bg-[#f9fafb] transition-colors"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#374151] bg-[#ffffff] border border-[#e5e7eb] rounded-[8px] hover:bg-[#f9fafb] transition-colors shrink-0 whitespace-nowrap"
           >
             <Link2 className="w-3.5 h-3.5 text-[#4b5563]" />
             Link Care Contexts
@@ -246,7 +236,7 @@ export function HipBridgeConsoleCard({ className = "" }: HipBridgeConsoleCardPro
           <button
             onClick={handleTestPing}
             disabled={pingLoading}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#ffffff] bg-[#111827] rounded-[8px] hover:bg-[#1f2937] transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#ffffff] bg-[#111827] rounded-[8px] hover:bg-[#1f2937] transition-colors disabled:opacity-50 shrink-0 whitespace-nowrap"
           >
             <Zap className={`w-3.5 h-3.5 ${pingLoading ? "animate-spin" : ""}`} />
             {pingLoading ? "Simulating..." : "Simulate Gateway Ping"}
@@ -254,32 +244,38 @@ export function HipBridgeConsoleCard({ className = "" }: HipBridgeConsoleCardPro
         </div>
       </div>
 
+      {errorMsg && (
+        <div className="mt-4 p-3 rounded-[6px] bg-[#fff4e5] border border-[#fed7aa] text-xs text-[#b45309]">
+          {errorMsg}
+        </div>
+      )}
+
       {/* Bridge Telemetry Metrics Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 py-4 border-b border-[#e5e7eb] text-xs">
-        <div className="p-3 rounded-[6px] bg-[#f9fafb] border border-[#e5e7eb]">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 py-4 border-b border-[#e5e7eb] text-xs">
+        <div className="p-3 rounded-[6px] bg-[#f9fafb] border border-[#e5e7eb] min-w-0">
           <span className="text-[#6b7280] block text-[11px] font-medium uppercase tracking-wider">Gateway Sandbox</span>
-          <span className="font-semibold text-[#111827] mt-0.5 block">Target CM: {bridgeStatus?.cm_id || "sbx"}</span>
-          <span className="text-[11px] text-[#4b5563] truncate block">{bridgeStatus?.gateway_url || "https://dev.abdm.gov.in/gateway"}</span>
+          <span className="font-semibold text-[#111827] mt-0.5 block">Target CM: {bridgeStatus?.cm_id || "—"}</span>
+          <span className="text-[11px] text-[#4b5563] truncate block">{bridgeStatus?.gateway_url || "Not connected"}</span>
         </div>
 
-        <div className="p-3 rounded-[6px] bg-[#f9fafb] border border-[#e5e7eb]">
+        <div className="p-3 rounded-[6px] bg-[#f9fafb] border border-[#e5e7eb] min-w-0">
           <span className="text-[#6b7280] block text-[11px] font-medium uppercase tracking-wider">Inbound Listener</span>
-          <span className="font-semibold text-[#111827] mt-0.5 block">POST /v0.5/users/auth/init</span>
-          <span className="text-[11px] text-[#059669] flex items-center gap-1 mt-0.5">
-            <CheckCircle2 className="w-3 h-3 text-[#10b981]" />
-            202 Accepted Ingest Active
+          <span className="font-semibold text-[#111827] mt-0.5 block break-all">POST /v0.5/users/auth/init</span>
+          <span className={`text-[11px] flex items-center gap-1 mt-0.5 ${bridgeStatus ? "text-[#059669]" : "text-[#6b7280]"}`}>
+            <CheckCircle2 className={`w-3 h-3 ${bridgeStatus ? "text-[#10b981]" : "text-[#9ca3af]"}`} />
+            {bridgeStatus ? "202 Accepted Ingest Active" : "Disabled (Pilot)"}
           </span>
         </div>
 
-        <div className="p-3 rounded-[6px] bg-[#f9fafb] border border-[#e5e7eb]">
+        <div className="p-3 rounded-[6px] bg-[#f9fafb] border border-[#e5e7eb] min-w-0">
           <span className="text-[#6b7280] block text-[11px] font-medium uppercase tracking-wider">Replay Defense</span>
           <span className="font-semibold text-[#111827] mt-0.5 block">&plusmn;300s Timestamp Drift</span>
           <span className="text-[11px] text-[#4b5563] block">ISO 8601 &bull; UUID Enforced</span>
         </div>
 
-        <div className="p-3 rounded-[6px] bg-[#f9fafb] border border-[#e5e7eb]">
+        <div className="p-3 rounded-[6px] bg-[#f9fafb] border border-[#e5e7eb] min-w-0">
           <span className="text-[#6b7280] block text-[11px] font-medium uppercase tracking-wider">Processed Webhooks</span>
-          <span className="font-semibold text-[#111827] mt-0.5 block">{bridgeStatus?.total_events_processed || events.length} events</span>
+          <span className="font-semibold text-[#111827] mt-0.5 block">{bridgeStatus?.total_events_processed ?? events.length} events</span>
           <span className="text-[11px] text-[#4b5563] flex items-center gap-1">
             <Clock className="w-3 h-3" />
             Background Dispatcher
@@ -432,20 +428,20 @@ export function HipBridgeConsoleCard({ className = "" }: HipBridgeConsoleCardPro
             {/* Modal Body */}
             <div className="p-4 overflow-y-auto space-y-4 text-xs">
               {/* Compliance Status Banner */}
-              <div className="p-3 bg-[#f0fdf4] border border-[#bbf7d0] rounded-[6px] flex items-center justify-between">
+              <div className="p-3 bg-[#fff4e5] border border-[#fed7aa] rounded-[6px] flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-[#16a34a]" />
+                  <CheckCircle2 className="w-4 h-4 text-[#b45309]" />
                   <div>
-                    <span className="font-semibold text-[#166534]">
-                      Status: {auditData?.compliance_status || "ABDM_M2_CERTIFIED"}
+                    <span className="font-semibold text-[#92400e]">
+                      Status: {auditData?.compliance_status || "SANDBOX_PREVIEW"}
                     </span>
-                    <p className="text-[11px] text-[#15803d]">
-                      {auditData?.certified_milestone || "M2: Patient Discovery & Care Context Linkage"}
+                    <p className="text-[11px] text-[#b45309]">
+                      {auditData?.certified_milestone || "ABDM M2 bridge is disabled in pilot mode (ABDM_LIVE_ENABLED=false)"}
                     </p>
                   </div>
                 </div>
-                <span className="px-2 py-0.5 rounded-[4px] text-[10px] font-mono bg-[#dcfce7] text-[#166534] border border-[#86efac]">
-                  NHA CERTIFIED
+                <span className="px-2 py-0.5 rounded-[4px] text-[10px] font-mono bg-[#fef3c7] text-[#92400e] border border-[#fcd34d]">
+                  SANDBOX PREVIEW
                 </span>
               </div>
 
@@ -454,14 +450,14 @@ export function HipBridgeConsoleCard({ className = "" }: HipBridgeConsoleCardPro
                 <div className="p-2.5 bg-[#f9fafb] border border-[#e5e7eb] rounded-[6px]">
                   <span className="text-[#6b7280] block text-[10px] uppercase font-medium">HIP Facility ID</span>
                   <span className="font-mono font-semibold text-[#111827] text-xs mt-0.5 block">
-                    {auditData?.hip_id || "IN0410000123"}
+                    {auditData?.hip_id || "—"}
                   </span>
                 </div>
 
                 <div className="p-2.5 bg-[#f9fafb] border border-[#e5e7eb] rounded-[6px]">
                   <span className="text-[#6b7280] block text-[10px] uppercase font-medium">Gateway CM</span>
                   <span className="font-semibold text-[#111827] text-xs mt-0.5 block">
-                    {auditData?.cm_id || "sbx"}
+                    {auditData?.cm_id || "—"}
                   </span>
                 </div>
 
@@ -473,72 +469,64 @@ export function HipBridgeConsoleCard({ className = "" }: HipBridgeConsoleCardPro
                 <div className="p-2.5 bg-[#f9fafb] border border-[#e5e7eb] rounded-[6px]">
                   <span className="text-[#6b7280] block text-[10px] uppercase font-medium">Avg Latency</span>
                   <span className="font-mono font-semibold text-[#111827] text-xs mt-0.5 block">
-                    {auditData?.avg_callback_latency_ms ? `${auditData.avg_callback_latency_ms}ms` : "0.42ms"}
+                    {auditData?.avg_callback_latency_ms != null ? `${auditData.avg_callback_latency_ms}ms` : "—"}
                   </span>
                 </div>
 
                 <div className="p-2.5 bg-[#f9fafb] border border-[#e5e7eb] rounded-[6px]">
                   <span className="text-[#6b7280] block text-[10px] uppercase font-medium">Total Webhooks</span>
                   <span className="font-semibold text-[#111827] text-xs mt-0.5 block">
-                    {auditData?.total_webhooks_processed ?? bridgeStatus?.total_events_processed ?? 12} events
+                    {auditData?.total_webhooks_processed ?? bridgeStatus?.total_events_processed ?? 0} events
                   </span>
                 </div>
 
                 <div className="p-2.5 bg-[#f9fafb] border border-[#e5e7eb] rounded-[6px]">
                   <span className="text-[#6b7280] block text-[10px] uppercase font-medium">Discoveries</span>
                   <span className="font-semibold text-[#111827] text-xs mt-0.5 block">
-                    {auditData?.total_discoveries_evaluated ?? 4} queries
+                    {auditData?.total_discoveries_evaluated ?? 0} queries
                   </span>
                 </div>
 
                 <div className="p-2.5 bg-[#f9fafb] border border-[#e5e7eb] rounded-[6px]">
                   <span className="text-[#6b7280] block text-[10px] uppercase font-medium">Link Sessions</span>
                   <span className="font-semibold text-[#111827] text-xs mt-0.5 block">
-                    {auditData?.total_link_sessions ?? 3} initiated
+                    {auditData?.total_link_sessions ?? 0} initiated
                   </span>
                 </div>
 
                 <div className="p-2.5 bg-[#f9fafb] border border-[#e5e7eb] rounded-[6px]">
                   <span className="text-[#6b7280] block text-[10px] uppercase font-medium">Active Listeners</span>
                   <span className="font-semibold text-[#111827] text-xs mt-0.5 block">
-                    {auditData?.active_listeners_count ?? 12} routes
+                    {auditData?.active_listeners_count ?? 0} routes
                   </span>
                 </div>
               </div>
 
               {/* Active Gateway Webhook Listeners */}
               <div className="border border-[#e5e7eb] rounded-[6px] overflow-hidden">
-                <div className="px-3 py-2 bg-[#f9fafb] border-b border-[#e5e7eb] flex items-center justify-between">
+                <div className="px-3 py-2 bg-[#f9fafb] border-b border-[#e5e7eb] flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium text-[#374151] text-xs">
-                    Registered Gateway Webhook Routes ({auditData?.active_listeners?.length || 12})
+                    Registered Gateway Webhook Routes ({auditData?.active_listeners?.length ?? 0})
                   </span>
-                  <span className="text-[10px] text-[#059669] flex items-center gap-1 font-medium">
-                    <CheckCircle2 className="w-3 h-3 text-[#10b981]" />
-                    All Ingest Points Active
+                  <span className="text-[10px] text-[#6b7280] font-medium">
+                    {auditData?.active_listeners?.length ? "Sandbox Active" : "Not Loaded"}
                   </span>
                 </div>
                 <div className="p-2.5 bg-[#ffffff] font-mono text-[11px] text-[#4b5563] space-y-1 max-h-40 overflow-y-auto">
-                  {(auditData?.active_listeners || [
-                    "/v0.5/users/auth/init",
-                    "/v0.5/users/auth/on-init",
-                    "/v0.5/care-contexts/discover",
-                    "/v0.5/care-contexts/on-discover",
-                    "/v0.5/links/link/init",
-                    "/v0.5/links/link/on-init",
-                    "/v0.5/links/link/confirm",
-                    "/v0.5/links/link/on-confirm",
-                    "/api/v1/abdm/m2/bridge/users/auth/init",
-                    "/api/v1/abdm/m2/bridge/care-contexts/discover",
-                    "/api/v1/abdm/m2/bridge/links/link/init",
-                    "/api/v1/abdm/m2/bridge/links/link/confirm",
-                  ]).map((route, i) => (
-                    <div key={i} className="flex items-center justify-between py-0.5 border-b border-[#f3f4f6] last:border-0">
-                      <span>{route}</span>
-                      <span className="text-[10px] text-[#166534] bg-[#f0fdf4] px-1.5 py-0.2 rounded font-sans">
-                        202 ACCEPTED
-                      </span>
+                  {auditData?.active_listeners?.length ? (
+                    auditData.active_listeners.map((route, i) => (
+                      <div key={i} className="flex items-center justify-between py-0.5 border-b border-[#f3f4f6] last:border-0">
+                        <span>{route}</span>
+                        <span className="text-[10px] text-[#166534] bg-[#f0fdf4] px-1.5 py-0.5 rounded font-sans">
+                          202 ACCEPTED
+                        </span>
+                      </div>
+                    ))
+                  ) : (
+                    <div className="text-center text-[#6b7280] py-3 font-sans">
+                      {auditLoading ? "Loading audit telemetry..." : "No live ABDM audit telemetry available in pilot mode."}
                     </div>
-                  ))}
+                  )}
                 </div>
               </div>
             </div>

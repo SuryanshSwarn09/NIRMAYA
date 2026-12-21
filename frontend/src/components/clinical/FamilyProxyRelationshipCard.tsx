@@ -49,184 +49,73 @@ export interface AuditLogUI {
   authorized: boolean;
 }
 
-const INITIAL_DEPENDENTS: DependentRelationshipUI[] = [
-  {
-    relationshipId: "rel-proxy-child-001",
-    dependentName: "Aarav Sharma",
-    relationshipType: "CHILD_MINOR",
-    relationshipLabel: "Son (Minor Child)",
-    dependentAge: 8,
-    dependentAbha: "14-8291-0391-4821",
-    dependentPatientId: "pat-aarav-sharma-02",
-    verificationTier: "DIGILOCKER_BIRTH_CERTIFICATE",
-    verificationDocHash: "8f12a048c081294801928409182409182b0412984109481b049182b041298410",
-    accessScope: "FULL_MANAGEMENT",
-    status: "ACTIVE",
-    authorizedAt: "2026-09-01T09:00:00Z",
-    zeroContaminationIsolated: true,
-    clinicalSummary: {
-      lastEncounter: "2026-10-10: Pediatric Wellness Checkup",
-      pendingAppointments: 1,
-      activeMedications: 0,
-      immunizationStatus: "Up to Date (UIP Schedule)",
-    },
-  },
-  {
-    relationshipId: "rel-proxy-senior-002",
-    dependentName: "Kavita Sharma",
-    relationshipType: "PARENT_SENIOR",
-    relationshipLabel: "Mother (Senior Citizen)",
-    dependentAge: 68,
-    dependentAbha: "14-9102-4819-2041",
-    dependentPatientId: "pat-kavita-sharma-03",
-    verificationTier: "AADHAAR_DEMOGRAPHIC_EKYC",
-    verificationDocHash: "a192840192840192840192840192840192840192840192840192840192840192",
-    accessScope: "FULL_MANAGEMENT",
-    status: "ACTIVE",
-    authorizedAt: "2026-09-15T11:30:00Z",
-    zeroContaminationIsolated: true,
-    clinicalSummary: {
-      lastEncounter: "2026-10-20: Geriatric Cardiology Follow-up",
-      pendingAppointments: 2,
-      activeMedications: 3,
-      immunizationStatus: "Seasonal Influenza Administered",
-    },
-  },
-];
+const INITIAL_DEPENDENTS: DependentRelationshipUI[] = [];
 
-const INITIAL_AUDIT_LOGS: Record<string, AuditLogUI[]> = {
-  "rel-proxy-child-001": [
-    {
-      logId: "log-proxy-001",
-      timestamp: "2026-10-10 14:20:00 UTC",
-      action: "VIEW_PEDIATRIC_IMMUNIZATION_RECORD",
-      resource: "DiagnosticReport/imm-uip-bcg-01",
-      actor: "pat-priya-sharma-01 (Guardian)",
-      ip: "10.0.1.42",
-      authorized: true,
-    },
-    {
-      logId: "log-proxy-003",
-      timestamp: "2026-10-25 10:15:00 UTC",
-      action: "DOWNLOAD_OPD_PRESCRIPTION",
-      resource: "MedicationRequest/med-amox-009",
-      actor: "pat-priya-sharma-01 (Guardian)",
-      ip: "10.0.1.42",
-      authorized: true,
-    },
-  ],
-  "rel-proxy-senior-002": [
-    {
-      logId: "log-proxy-002",
-      timestamp: "2026-10-20 16:45:00 UTC",
-      action: "SCHEDULE_GERIATRIC_CARDIOLOGY_SLOT",
-      resource: "DoctorSlot/slot-cardio-9102",
-      actor: "pat-priya-sharma-01 (Guardian)",
-      ip: "10.0.1.42",
-      authorized: true,
-    },
-    {
-      logId: "log-proxy-004",
-      timestamp: "2026-10-28 09:30:00 UTC",
-      action: "CONSENT_ARTIFACT_DELEGATION",
-      resource: "ABDM/Consent/art-c-89102",
-      actor: "pat-priya-sharma-01 (Guardian)",
-      ip: "10.0.1.42",
-      authorized: true,
-    },
-  ],
-};
+const INITIAL_AUDIT_LOGS: Record<string, AuditLogUI[]> = {};
 
 export function FamilyProxyRelationshipCard() {
   const [dependents, setDependents] = useState<DependentRelationshipUI[]>(INITIAL_DEPENDENTS);
-  const [selectedRelationshipId, setSelectedRelationshipId] = useState<string>("rel-proxy-child-001");
+  const [selectedRelationshipId, setSelectedRelationshipId] = useState<string>("");
   const [viewContext, setViewContext] = useState<string | null>(null);
   const [isAddingDependent, setIsAddingDependent] = useState<boolean>(false);
   const [formName, setFormName] = useState<string>("");
   const [formType, setFormType] = useState<"CHILD_MINOR" | "PARENT_SENIOR" | "LEGAL_WARD">("CHILD_MINOR");
-  const [formDob, setFormDob] = useState<string>("2018-05-14");
-  const [formConsent, setFormConsent] = useState<boolean>(true);
+  const [formDob, setFormDob] = useState<string>("");
+  const [formConsent, setFormConsent] = useState<boolean>(false);
   const [formTier, setFormTier] = useState<string>("DIGILOCKER_BIRTH_CERTIFICATE");
   const [actionSuccessMessage, setActionSuccessMessage] = useState<string | null>(null);
 
-  const selected = dependents.find((d) => d.relationshipId === selectedRelationshipId) || dependents[0];
+  const selected = dependents.find((d) => d.relationshipId === selectedRelationshipId) || dependents[0] || null;
   const auditLogs = selected ? INITIAL_AUDIT_LOGS[selected.relationshipId] || [] : [];
 
   const handleRevoke = (relId: string) => {
-    setDependents((prev) =>
-      prev.map((d) => (d.relationshipId === relId ? { ...d, status: "REVOKED" } : d))
+    setActionSuccessMessage(
+      `Backend persistence is not enabled for Family Proxy records in pilot mode (no changes saved for ${relId}).`
     );
-    setActionSuccessMessage(`Proxy privilege for ${selected.dependentName} successfully revoked.`);
-    setTimeout(() => setActionSuccessMessage(null), 4000);
+    setTimeout(() => setActionSuccessMessage(null), 5000);
   };
 
   const handleSwitchContext = (dep: DependentRelationshipUI) => {
     setViewContext(dep.dependentName);
-    setActionSuccessMessage(`Switched active clinical context to dependent: ${dep.dependentName} (${dep.dependentAbha}).`);
+    setActionSuccessMessage(`Preview context switched to ${dep.dependentName}.`);
     setTimeout(() => setActionSuccessMessage(null), 4000);
   };
 
   const handleCreateDependent = (e: React.FormEvent) => {
     e.preventDefault();
     if (!formName.trim()) return;
-
-    const newId = `rel-proxy-custom-${Date.now().toString().slice(-4)}`;
-    const newDep: DependentRelationshipUI = {
-      relationshipId: newId,
-      dependentName: formName,
-      relationshipType: formType,
-      relationshipLabel: formType === "CHILD_MINOR" ? "Son/Daughter (Minor)" : "Parent (Senior)",
-      dependentAge: formType === "CHILD_MINOR" ? 6 : 72,
-      dependentAbha: `14-${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(1000 + Math.random() * 9000)}-${Math.floor(1000 + Math.random() * 9000)}`,
-      dependentPatientId: `pat-dep-${Date.now().toString().slice(-4)}`,
-      verificationTier: formTier,
-      verificationDocHash: "7c12f08a91823091823091823091823091823091823091823091823091823091",
-      accessScope: "FULL_MANAGEMENT",
-      status: "ACTIVE",
-      authorizedAt: new Date().toISOString(),
-      zeroContaminationIsolated: true,
-      clinicalSummary: {
-        lastEncounter: "New Registration",
-        pendingAppointments: 0,
-        activeMedications: 0,
-        immunizationStatus: "Profile Initialized",
-      },
-    };
-
-    setDependents((prev) => [...prev, newDep]);
-    setSelectedRelationshipId(newId);
+    setActionSuccessMessage(
+      "Family Proxy registration requires PostgreSQL backend persistence and DigiLocker/e-KYC integration (not enabled in pilot mode). No record was created."
+    );
     setIsAddingDependent(false);
     setFormName("");
-    setActionSuccessMessage(`Verified dependent proxy linkage created for ${newDep.dependentName}.`);
-    setTimeout(() => setActionSuccessMessage(null), 4000);
+    setFormDob("");
+    setFormConsent(false);
+    setTimeout(() => setActionSuccessMessage(null), 6000);
   };
 
   return (
     <Card className="border border-[#e5e7eb] bg-[#ffffff] shadow-sm rounded-lg overflow-hidden">
       {/* Top Header */}
-      <div className="border-b border-[#e5e7eb] p-6 bg-[#ffffff]">
-        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div>
-            <div className="flex items-center gap-2 mb-1">
+      <div className="border-b border-[#e5e7eb] p-5 sm:p-6 bg-[#ffffff]">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2 mb-1">
               <span className="text-xs font-semibold tracking-wider text-[#6b7280] uppercase">
-                DPDP Act 2023 Sec 9 Compliance
+                DPDP Act 2023 Sec 9 Design
               </span>
-              <Badge variant="verified">Zero Contamination Certified</Badge>
-              <Badge variant="neutral">ABDM UHI Proxy</Badge>
+              <Badge variant="pending" size="sm">Not Persisted (Pilot)</Badge>
+              <Badge variant="neutral" size="sm">Isolation Design Preview</Badge>
             </div>
-            <h2 className="text-xl font-semibold text-[#111111] tracking-tight">
-              Dependent & Family Health Proxy Manager
+            <h2 className="text-lg sm:text-xl font-semibold text-[#111111] tracking-tight">
+              Dependent &amp; Family Health Proxy Manager
             </h2>
-            <p className="text-sm text-[#4b5563] mt-0.5">
-              Guardian: <strong className="text-[#111111]">Dr. Priya Sharma</strong> (ID:{" "}
-              <code className="text-xs bg-[#f3f4f6] px-1 py-0.5 rounded text-[#111111]">
-                pat-priya-sharma-01
-              </code>
-              ). Sovereign record isolation for minor children and senior parents.
+            <p className="text-xs sm:text-sm text-[#4b5563] mt-0.5">
+              Authenticated Guardian (Preview). Separate record isolation for minor children and senior parents — backend persistence pending.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             {viewContext && (
               <Badge variant="emerald" className="px-2.5 py-1 text-xs">
                 Active Context: {viewContext}
@@ -236,7 +125,7 @@ export function FamilyProxyRelationshipCard() {
               variant="outline"
               size="sm"
               onClick={() => setIsAddingDependent(!isAddingDependent)}
-              className="text-xs font-medium text-[#111111] border-[#e5e7eb] hover:bg-[#f9fafb]"
+              className="text-xs font-medium text-[#111111] border-[#e5e7eb] hover:bg-[#f9fafb] whitespace-nowrap shrink-0"
             >
               <Plus className="w-3.5 h-3.5 mr-1" />
               Add Dependent Proxy
@@ -245,8 +134,8 @@ export function FamilyProxyRelationshipCard() {
         </div>
 
         {actionSuccessMessage && (
-          <div className="mt-4 p-3 bg-[#ecfdf5] border border-[#a7f3d0] rounded text-xs text-[#065f46] flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+          <div className="mt-4 p-3 bg-[#fff4e5] border border-[#fed7aa] rounded text-xs text-[#b45309] flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
             <span>{actionSuccessMessage}</span>
           </div>
         )}
@@ -274,7 +163,7 @@ export function FamilyProxyRelationshipCard() {
                     required
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
-                    placeholder="e.g. Diya Sharma"
+                    placeholder="Enter dependent legal full name"
                     className="w-full text-xs px-3 py-2 border border-[#d1d5db] rounded bg-[#ffffff] text-[#111111] focus:outline-none focus:border-[#111111]"
                   />
                 </div>
@@ -391,24 +280,33 @@ export function FamilyProxyRelationshipCard() {
       </div>
 
       {/* Selected Dependent Content */}
-      <div className="p-6 space-y-6">
+      {!selected ? (
+        <div className="p-8 text-center text-xs text-[#6b7280] space-y-1">
+          <Users className="w-8 h-8 text-[#9ca3af] mx-auto mb-2" />
+          <p className="font-semibold text-[#111827]">No Dependent Proxies Linked</p>
+          <p>
+            Sample fictional dependents have been removed. Persistent Family Proxy storage is not yet enabled in pilot mode.
+          </p>
+        </div>
+      ) : (
+      <div className="p-5 sm:p-6 space-y-6">
         {/* Meta Bar */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 rounded-lg border border-[#e5e7eb] bg-[#f9fafb]">
-          <div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 p-4 rounded-lg border border-[#e5e7eb] bg-[#f9fafb]">
+          <div className="min-w-0">
             <span className="text-[11px] font-medium text-[#6b7280] uppercase tracking-wide block">
-              Dependent ABHA & ID
+              Dependent ABHA &amp; ID
             </span>
-            <div className="font-mono text-xs font-semibold text-[#111111] mt-0.5">
+            <div className="font-mono text-xs font-semibold text-[#111111] mt-0.5 break-all">
               {selected.dependentAbha}
             </div>
-            <div className="text-[11px] text-[#6b7280] font-mono mt-0.5">
+            <div className="text-[11px] text-[#6b7280] font-mono mt-0.5 break-all">
               {selected.dependentPatientId}
             </div>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <span className="text-[11px] font-medium text-[#6b7280] uppercase tracking-wide block">
-              Relationship & Scope
+              Relationship &amp; Scope
             </span>
             <div className="text-xs font-medium text-[#111111] mt-0.5">
               {selected.relationshipLabel}
@@ -418,26 +316,26 @@ export function FamilyProxyRelationshipCard() {
             </div>
           </div>
 
-          <div>
+          <div className="min-w-0">
             <span className="text-[11px] font-medium text-[#6b7280] uppercase tracking-wide block">
               Verification Authority
             </span>
-            <div className="text-xs font-medium text-[#111111] mt-0.5 flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-[#059669]" />
-              {selected.verificationTier.replace(/_/g, " ")}
+            <div className="text-xs font-medium text-[#111111] mt-0.5 flex items-center gap-1 break-words">
+              <ShieldCheck className="w-3.5 h-3.5 text-[#059669] shrink-0" />
+              <span>{selected.verificationTier.replace(/_/g, " ")}</span>
             </div>
             <div className="text-[10px] font-mono text-[#6b7280] truncate mt-0.5" title={selected.verificationDocHash}>
               Hash: {selected.verificationDocHash.slice(0, 16)}...
             </div>
           </div>
 
-          <div className="flex flex-col justify-center items-start md:items-end gap-2">
-            <div className="flex items-center gap-2">
+          <div className="flex flex-col justify-center items-start xl:items-end gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 size="sm"
                 variant="outline"
                 onClick={() => handleSwitchContext(selected)}
-                className="text-xs font-medium text-[#111111] border-[#d1d5db] hover:bg-[#ffffff]"
+                className="text-xs font-medium text-[#111111] border-[#d1d5db] hover:bg-[#ffffff] whitespace-nowrap"
               >
                 <UserCheck className="w-3.5 h-3.5 mr-1" />
                 Switch Context
@@ -447,7 +345,7 @@ export function FamilyProxyRelationshipCard() {
                   size="sm"
                   variant="outline"
                   onClick={() => handleRevoke(selected.relationshipId)}
-                  className="text-xs font-medium text-[#991b1b] border-[#fecaca] hover:bg-[#fef2f2]"
+                  className="text-xs font-medium text-[#991b1b] border-[#fecaca] hover:bg-[#fef2f2] whitespace-nowrap"
                 >
                   Revoke Proxy
                 </Button>
@@ -534,26 +432,26 @@ export function FamilyProxyRelationshipCard() {
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="w-full min-w-[640px] text-left text-xs border-collapse">
               <thead>
                 <tr className="border-b border-[#e5e7eb] bg-[#f9fafb] text-[#6b7280]">
-                  <th className="py-2 px-3 font-medium">Timestamp</th>
-                  <th className="py-2 px-3 font-medium">Action Performed</th>
-                  <th className="py-2 px-3 font-medium">Resource Accessed</th>
-                  <th className="py-2 px-3 font-medium">Actor</th>
-                  <th className="py-2 px-3 font-medium">Network Origin</th>
-                  <th className="py-2 px-3 font-medium">Status</th>
+                  <th className="py-2 px-3 font-medium whitespace-nowrap">Timestamp</th>
+                  <th className="py-2 px-3 font-medium whitespace-nowrap">Action Performed</th>
+                  <th className="py-2 px-3 font-medium whitespace-nowrap">Resource Accessed</th>
+                  <th className="py-2 px-3 font-medium whitespace-nowrap">Actor</th>
+                  <th className="py-2 px-3 font-medium whitespace-nowrap">Network Origin</th>
+                  <th className="py-2 px-3 font-medium whitespace-nowrap">Status</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#f3f4f6]">
                 {auditLogs.map((log) => (
                   <tr key={log.logId} className="hover:bg-[#f9fafb]">
-                    <td className="py-2.5 px-3 font-mono text-[11px] text-[#4b5563]">{log.timestamp}</td>
-                    <td className="py-2.5 px-3 font-semibold text-[#111111]">{log.action}</td>
-                    <td className="py-2.5 px-3 font-mono text-[11px] text-[#6b7280]">{log.resource}</td>
-                    <td className="py-2.5 px-3 text-[#374151]">{log.actor}</td>
-                    <td className="py-2.5 px-3 font-mono text-[11px] text-[#6b7280]">{log.ip}</td>
-                    <td className="py-2.5 px-3">
+                    <td className="py-2.5 px-3 font-mono text-[11px] text-[#4b5563] whitespace-nowrap">{log.timestamp}</td>
+                    <td className="py-2.5 px-3 font-semibold text-[#111111] whitespace-nowrap">{log.action}</td>
+                    <td className="py-2.5 px-3 font-mono text-[11px] text-[#6b7280] whitespace-nowrap">{log.resource}</td>
+                    <td className="py-2.5 px-3 text-[#374151] whitespace-nowrap">{log.actor}</td>
+                    <td className="py-2.5 px-3 font-mono text-[11px] text-[#6b7280] whitespace-nowrap">{log.ip}</td>
+                    <td className="py-2.5 px-3 whitespace-nowrap">
                       {log.authorized ? (
                         <Badge variant="emerald" size="sm">AUTHORIZED</Badge>
                       ) : (
@@ -567,6 +465,7 @@ export function FamilyProxyRelationshipCard() {
           </div>
         </div>
       </div>
+      )}
     </Card>
   );
 }

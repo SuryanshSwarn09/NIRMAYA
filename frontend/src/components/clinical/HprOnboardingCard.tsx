@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import {
   ShieldCheck,
   CheckCircle2,
@@ -22,6 +22,7 @@ export interface HprOnboardingCardProps {
   initialHprId?: string | null;
   initialCouncilName?: string;
   initialRegistrationNumber?: string;
+  initialSpecialty?: string;
   className?: string;
   onOnboarded?: (hprId: string) => void;
 }
@@ -36,12 +37,12 @@ const MEDICAL_COUNCILS = [
 ];
 
 const SPECIALTY_OPTIONS = [
-  { value: "CARDIOLOGY", label: "Cardiology" },
-  { value: "GENERAL_MEDICINE", label: "General Medicine" },
-  { value: "DERMATOLOGY", label: "Dermatology" },
-  { value: "PEDIATRICS", label: "Pediatrics" },
-  { value: "ORTHOPEDICS", label: "Orthopedics" },
-  { value: "NEUROLOGY", label: "Neurology" },
+  { value: "General Medicine", label: "General Medicine" },
+  { value: "Cardiology", label: "Cardiology" },
+  { value: "Dermatology", label: "Dermatology" },
+  { value: "Pediatrics", label: "Pediatrics" },
+  { value: "Orthopedics", label: "Orthopedics" },
+  { value: "Neurology", label: "Neurology" },
 ];
 
 export function HprOnboardingCard({
@@ -50,20 +51,31 @@ export function HprOnboardingCard({
   initialHprId = "",
   initialCouncilName = "",
   initialRegistrationNumber = "",
+  initialSpecialty = "",
   className = "",
   onOnboarded,
 }: HprOnboardingCardProps) {
   const [isEditing, setIsEditing] = useState(false);
   const [hprId, setHprId] = useState<string | null>(initialHprId || null);
-  const [councilName, setCouncilName] = useState(initialCouncilName);
+  const [councilName, setCouncilName] = useState(initialCouncilName || MEDICAL_COUNCILS[0]);
   const [registrationNumber, setRegistrationNumber] = useState(initialRegistrationNumber);
-  const [specialty, setSpecialty] = useState("CARDIOLOGY");
+  const [specialty, setSpecialty] = useState(initialSpecialty || SPECIALTY_OPTIONS[0].value);
   const [username, setUsername] = useState(
     initialHprId ? initialHprId.replace(/@hpr\.abdm$/, "") : ""
   );
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successMsg, setSuccessMsg] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (initialHprId) {
+      setHprId(initialHprId);
+      setUsername(initialHprId.replace(/@hpr\.abdm$/, ""));
+    }
+    if (initialCouncilName) setCouncilName(initialCouncilName);
+    if (initialRegistrationNumber) setRegistrationNumber(initialRegistrationNumber);
+    if (initialSpecialty) setSpecialty(initialSpecialty);
+  }, [initialHprId, initialCouncilName, initialRegistrationNumber, initialSpecialty]);
 
   const handleOnboard = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -92,21 +104,25 @@ export function HprOnboardingCard({
         }),
       });
 
-      const data = await res.json();
-      if (!res.ok || !data.success) {
-        throw new Error(data.message || "Failed to onboard doctor to HPR");
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        const msg =
+          res.status === 503
+            ? "ABDM HPR onboarding endpoint is disabled in pilot mode (ABDM_LIVE_ENABLED=false)."
+            : data?.message || data?.detail || `Failed to onboard doctor to HPR (HTTP ${res.status})`;
+        throw new Error(msg);
       }
 
       setHprId(data.data.hpr_id);
       setIsEditing(false);
-      setSuccessMsg("Doctor credentials registered in ABDM Healthcare Professional Registry.");
+      setSuccessMsg("Doctor credentials registered in ABDM HPR sandbox.");
       onOnboarded?.(data.data.hpr_id);
-    } catch (err: any) {
-      // Local simulated fallback
-      setHprId(fullHprAddress);
-      setIsEditing(false);
-      setSuccessMsg("Doctor credentials registered in ABDM Healthcare Professional Registry (Simulated).");
-      onOnboarded?.(fullHprAddress);
+    } catch (err: unknown) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : "Unable to reach ABDM HPR onboarding service. No changes were saved."
+      );
     } finally {
       setLoading(false);
     }
@@ -115,19 +131,22 @@ export function HprOnboardingCard({
   return (
     <Card variant="mockup" className={`p-4 sm:p-5 space-y-4 ${className}`}>
       {/* Header */}
-      <div className="flex items-center justify-between pb-3 border-b border-[#e5e7eb]">
-        <div className="flex items-center gap-2">
-          <Award className="h-4 w-4 text-[#111827]" />
-          <div>
+      <div className="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#e5e7eb]">
+        <div className="flex items-center gap-2 min-w-0">
+          <Award className="h-4 w-4 text-[#111827] shrink-0" />
+          <div className="min-w-0">
             <CardTitle className="text-base">Healthcare Professional Registry (HPR)</CardTitle>
             <CardDescription className="text-xs">
-              National Health Authority (NHA) Practitioner Credentials
+              ABDM Practitioner Handle Linkage (Sandbox Preview)
             </CardDescription>
           </div>
         </div>
-        <Badge variant={hprId ? "verified" : "warning"} size="sm">
-          {hprId ? "HPR Verified" : "Unregistered"}
-        </Badge>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <Badge variant="pending" size="sm">Sandbox Preview</Badge>
+          <Badge variant={hprId ? "default" : "neutral"} size="sm">
+            {hprId ? "Handle Linked" : "Unregistered"}
+          </Badge>
+        </div>
       </div>
 
       {successMsg && (
@@ -167,9 +186,9 @@ export function HprOnboardingCard({
                   <span>{hprId}</span>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#059669] bg-[#ecfdf5] px-2 py-0.5 rounded-[6px] border border-[#a7f3d0]">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#059669]" />
-                NHA Active
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#b45309] bg-[#fff4e5] px-2 py-0.5 rounded-[6px] border border-[#fed7aa]">
+                <ShieldCheck className="h-3.5 w-3.5 text-[#b45309]" />
+                Sandbox Linked
               </span>
             </div>
 
@@ -227,13 +246,16 @@ export function HprOnboardingCard({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1">
+            <div className="space-y-1 min-w-0">
               <label className="font-semibold text-[#111827]">State Medical Council</label>
               <select
                 value={councilName}
                 onChange={(e) => setCouncilName(e.target.value)}
                 className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#e5e7eb] rounded-[6px] text-[#111827] focus:outline-none focus:ring-1 focus:ring-[#111827]"
               >
+                {!MEDICAL_COUNCILS.includes(councilName) && councilName && (
+                  <option value={councilName}>{councilName}</option>
+                )}
                 {MEDICAL_COUNCILS.map((c) => (
                   <option key={c} value={c}>
                     {c}
@@ -242,13 +264,13 @@ export function HprOnboardingCard({
               </select>
             </div>
 
-            <div className="space-y-1">
+            <div className="space-y-1 min-w-0">
               <label className="font-semibold text-[#111827]">Council Reg. Number</label>
               <input
                 type="text"
                 value={registrationNumber}
                 onChange={(e) => setRegistrationNumber(e.target.value.toUpperCase())}
-                placeholder="e.g. DMC-2015-8839"
+                placeholder="Enter council registration no."
                 className="w-full px-2.5 py-1.5 font-mono text-xs bg-white border border-[#e5e7eb] rounded-[6px] text-[#111827] focus:outline-none focus:ring-1 focus:ring-[#111827]"
               />
             </div>
