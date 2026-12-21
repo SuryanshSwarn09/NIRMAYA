@@ -221,6 +221,8 @@ class MedicationRequestResponse(MedicationRequestBase):
     signed_at: Optional[datetime] = None
     signature_hash: Optional[str] = None
     cancellation_reason: Optional[str] = None
+    target_pharmacy_id: Optional[str] = None
+    fulfillment_status: str = "pending"
     created_at: datetime
     updated_at: datetime
 

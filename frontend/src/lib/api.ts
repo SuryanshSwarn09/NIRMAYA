@@ -1438,6 +1438,8 @@ export interface MedicationRequest {
   reason_code?: string;
   reason_reference_id?: string;
   note?: string;
+  target_pharmacy_id?: string | null;
+  fulfillment_status?: string;
   authored_on: string;
   is_signed: boolean;
   signed_at?: string;

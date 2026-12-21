@@ -12,9 +12,25 @@ export default function PharmacyPortalPage() {
   const { user, logout } = useAuth();
   const [patientIdQuery, setPatientIdQuery] = useState("");
   const [prescriptions, setPrescriptions] = useState<MedicationRequest[]>([]);
+  const [queueItems, setQueueItems] = useState<
+    {
+      id: string;
+      patient_id: string;
+      patient_name: string;
+      doctor_name: string;
+      medication_id: string;
+      medication_name: string;
+      dosage_text: string;
+      dispense_quantity?: number;
+      dispense_unit?: string;
+      status: string;
+      fulfillment_status: string;
+    }[]
+  >([]);
   const [dispensations, setDispensations] = useState<MedicationDispense[]>([]);
   const [selectedRx, setSelectedRx] = useState<MedicationRequest | null>(null);
   const [loadingList, setLoadingList] = useState(false);
+  const [queueMsg, setQueueMsg] = useState<string | null>(null);
   const [searching, setSearching] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [pwModalOpen, setPwModalOpen] = useState(false);
@@ -22,15 +38,38 @@ export default function PharmacyPortalPage() {
   const loadDispensations = useCallback(async () => {
     setLoadingList(true);
     try {
-      const resp = await fetch("/api/v1/dispensations?limit=50", { credentials: "include" });
-      if (resp.ok) {
-        const json = await resp.json();
+      const [dispResp, queueResp] = await Promise.all([
+        fetch("/api/v1/dispensations?limit=50", { credentials: "include" }),
+        fetch("/api/v1/pharmacy/queue", { credentials: "include" }),
+      ]);
+      if (dispResp.ok) {
+        const json = await dispResp.json();
         setDispensations(Array.isArray(json.data) ? json.data : []);
+      }
+      if (queueResp.ok) {
+        const json = await queueResp.json();
+        setQueueItems(Array.isArray(json.data) ? json.data : []);
       }
     } finally {
       setLoadingList(false);
     }
   }, []);
+
+  const updateFulfillment = async (rxId: string, nextStatus: "pending" | "partial" | "dispensed") => {
+    setQueueMsg(null);
+    const resp = await fetch(`/api/v1/prescriptions/${rxId}/fulfillment`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ fulfillment_status: nextStatus }),
+    });
+    if (resp.ok) {
+      setQueueMsg(`Marked Rx #${rxId.slice(0, 8)} as ${nextStatus}.`);
+      loadDispensations();
+    } else {
+      setQueueMsg("Could not update fulfillment status.");
+    }
+  };
 
   useEffect(() => {
     loadDispensations();
@@ -95,6 +134,68 @@ export default function PharmacyPortalPage() {
           </Button>
         </div>
       </div>
+
+      <Card variant="elevated" className="p-5 space-y-3 border border-[#e5e7eb]">
+        <div className="flex items-center justify-between">
+          <h2 className="text-sm font-semibold text-[#111827]">Incoming Routed Rx Queue</h2>
+          <Button type="button" variant="outline" size="sm" onClick={loadDispensations}>
+            <RefreshCw className={`h-3.5 w-3.5 mr-1 ${loadingList ? "animate-spin" : ""}`} />
+            Refresh
+          </Button>
+        </div>
+        {queueMsg && <p className="text-xs text-[#0b4d8c]">{queueMsg}</p>}
+        {queueItems.length === 0 ? (
+          <p className="text-xs text-[#6b7280]">No prescriptions routed to your pharmacy yet.</p>
+        ) : (
+          <div className="space-y-2">
+            {queueItems.map((q) => (
+              <div key={q.id} className="flex flex-wrap items-center justify-between gap-3 rounded-[8px] border border-[#e5e7eb] p-3 text-xs">
+                <div className="space-y-0.5">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-semibold text-[#111827]">{q.medication_name}</span>
+                    <Badge variant={q.fulfillment_status === "dispensed" ? "emerald" : "default"} size="sm">
+                      {q.fulfillment_status.toUpperCase()}
+                    </Badge>
+                  </div>
+                  <div className="text-[#4b5563]">
+                    Patient: <strong>{q.patient_name}</strong> &bull; Dr. {q.doctor_name} &bull; {q.dosage_text}
+                  </div>
+                  <div className="text-[#6b7280] font-mono">
+                    ID: {q.id.slice(0, 8)} &bull; Qty: {q.dispense_quantity || "-"} {q.dispense_unit || ""}
+                  </div>
+                </div>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <Button type="button" variant="outline" size="sm" onClick={() => updateFulfillment(q.id, "partial")}>
+                    Partial
+                  </Button>
+                  <Button type="button" variant="outline" size="sm" onClick={() => updateFulfillment(q.id, "dispensed")}>
+                    Dispensed
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="primary"
+                    size="sm"
+                    onClick={() =>
+                      setSelectedRx({
+                        id: q.id,
+                        patient_id: q.patient_id,
+                        medication_id: q.medication_id,
+                        dosage_text: q.dosage_text,
+                        dispense_quantity: q.dispense_quantity,
+                        dispense_unit: q.dispense_unit,
+                        status: q.status as MedicationRequest["status"],
+                        medication: { name: q.medication_name } as MedicationRequest["medication"],
+                      } as MedicationRequest)
+                    }
+                  >
+                    Dispense
+                  </Button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </Card>
 
       <Card variant="elevated" className="p-5 space-y-4 border border-[#e5e7eb]">
         <h2 className="text-sm font-semibold text-[#111827]">Look Up Patient Prescriptions</h2>

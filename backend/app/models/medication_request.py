@@ -248,6 +248,21 @@ class MedicationRequest(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         nullable=True,
     )
 
+    # Closed-loop pharmacy routing & fulfillment status
+    target_pharmacy_id: Mapped[Optional[str]] = mapped_column(
+        String(36),
+        ForeignKey("pharmacy_facility.id", ondelete="SET NULL"),
+        nullable=True,
+        index=True,
+    )
+    fulfillment_status: Mapped[str] = mapped_column(
+        String(24),
+        default="pending",
+        server_default="pending",
+        nullable=False,
+        index=True,
+    )
+
     # ORM Relationships
     patient: Mapped["PatientProfile"] = relationship(
         "PatientProfile",

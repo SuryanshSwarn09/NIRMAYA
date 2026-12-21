@@ -495,6 +495,9 @@ export function PrescriptionAuthoringPad({
   const [prescriptions, setPrescriptions] = useState<MedicationRequest[]>([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [pharmacies, setPharmacies] = useState<{ id: string; pharmacy_name: string; city?: string | null; is_verified: boolean }[]>([]);
+  const [selectedPharmacyId, setSelectedPharmacyId] = useState<string>("");
+  const [routeMsg, setRouteMsg] = useState<string | null>(null);
   const [lastSignedHash, setLastSignedHash] = useState<string | null>(null);
   const [signingSuccess, setSigningSuccess] = useState(false);
 
@@ -567,6 +570,36 @@ export function PrescriptionAuthoringPad({
   };
 
   // Debounced live formulary catalog search from backend
+  useEffect(() => {
+    fetch("/api/v1/pharmacy/directory", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => {
+        const list = Array.isArray(j?.data) ? j.data : [];
+        setPharmacies(list);
+        if (list.length > 0 && !selectedPharmacyId) setSelectedPharmacyId(list[0].id);
+      })
+      .catch(() => {});
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleRouteToPharmacy = async (rxId: string) => {
+    if (!selectedPharmacyId) return;
+    setRouteMsg(null);
+    const res = await fetch(`/api/v1/prescriptions/${rxId}/route`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "include",
+      body: JSON.stringify({ pharmacy_id: selectedPharmacyId }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (res.ok) {
+      setRouteMsg(`Routed prescription #${rxId.slice(0, 8)} to ${json.data?.pharmacy_name || "pharmacy"}.`);
+      await fetchPatientPrescriptions();
+    } else {
+      setRouteMsg(json.message || "Could not route prescription.");
+    }
+  };
+
   useEffect(() => {
     if (!searchQuery || searchQuery.trim().length < 2) {
       setCatalogResults([]);
@@ -1624,6 +1657,12 @@ export function PrescriptionAuthoringPad({
           </button>
         </div>
 
+        {routeMsg && (
+          <div className="p-2.5 rounded-lg bg-[#eff6ff] border border-[#bfdbfe] text-xs text-[#0b4d8c]">
+            {routeMsg}
+          </div>
+        )}
+
         {prescriptions.length === 0 ? (
           <div className="py-8 text-center text-xs text-[#6b7280]">
             No prescriptions currently recorded for this patient. Use the authoring pad above to issue one.
@@ -1659,6 +1698,14 @@ export function PrescriptionAuthoringPad({
                         Generic Sub Allowed
                       </Badge>
                     )}
+                    {rx.target_pharmacy_id && (
+                      <Badge
+                        variant={rx.fulfillment_status === "dispensed" ? "emerald" : "pending"}
+                        size="sm"
+                      >
+                        Rx: {(rx.fulfillment_status || "pending").toUpperCase()}
+                      </Badge>
+                    )}
                   </div>
 
                   <p className="text-xs text-[#374151] font-mono">{rx.dosage_text}</p>
@@ -1680,7 +1727,32 @@ export function PrescriptionAuthoringPad({
                   )}
                 </div>
 
-                <div className="flex items-center gap-2 shrink-0">
+                <div className="flex items-center gap-2 shrink-0 flex-wrap justify-end">
+                  {rx.status === "active" && rx.is_signed && pharmacies.length > 0 && (
+                    <div className="flex items-center gap-1">
+                      <select
+                        value={selectedPharmacyId}
+                        onChange={(e) => setSelectedPharmacyId(e.target.value)}
+                        aria-label="Select pharmacy"
+                        className="h-7 px-1.5 rounded-md border border-[#d1d5db] bg-white text-[11px] text-[#111827] max-w-[140px]"
+                      >
+                        {pharmacies.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.pharmacy_name}{p.city ? ` (${p.city})` : ""}
+                          </option>
+                        ))}
+                      </select>
+                      <button
+                        type="button"
+                        onClick={() => handleRouteToPharmacy(rx.id)}
+                        className="py-1 px-2 rounded-lg border border-[#0b4d8c]/40 bg-[#eff6ff] text-[11px] font-semibold text-[#0b4d8c] hover:bg-[#dbeafe] cursor-pointer flex items-center gap-1"
+                        title="Send Rx directly to pharmacy queue"
+                      >
+                        <Send className="h-3 w-3" />
+                        Send
+                      </button>
+                    </div>
+                  )}
                   {rx.status === "active" && rx.is_signed && (
                     <button
                       type="button"

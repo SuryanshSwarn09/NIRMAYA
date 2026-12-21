@@ -48,8 +48,70 @@ from app.services import (
 )
 from app.services import doctor as doctor_service
 from app.services import patient as patient_service
+from app.services.email_service import create_notification, send_email
+from app.models.diagnostic import DiagnosticOrder
+from app.models.doctor import DoctorProfile
+from app.models.patient import PatientProfile
+from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 
 router = APIRouter()
+
+
+async def _notify_report_ready(db: AsyncSession, report) -> None:
+    """Complete linked order and send privacy-safe notifications to ordering doctor and patient."""
+    status_val = report.status.value if hasattr(report.status, "value") else str(report.status)
+    if status_val != DiagnosticReportStatus.FINAL.value:
+        return
+
+    test_title = getattr(report, "code_display", None) or "Diagnostic Report"
+    # Notify patient
+    pat = (
+        await db.execute(
+            select(PatientProfile).options(selectinload(PatientProfile.user)).where(PatientProfile.id == report.patient_id)
+        )
+    ).scalar_one_or_none()
+    if pat and pat.user:
+        await create_notification(
+            db,
+            user_id=pat.user.id,
+            title="New Lab Report Ready",
+            body=f"Your report '{test_title[:80]}' is ready. Sign in to NIRMAYA to view it securely.",
+            category="lab_report",
+        )
+        await send_email(
+            pat.user.email,
+            "NIRMAYA: New Lab Report Ready",
+            "A new diagnostic report is available in your NIRMAYA Patient Vault. Sign in to view details.",
+        )
+
+    # Auto-complete linked order & notify ordering doctor
+    if report.order_id:
+        order = (
+            await db.execute(select(DiagnosticOrder).where(DiagnosticOrder.id == report.order_id))
+        ).scalar_one_or_none()
+        if order:
+            order.status = ServiceRequestStatus.COMPLETED
+            if order.doctor_id:
+                doc = (
+                    await db.execute(
+                        select(DoctorProfile).options(selectinload(DoctorProfile.user)).where(DoctorProfile.id == order.doctor_id)
+                    )
+                ).scalar_one_or_none()
+                if doc and doc.user:
+                    await create_notification(
+                        db,
+                        user_id=doc.user.id,
+                        title="Lab Report Uploaded for Your Order",
+                        body=f"Report '{test_title[:80]}' is finalized. Sign in to NIRMAYA EMR to review.",
+                        category="lab_report",
+                    )
+                    await send_email(
+                        doc.user.email,
+                        "NIRMAYA: Lab Report Ready for Review",
+                        "A diagnostic report linked to one of your orders has been finalized. Sign in to review.",
+                    )
+    await db.commit()
 
 
 async def _verify_patient_access(
@@ -259,6 +321,7 @@ async def create_report_endpoint(
         payload=payload,
         performer_doctor_id=performer_doctor_id,
     )
+    await _notify_report_ready(db, report)
     return APIResponse(
         success=True,
         message="Diagnostic report issued successfully",
@@ -341,6 +404,7 @@ async def update_report_endpoint(
     if current_user.role not in (UserRole.ADMIN, UserRole.DOCTOR, UserRole.LAB):
         raise PermissionDeniedException("Only authorized laboratory or clinical staff can amend diagnostic reports")
     report = await update_diagnostic_report(db, report_id, payload)
+    await _notify_report_ready(db, report)
     return APIResponse(
         success=True,
         message="Diagnostic report updated successfully",

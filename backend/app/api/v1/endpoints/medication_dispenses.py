@@ -31,8 +31,37 @@ from app.services import (
     update_dispense,
 )
 from app.services import patient as patient_service
+from app.api.v1.endpoints.pharmacy_routing import notify_fulfillment_update
+from app.models.medication_request import MedicationRequest
+from sqlalchemy import select
 
 router = APIRouter()
+
+
+async def _sync_rx_fulfillment(db: AsyncSession, prescription_id: str) -> None:
+    """Recompute pending/partial/dispensed on the prescription and notify patient + doctor."""
+    rx = (await db.execute(select(MedicationRequest).where(MedicationRequest.id == prescription_id))).scalar_one_or_none()
+    if not rx:
+        return
+    rows = (
+        await db.execute(select(MedicationDispense).where(MedicationDispense.prescription_id == prescription_id))
+    ).scalars().all()
+    excluded = {
+        MedicationDispenseStatus.CANCELLED,
+        MedicationDispenseStatus.ENTERED_IN_ERROR,
+        MedicationDispenseStatus.DECLINED,
+    }
+    dispensed_total = sum(float(r.quantity_dispensed or 0) for r in rows if r.status not in excluded)
+    if dispensed_total <= 0:
+        next_status = "pending"
+    elif rx.dispense_quantity and dispensed_total < float(rx.dispense_quantity):
+        next_status = "partial"
+    else:
+        next_status = "dispensed"
+    if rx.fulfillment_status != next_status:
+        rx.fulfillment_status = next_status
+        await notify_fulfillment_update(db, rx, next_status)
+        await db.commit()
 
 
 def _to_response_dto(dispense: MedicationDispense) -> MedicationDispenseResponse:
@@ -117,6 +146,7 @@ async def dispense_prescription(
         )
 
     dispense = await create_dispense(db, payload, dispenser_user=current_user)
+    await _sync_rx_fulfillment(db, prescription_id)
     return APIResponse(
         success=True,
         data=_to_response_dto(dispense),
@@ -188,6 +218,7 @@ async def record_dispensation(
         )
 
     dispense = await create_dispense(db, payload, dispenser_user=current_user)
+    await _sync_rx_fulfillment(db, payload.prescription_id)
     return APIResponse(
         success=True,
         data=_to_response_dto(dispense),
