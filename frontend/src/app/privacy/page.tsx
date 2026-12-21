@@ -19,7 +19,7 @@ export const metadata = {
 };
 
 export default function PrivacyPolicyPage() {
-  const lastUpdated = "October 24, 2026";
+  const lastUpdated = "December 21, 2026";
 
   return (
     <div className="bg-white min-h-screen py-12 lg:py-16">
@@ -40,7 +40,7 @@ export default function PrivacyPolicyPage() {
               DPDP Act 2023 Compliant
             </Badge>
             <Badge variant="emerald" size="sm">
-              ABDM M1-M3 Certified
+              Pilot Mode • ABDM-Ready
             </Badge>
           </div>
 
@@ -49,7 +49,7 @@ export default function PrivacyPolicyPage() {
           </h1>
 
           <p className="text-sm text-[#6b7280]">
-            Effective Date: {lastUpdated} • Version 2.4 (Statutory Revision)
+            Effective Date: {lastUpdated} • Policy Version v1.0-2026-12 (Independent Pilot Notice)
           </p>
         </div>
 
@@ -191,9 +191,20 @@ export default function PrivacyPolicyPage() {
           </section>
 
           {/* Section 6 */}
+          <section className="space-y-3">
+            <h2 className="text-lg font-bold text-[#111827] flex items-center gap-2">
+              <span className="text-[#6b7280] font-mono text-xs">06.</span>
+              <span>Facility &amp; District Admin Data-Sharing Boundary</span>
+            </h2>
+            <p>
+              Clinical records are shared solely with treating clinicians after mutual OPD QR check-in consent, and with diagnostic labs or pharmacies strictly for orders routed to them. <strong>Hospital Admins</strong> and <strong>District Admins</strong> manage facility rosters, verification states, and aggregate counts only — they have <strong>zero access</strong> to individual clinical notes, prescriptions, or lab reports.
+            </p>
+          </section>
+
+          {/* Section 7 */}
           <section className="space-y-3 pt-4 border-t border-[#e5e7eb]">
             <h2 className="text-base font-bold text-[#111827]">
-              Grievance Officer Contact
+              Grievance Officer Contact (Independent Pilot)
             </h2>
             <p className="text-xs text-[#6b7280] leading-relaxed">
               Pursuant to Section 13(2) of the DPDP Act 2023, the designated Data Protection & Grievance Officer for NIRMAYA Health Network is:

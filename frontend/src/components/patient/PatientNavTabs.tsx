@@ -50,12 +50,14 @@ export function PatientNavTabs({
   ];
 
   return (
-    <div className="flex justify-start overflow-x-auto pb-1">
-      <NavPillGroup
-        items={items}
-        activeId={activeTab}
-        onChange={(id) => onTabChange(id as PatientTabId)}
-      />
+    <div className="flex justify-start overflow-x-auto pb-1 -mx-1 px-1">
+      <div className="whitespace-nowrap min-w-max">
+        <NavPillGroup
+          items={items}
+          activeId={activeTab}
+          onChange={(id) => onTabChange(id as PatientTabId)}
+        />
+      </div>
     </div>
   );
 }

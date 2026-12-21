@@ -55,6 +55,7 @@ router = APIRouter()
 
 AUTH_COOKIE_NAME = "nirmaya_token"
 ROLE_COOKIE_NAME = "nirmaya_role"
+CURRENT_DPDP_POLICY_VERSION = "v1.0-2026-12"
 
 
 def _issue_session(response: Response, user: User, remember_me: bool = False) -> TokenResponse:
@@ -172,6 +173,7 @@ async def register_user(
         is_active=True,
         is_verified=False,
         dpdp_consent_at=datetime.now(timezone.utc),
+        dpdp_consent_version=(payload.dpdp_consent_version or CURRENT_DPDP_POLICY_VERSION).strip(),
     )
     db.add(user)
     await db.flush()

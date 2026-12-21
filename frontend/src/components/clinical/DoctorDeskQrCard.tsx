@@ -158,23 +158,23 @@ export function DoctorDeskQrCard({ onActiveChange }: { onActiveChange?: (session
 
       <div className="grid sm:grid-cols-2 gap-4 items-start">
         <div className="rounded-[8px] border border-[#e5e7eb] p-3 space-y-3 text-xs">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2">
             <input
               value={roomLabel}
               onChange={(e) => setRoomLabel(e.target.value)}
-              className="flex-1 h-8 px-2.5 rounded border border-[#d1d5db] text-xs"
+              className="w-full sm:flex-1 h-9 sm:h-8 px-2.5 rounded border border-[#d1d5db] text-xs"
               placeholder="OPD Room 1"
             />
-            <Button type="button" variant="outline" size="sm" isLoading={busy} onClick={rotateQr}>
+            <Button type="button" variant="outline" size="sm" isLoading={busy} onClick={rotateQr} className="w-full sm:w-auto justify-center">
               <RefreshCw className="h-3 w-3 mr-1" />
               {deskCode ? "Rotate" : "Generate"}
             </Button>
           </div>
           {deskSvg ? (
             <div className="flex flex-col items-center gap-2 py-2">
-              <div dangerouslySetInnerHTML={{ __html: deskSvg }} />
+              <div className="max-w-[180px] overflow-hidden" dangerouslySetInnerHTML={{ __html: deskSvg }} />
               <div className="font-mono text-lg font-bold tracking-[0.2em] text-[#0b4d8c]">{deskCode}</div>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap justify-center gap-2">
                 <Button type="button" variant="outline" size="sm" onClick={() => window.print()}>
                   <Printer className="h-3 w-3 mr-1" />Print
                 </Button>

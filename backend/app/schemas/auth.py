@@ -68,6 +68,7 @@ class RegisterRequest(BaseModel):
     phone_number: Optional[str] = Field(default=None, pattern=r"^\+?[0-9\s\-()]{7,20}$")
     remember_me: bool = False
     dpdp_consent_accepted: bool = False
+    dpdp_consent_version: Optional[str] = Field(default="v1.0-2026-12", max_length=24)
     clinic_name: Optional[str] = Field(default=None, max_length=255)
     practice_mode: Optional[Literal["private_opd", "join_hospital"]] = None
     join_code: Optional[str] = Field(default=None, max_length=16)

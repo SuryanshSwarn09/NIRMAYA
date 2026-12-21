@@ -40,7 +40,7 @@ def test_migration_revision_head(alembic_config) -> None:
     heads = script.get_heads()
 
     assert len(heads) == 1
-    assert heads[0] == "0020_rx_pharmacy_routing"
+    assert heads[0] == "0021_dpdp_consent_version"
 
 
 def test_migration_upgrade_and_downgrade_lifecycle(alembic_config) -> None:

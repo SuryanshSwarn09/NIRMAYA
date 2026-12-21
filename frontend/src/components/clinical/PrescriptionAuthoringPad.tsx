@@ -1009,7 +1009,7 @@ export function PrescriptionAuthoringPad({
             </CardDescription>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <Button
               type="button"
               variant="secondary"
@@ -1993,7 +1993,7 @@ export function PrescriptionAuthoringPad({
             </div>
 
             {/* Modal Footer */}
-            <div className="p-4 border-t border-[#e5e7eb] flex items-center justify-between bg-white gap-2">
+            <div className="p-4 border-t border-[#e5e7eb] flex flex-col sm:flex-row sm:items-center justify-between bg-white gap-2">
               <span className="text-xs text-[#6b7280] hidden sm:inline">
                 NRCeS FHIR R4 MedicationRequest Profile
               </span>

@@ -32,6 +32,7 @@ export interface RegisterPayload {
   phone_number?: string;
   remember_me?: boolean;
   dpdp_consent_accepted?: boolean;
+  dpdp_consent_version?: string;
   clinic_name?: string;
   practice_mode?: "private_opd" | "join_hospital";
   join_code?: string;

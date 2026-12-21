@@ -149,6 +149,7 @@ export default function RegisterPage() {
       password,
       remember_me: rememberMe,
       dpdp_consent_accepted: dpdpConsent,
+      dpdp_consent_version: "v1.0-2026-12",
       clinic_name: role !== "patient" ? clinicName.trim() || undefined : undefined,
       address_line: addressLine.trim() || undefined,
       city: city.trim() || undefined,
@@ -554,7 +555,8 @@ export default function RegisterPage() {
               <label className="flex items-start gap-2 text-xs text-[#374151] cursor-pointer pt-1">
                 <input type="checkbox" required checked={dpdpConsent} onChange={(e) => setDpdpConsent(e.target.checked)} className="h-4 w-4 mt-0.5 rounded border-[#d1d5db] text-[#0b4d8c]" />
                 <span>
-                  I consent to processing my health and account data under the DPDP Act 2023 as described in the{" "}
+                  I consent to processing my health and account data under the DPDP Act 2023 (Notice{" "}
+                  <strong className="font-mono">v1.0-2026-12</strong>; zero clinical record access for Hospital/District Admins) as described in the{" "}
                   <Link href="/privacy" className="text-[#0b4d8c] underline">Privacy Policy</Link> and{" "}
                   <Link href="/terms" className="text-[#0b4d8c] underline">Terms</Link>. *
                 </span>

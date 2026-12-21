@@ -18,7 +18,7 @@ export const metadata = {
 };
 
 export default function TermsAndConditionsPage() {
-  const lastUpdated = "October 24, 2026";
+  const lastUpdated = "December 21, 2026";
 
   return (
     <div className="bg-white min-h-screen py-12 lg:py-16">
@@ -48,7 +48,7 @@ export default function TermsAndConditionsPage() {
           </h1>
 
           <p className="text-sm text-[#6b7280]">
-            Effective Date: {lastUpdated} • Version 2.4 (Clinical Governance Revision)
+            Effective Date: {lastUpdated} • Version v1.0-2026-12 (Pilot Governance Notice)
           </p>
         </div>
 
@@ -102,6 +102,7 @@ export default function TermsAndConditionsPage() {
               <li>Every electronic prescription generated conforms to Schedule L-1 and Schedule H/H1 rules under the Drugs and Cosmetics Act, 1940.</li>
               <li>Digital signatures applied to MedicationRequests and Encounter bundles represent legitimate prescriber attestation under Section 5 of the Information Technology Act, 2000.</li>
               <li>Telemedicine consultations comply with the Board of Governors / NMC Telemedicine Practice Guidelines (March 2020 and subsequent amendments).</li>
+              <li><strong>Administrative Hierarchy:</strong> Solo private OPD doctors act as admin for their single-doctor clinic; multi-doctor hospitals and nursing homes require a dedicated Hospital Admin. Both Hospital Admins and District Admins hold non-clinical administrative scope only (zero access to patient health records).</li>
             </ul>
           </section>
 
@@ -153,7 +154,7 @@ export default function TermsAndConditionsPage() {
               NIRMAYA is provided on an &quot;as is&quot; and &quot;as available&quot; basis for academic, demonstration, and operational health informatics deployments. 
               To the maximum extent permitted under applicable law, NIRMAYA and its developers shall not be liable for any direct, indirect, incidental, 
               or consequential damages resulting from telecommunication delays, medical treatment outcomes, or technical unavailability during emergency scenarios. 
-              <strong> In life-threatening emergencies, patients must immediately contact emergency services (National Helpline 1075 / 112) or visit the nearest physical emergency department.</strong>
+              <strong> In life-threatening emergencies, patients must immediately contact emergency services (National Helpline 108 / 112) or visit the nearest physical emergency department.</strong>
             </p>
           </section>
 

@@ -62,6 +62,10 @@ class User(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         DateTime(timezone=True),
         nullable=True,
     )
+    dpdp_consent_version: Mapped[Optional[str]] = mapped_column(
+        String(24),
+        nullable=True,
+    )
     jurisdiction_path: Mapped[Optional[str]] = mapped_column(
         String(255),
         nullable=True,
